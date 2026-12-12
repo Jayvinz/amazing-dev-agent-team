@@ -1,21 +1,22 @@
 # Amazing Software Team
 
-> One team definition, six naming systems, four coding agents.
+> One team definition, seven naming systems, four coding agents.
 
 The same delivery SOP — **requirement → PRD → architecture → code → test** — packaged for CodeBuddy, Claude Code, opencode and omp, with the team's names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
 
 [中文说明](README.md)
 
-## Six naming systems
+## Seven naming systems
 
 | System | Lead | PM | Architect | Engineer | QA |
 |--------|------|----|-----------|----------|-----|
 | `plain` | Delivery Director | Product Manager | Architect | Engineer | QA Engineer |
 | `wuxia` | Qiao Feng | Huang Rong | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
 | `legend` | Linus Torvalds | Zhang Xiaolong | John von Neumann | Qiu Bojun | Alan Turing |
+| `sanguo` | Liu Bei | Zhuge Liang | Zhou Yu | Zhao Yun | Hua Tuo |
 | `shuihu` | Song Jiang | Yan Qing | Wu Yong | Lu Junyi | Shi Qian |
 | `xiyou` | Tang Sanzang | Guanyin | The Buddha | Sun Wukong | Diting |
-| `honglou` | Grandmother Jia | Wang Xifeng | Tan Chun | Qing Wen | Yuan Yang |
+| `honglou` | Grandmother Jia | Wang Xifeng | Tan Chun | Qing Wen | Bao Yu |
 
 Names are not assigned at random — each `personas/*.yml` explains the match:
 
@@ -25,6 +26,8 @@ Names are not assigned at random — each `personas/*.yml` explains the match:
 - **John von Neumann** split the computer into five parts that everyone still fills in eighty years later, so he owns architecture.
 - **Qiu Bojun** wrote WPS in assembly alone in a hotel room and shipped the running thing, so he owns implementation.
 - **Alan Turing** held that you judge a system only by external behaviour, never by its own account of itself — so he owns black-box acceptance.
+- **Hua Tuo** diagnosed before cutting, and scraped the poison off Guan Yu's bone without ruining the arm — so he owns QA. His Qingnang Shu was burned; that is what happens when test cases are never written down.
+- **Bao Yu** refused the proper books yet was first to spot a ghostwritten poem or a line delivered for show — so he can own QA too.
 - **Diting** lies down, listens, and knows which monkey is real — telling a code bug from a test bug.
 
 **`legend` is recommended**: all five are names people in the Chinese-speaking tech world actually know, and each one earned their seat by doing the exact job the role needs — strong priors, stable behaviour. `plain` is the safest; the literary systems are the most fun.
@@ -60,7 +63,7 @@ Windows:
 | Flag | Meaning | Values | Default |
 |------|---------|--------|---------|
 | `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `omp` `all` | `all` |
-| `-P, --persona` | naming system | `plain` `wuxia` `legend` `shuihu` `xiyou` `honglou` | `plain` |
+| `-P, --persona` | naming system | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
 | `-s, --scope` | user or project level | `user` `project` | `user` |
 | `-d, --dir` | explicit target directory | any path | — |
 | `-n, --dry-run` | print without writing | — | — |
@@ -133,7 +136,14 @@ Then just describe the work. The lead routes it:
 ## Layout
 
 ```
-personas/          six naming systems: names and titles only, no methodology
+personas/          seven naming systems: names and titles only, no methodology
+  plain.yml
+  wuxia.yml
+  legend.yml
+  sanguo.yml
+  shuihu.yml
+  xiyou.yml
+  honglou.yml
 roles/             five role methodologies: platform- and name-agnostic
 adapters/          four platform adapters
   <platform>/

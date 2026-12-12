@@ -26,7 +26,7 @@ amazing-software-team installer
 Usage: bin\install.ps1 [options]
 
   -Platform <name>   codebuddy | claude | opencode | omp | all   (default: all)
-  -Persona <name>    plain | wuxia | legend | shuihu | xiyou | honglou  (default: plain)
+  -Persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
   -Scope <scope>     user | project                              (default: user)
   -Dir <path>        explicit target directory (overrides scope)
   -DryRun            print what would be written, write nothing
@@ -119,7 +119,8 @@ function Resolve-Target([string]$platform) {
   $key = if ($Scope -eq 'project') { 'PROJECT_REL' } else { 'USER_REL' }
   $rel = Get-MetaValue $meta $key
   if (-not $rel) { throw "adapter $platform meta.env missing $key" }
-  return (Join-Path $env:USERPROFILE $rel)
+  $base = if ($Scope -eq 'project') { (Get-Location).Path } else { $env:USERPROFILE }
+  return (Join-Path $base $rel)
 }
 
 function Test-PlatformAvailable([string]$p) {

@@ -24,7 +24,7 @@ amazing-software-team installer
 Usage: bin/install.sh [options]
 
   -p, --platform <name>   codebuddy | claude | opencode | omp | all   (default: all)
-  -P, --persona <name>    plain | wuxia | legend | shuihu | xiyou | honglou  (default: plain)
+  -P, --persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
   -s, --scope <scope>     user | project                              (default: user)
   -d, --dir <path>        explicit target directory (overrides scope)
   -n, --dry-run           print what would be written, write nothing
@@ -127,10 +127,15 @@ frontmatter_for() {
 resolve_dir() {
   local platform="$1" meta="$REPO_ROOT/adapters/$1/meta.env"
   if [ -n "$CUSTOM_DIR" ]; then printf '%s' "$CUSTOM_DIR"; return; fi
-  local relline
-  if [ "$SCOPE" = "project" ]; then relline="$(grep '^PROJECT_REL=' "$meta" | cut -d= -f2-)"
-  else relline="$(grep '^USER_REL=' "$meta" | cut -d= -f2-)"; fi
-  printf '%s/%s' "$HOME" "$relline"
+  local relline base
+  if [ "$SCOPE" = "project" ]; then
+    relline="$(grep '^PROJECT_REL=' "$meta" | cut -d= -f2-)"
+    base="$PWD"
+  else
+    relline="$(grep '^USER_REL=' "$meta" | cut -d= -f2-)"
+    base="$HOME"
+  fi
+  printf '%s/%s' "$base" "$relline"
 }
 
 # Auto-skip platforms whose user config root is absent, so "all" is safe.

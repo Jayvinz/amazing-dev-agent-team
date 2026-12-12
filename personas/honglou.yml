@@ -39,10 +39,10 @@ members:
       zh: "病中一夜补完雀金裘，全城只有她会这手艺。工程师的手艺是硬功夫，替不了也快不了。"
       en: "Mended the peacock cloak overnight while ill — the only pair of hands in the city that could. Craft cannot be delegated or rushed."
   qa:
-    name: "鸳鸯"
-    name_en: "Yuan Yang"
-    profession: "贾母的贴身丫鬟"
-    profession_en: "Confidante of Grandmother Jia"
+    name: "宝玉"
+    name_en: "Bao Yu"
+    profession: "怡红院公子"
+    profession_en: "Young Master of Yihong Court"
     note:
-      zh: "老太太的钥匙在她手里，谁也别想多拿一两。QA 守的是验收线，不给面子。"
-      en: "She holds the keys, and nobody skims an ounce. QA holds the acceptance line, favors notwithstanding."
+      zh: "他不肯读正经书，却对「不对劲」有一种本能的敏感——谁的诗是代笔、谁的扇子丢了、谁在说场面话，他第一个察觉。用例只能覆盖你想得到的，剩下那些靠一双觉得「这儿不对」的眼睛。测试岗最好的人选，往往就是全府最不守规矩的那个。"
+      en: "He refused to study the proper books, yet had an instinct for what was off — a ghostwritten poem, a lost fan, a line delivered for show. Test cases only cover what you thought of; the rest needs an eye that simply feels something is wrong. The best QA is often the one who never followed the rules."

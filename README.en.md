@@ -222,6 +222,10 @@ Copy `personas/plain.yml`, change `id` and the five members' `name` / `professio
 
 Because nobody would dare edit it the next day. Each layer has one job: change methodology in `roles/`, add names in a `personas/*.yml`, add a platform under `adapters/`. Combinations come from rendering, not copying.
 
+## Review records
+
+- [2026-12-12 implementation review](docs/REVIEW-2026-12-12.html): six defects fixed, every naming system scored. Single-page HTML, prints to A4.
+
 ## Disclaimer
 
 Historical figures and fictional characters are used purely as role labels. No affiliation, authorization or endorsement by those individuals, their estates, or any rights holder is implied. `wuxia` names originate from Mr. Jin Yong's novels and are used only as workplace analogies.

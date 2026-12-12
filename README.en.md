@@ -165,34 +165,36 @@ The team does not assemble itself on any message — point at the lead first.
 |----------|--------------------------|-----------|
 | CodeBuddy | `/agents`, or `codebuddy --agent amazing-software-lead` | `amazing-software-lead` |
 | Claude Code | `/agents`, or `claude --agent amazing-software-lead` | `amazing-software-lead` |
-| opencode | agent picker at the bottom, `/agents`, or `Shift+Tab` | **character name**, e.g. `乔峰` |
+| opencode | agent picker at the bottom, `/agents`, or `Shift+Tab` | **character name + role**, e.g. `乔峰（Lead）` |
 | omp | ask for `amazing-software-lead`; the main agent dispatches it via `task` | `amazing-software-lead` |
 
 To pin it as the default:
-- opencode: `"default_agent": "乔峰"` in `opencode.json` (the lead's name in the active naming system)
+- opencode: `"default_agent": "乔峰（Lead）"` in `opencode.json` (lead's name + role in the active naming system)
 - CodeBuddy: `{"agent": "amazing-software-lead"}` in project-level `.codebuddy/settings.json`
 - Claude Code: `{"agent": "amazing-software-lead"}` in `~/.claude/settings.json`
 - omp: add one line to `AGENTS.md` — "hand multi-role dev work to amazing-software-lead"
 
 The other four members are never invoked by hand; the lead dispatches them.
 
-### On opencode all five roles use character names
+### On opencode all five roles use "character name + role"
 
 On the other three platforms all five roles use `amazing-software-*` IDs. **opencode is the exception**: it has no separate display-name field — what you see in the UI *is* the agent ID.
 
 English IDs look bad in a GUI: the picker at the bottom says `Amazing-Software-Lead`, the Subagents panel says `Amazing-Software-Engineer: fix empty homepage`. Neither reads like a person.
 
-So the opencode adapter writes character names into `name` for all five:
+A bare character name is not enough either — nobody knows what `乔峰` does. So the opencode adapter writes "character name + role" into `name`:
 
 ```
-agent picker:   乔峰
-Subagents panel: 郭靖: fix empty homepage
+agent picker:    乔峰（Lead）
+Subagents panel: 郭靖（Eng）: fix empty homepage
 ```
 
-The price is that commands need the character name too:
+The five role tags: `Lead` / `PM` / `Arch` / `Eng` / `QA`.
+
+The price is that commands need the whole string (full-width parens, no quoting needed in bash):
 
 ```bash
-opencode run --agent 乔峰 "write me a snake game"   # not --agent amazing-software-lead
+opencode run --agent 乔峰（Lead） "write me a snake game"   # not --agent amazing-software-lead
 ```
 
 Three consequences:

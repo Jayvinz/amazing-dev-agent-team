@@ -176,32 +176,34 @@ cd your-project
 |------|---------------|------------|
 | CodeBuddy | `/agents` 选，或 `codebuddy --agent amazing-software-lead` | `amazing-software-lead` |
 | Claude Code | `/agents` 选，或 `claude --agent amazing-software-lead` | `amazing-software-lead` |
-| opencode | 底部 agent 选择器，或 `/agents`、`Shift+Tab` | **花名**，如 `乔峰` |
+| opencode | 底部 agent 选择器，或 `/agents`、`Shift+Tab` | **花名＋职位简称**，如 `乔峰（Lead）` |
 | omp | 说「用 amazing-software-lead 处理这个需求」，主 agent 用 `task` 拉起它 | `amazing-software-lead` |
 
 想固定成默认：
-- opencode：`opencode.json` 里加 `"default_agent": "乔峰"`（写当前体系的主理人花名）
+- opencode：`opencode.json` 里加 `"default_agent": "乔峰（Lead）"`（写当前体系的主理人花名＋简称）
 - CodeBuddy：项目级 `.codebuddy/settings.json` 里 `{"agent": "amazing-software-lead"}`
 - Claude Code：`~/.claude/settings.json` 里 `{"agent": "amazing-software-lead"}`
 - omp：项目根 `AGENTS.md` 写一句「多角色开发任务交给 amazing-software-lead」
 
-### opencode 上五个角色都用花名
+### opencode 上五个角色都用「花名＋职位简称」
 
 其余三个平台，五个角色都是 `amazing-software-*` 这样的英文 ID。**opencode 例外**：它没有独立的显示名字段，界面上显示的就是 agent 名，而 agent 名同时就是 ID。
 
 英文 ID 在图形界面里很难看——底部选择器显示 `Amazing-Software-Lead`，Subagents 面板显示 `Amazing-Software-Engineer: 修复首页无数据`，既不像人名也看不出是谁。
 
-所以 opencode 适配层把五个 `name` 全部写成花名：
+只写花名也不够：`乔峰` 是谁、干什么的，第一次用的人不知道。所以 opencode 适配层把 `name` 写成「花名＋职位简称」：
 
 ```
-底部 agent 选择器：乔峰
-Subagents 面板：郭靖: 修复首页无数据
+底部 agent 选择器：乔峰（Lead）
+Subagents 面板：郭靖（Eng）: 修复首页无数据
 ```
 
-代价是命令也得用花名：
+五个简称：`Lead` 主理人 / `PM` 产品经理 / `Arch` 架构师 / `Eng` 工程师 / `QA` 测试。
+
+代价是命令也得用完整字符串（全角括号，bash 里不需要引号）：
 
 ```bash
-opencode run --agent 乔峰 "写个贪吃蛇"      # 不是 --agent amazing-software-lead
+opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent amazing-software-lead
 ```
 
 三个后果，知道一下：

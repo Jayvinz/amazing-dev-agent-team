@@ -174,7 +174,23 @@ To pin it as the default:
 - Claude Code: `{"agent": "amazing-software-lead"}` in `~/.claude/settings.json`
 - omp: add one line to `AGENTS.md` — "hand multi-role dev work to amazing-software-lead"
 
-The other four members (`amazing-software-product-manager` / `-architect` / `-engineer` / `-qa-engineer`) are never invoked by hand; the lead dispatches them.
+The other four members are never invoked by hand; the lead dispatches them.
+
+### On opencode the members are named after the characters
+
+On the other three platforms all five roles use `amazing-software-*` IDs. **opencode is the exception**: it has no separate display-name field — the name you see in the UI *is* the agent ID. With English IDs the Subagents panel shows things like `Amazing-Software-Engineer: fix empty homepage`, and you cannot tell who is who.
+
+So the opencode adapter writes the character name straight into `name`:
+
+```
+Subagents panel: 郭靖: fix empty homepage
+```
+
+The lead keeps `amazing-software-lead` because that is what you type on the command line; the members are dispatched by the lead, so you never have to remember them.
+
+Two consequences:
+- To run a member directly you must use its character name: `opencode run --agent 郭靖 "..."`
+- IDs change when you switch naming systems (`郭靖` → `Linus`), so old commands stop working — just reinstall.
 
 Then just describe the work. The lead routes it:
 
@@ -187,9 +203,16 @@ Then just describe the work. The lead routes it:
 
 **Preferring fast mode** is written into the prompt: most requests should never run the full SOP.
 
-### opencode ignores your change?
+### Installed but not taking effect?
 
-Two traps, both hit in practice:
+Get the paths right first — this is the easiest thing to get wrong:/n/n| Platform | User level | Project level |
+|---|---|---|
+| CodeBuddy | `~/.codebuddy/agents/` | `.codebuddy/agents/` |
+| Claude Code | `~/.claude/agents/` | `.claude/agents/` |
+| opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
+| omp | `~/.omp/agent/agents/` (note `agent` singular wrapping `agents`) | `.omp/agents/` |
+
+opencode and omp have two traps each, all hit in practice:
 
 **1. The background service caches agent definitions.** opencode loads agents into a long-running service, so editing files does nothing until you restart it. Symptom: the file says wuxia, the agent still answers as sanguo.
 
@@ -204,6 +227,10 @@ ls ~/.opencode/agents/ 2>/dev/null    # should be empty or absent
 ```
 
 Move any `amazing-software-*.md` out of it, then `opencode service restart`.
+
+**3. omp lives in `~/.omp/agent/agents/`, not `~/.omp/agents/`.** The latter is the project-level path as it looks under your home directory; writing there fails silently. `ls ~/.omp/agents/` should be empty.
+
+omp has no background service — file changes take effect immediately.
 
 ## Layout
 

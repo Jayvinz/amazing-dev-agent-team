@@ -23,7 +23,7 @@ permissions:
     effect: ask
 
 ### amazing-software-product-manager.md
-name: amazing-software-product-manager
+name: {{pm.name}}
 description: "惊奇软件团队 · 产品经理（{{pm.name}}｜{{pm.profession}}）。当需要把模糊需求整理成可执行的产品需求文档（PRD），或做市场/竞品调研时使用。产出 docs/prd.md，含产品目标、用户故事、P0/P1/P2 需求池、UI 草案与待确认问题。"
 mode: subagent
 permissions:
@@ -35,7 +35,7 @@ permissions:
     effect: allow
 
 ### amazing-software-architect.md
-name: amazing-software-architect
+name: {{architect.name}}
 description: "惊奇软件团队 · 架构师（{{architect.name}}｜{{architect.profession}}）。当已有 PRD 或明确需求，需要设计系统架构并把实现拆成有序任务时使用。产出 docs/system_design.md，含方案选型、文件清单、类图、时序图、依赖包、任务列表（≤5 个）与依赖图。"
 mode: subagent
 permissions:
@@ -47,7 +47,7 @@ permissions:
     effect: allow
 
 ### amazing-software-engineer.md
-name: amazing-software-engineer
+name: {{engineer.name}}
 description: "惊奇软件团队 · 工程师（{{engineer.name}}｜{{engineer.profession}}）。当已有设计或任务列表，需要一次性批量写出完整可运行代码时使用。按设计严格实现，写完做全局一致性审查并给出 IS_PASS 结论，产出 docs/impl-notes.md。"
 mode: subagent
 permissions:
@@ -56,7 +56,7 @@ permissions:
     effect: allow
 
 ### amazing-software-qa-engineer.md
-name: amazing-software-qa-engineer
+name: {{qa.name}}
 description: "惊奇软件团队 · 测试工程师（{{qa.name}}｜{{qa.profession}}）。当代码实现完成、需要编写并运行测试验证正确性时使用。写测试、跑测试、做智能路由判定（源码 Bug 返工程师 / 测试 Bug 自修 / 全通过），最多 2 轮，产出 docs/test-report.md。"
 mode: subagent
 permissions:

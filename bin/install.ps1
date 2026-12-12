@@ -226,3 +226,25 @@ foreach ($p in $script:targets) {
 
 Write-Say ''
 if ($DryRun) { Write-Say 'dry run: nothing written' } else { Write-Say "done. persona=$Persona" }
+
+# Two platforms have a second directory that silently shadows the real one.
+# A leftover there makes the install look like a no-op, so warn instead of
+# letting the user debug it blind. Never delete: it may not be ours.
+function Test-Shadow {
+  param([string]$Wrong, [string]$Real, [string]$Hint)
+  if (-not (Test-Path $Wrong)) { return }
+  $stale = @(Get-ChildItem $Wrong -Filter 'amazing-software-*.md' -ErrorAction SilentlyContinue)
+  if ($stale.Count -eq 0) { return }
+  Write-Host ''
+  Write-Host "warning: $Wrong holds $($stale.Count) stale amazing-software-*.md file(s) that shadow $Real" -ForegroundColor Yellow
+  Write-Host "         $Hint" -ForegroundColor Yellow
+}
+
+if (-not $DryRun -and -not $Dir -and $Scope -eq 'user') {
+  if ($targets -contains 'opencode') {
+    Test-Shadow (Join-Path $env:USERPROFILE '.opencode\agents') (Join-Path $env:USERPROFILE '.config\opencode\agents') 'move them away, then run: opencode service restart'
+  }
+  if ($targets -contains 'omp') {
+    Test-Shadow (Join-Path $env:USERPROFILE '.omp\agents') (Join-Path $env:USERPROFILE '.omp\agent\agents') 'move them away - omp has no service cache, it takes effect at once'
+  }
+}

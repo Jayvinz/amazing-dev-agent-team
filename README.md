@@ -185,6 +185,22 @@ cd your-project
 - Claude Code：`~/.claude/settings.json` 里 `{"agent": "amazing-software-lead"}`
 - omp：项目根 `AGENTS.md` 写一句「多角色开发任务交给 amazing-software-lead」
 
+### opencode 上成员用的是花名
+
+其余三个平台，五个角色都是 `amazing-software-*` 这样的英文 ID。**opencode 例外**：它的 agent 显示名没有独立字段，界面上直接用 agent 名，而 agent 名又同时是 ID。英文 ID 会让人在 Subagents 面板里看到 `Amazing-Software-Engineer: 修复首页无数据` 这种，认不出是谁。
+
+所以 opencode 适配层把四个成员的 `name` 直接写成花名：
+
+```
+Subagents 面板：郭靖: 修复首页无数据
+```
+
+主理人仍是 `amazing-software-lead`，因为那是你手打命令时要用的；成员由主理人派发，你不需要记。
+
+两个后果，知道一下：
+- 想单独跑某个成员，得用花名：`opencode run --agent 郭靖 "..."`
+- 换体系后 ID 跟着变（`郭靖` → `林纳斯`），旧命令失效，重装即可
+
 其余四个成员（`amazing-software-product-manager` / `-architect` / `-engineer` / `-qa-engineer`）不用手动点名，主理人会派。
 
 四个成员的显示名是「**岗位 + 人名 + 身份**」，所以 `/agents` 列表里一眼能看出谁干什么，不用记 ID：
@@ -210,9 +226,18 @@ cd your-project
 
 **宁选快速模式**是写进提示词的：大多数需求都不该走完整 SOP。
 
-### opencode 装完不生效？
+### 装完不生效？
 
-两个坑，都遇到过：
+先分清各平台的路径，这是最容易出错的地方：
+
+| 平台 | 用户级 | 项目级 |
+|---|---|---|
+| CodeBuddy | `~/.codebuddy/agents/` | `.codebuddy/agents/` |
+| Claude Code | `~/.claude/agents/` | `.claude/agents/` |
+| opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
+| omp | `~/.omp/agent/agents/`（注意是 `agent` 单数套 `agents`） | `.omp/agents/` |
+
+opencode 和 omp 有两个坑，都遇到过：
 
 **1. 后台服务缓存了 agent 定义。** opencode 把 agent 读进常驻服务，改完文件不重启不生效，表现为「文件里是武侠，跑起来还是三国」。改完体系或换人后执行一次：
 
@@ -227,6 +252,10 @@ ls ~/.opencode/agents/ 2>/dev/null    # 应该为空或不存在
 ```
 
 有同名 `amazing-software-*.md` 就移走，再 `opencode service restart`。
+
+**3. omp 的路径是 `~/.omp/agent/agents/`，不是 `~/.omp/agents/`。** 后者是项目级路径落在 home 下的形态，写错了不会报错，只会静默不生效。`ls ~/.omp/agents/` 应该为空。
+
+omp 没有常驻服务，改完文件直接生效，不需要重启。
 
 ## 仓库结构
 

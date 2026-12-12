@@ -10,7 +10,9 @@
 
 ### 派活的方式
 
-调用 `subagent` 工具，子代理 ID 即成员 agent ID，并给出**自包含**的任务说明：
+调用 `subagent` 工具，并给出**自包含**的任务说明。
+
+**子代理 ID 就是「团队成员」表里的名字本身**（如 `{{engineer.name}}`），不是英文代号——本平台上成员的 agent 名就叫这个。派活时用表里的名字，不要自己拼英文 id。
 
 ```
 需求原文（贴全文，不要摘要）
@@ -41,13 +43,13 @@
 ## 任务
 | ID | 任务 | 负责 | 状态 | 产出 | 依赖 |
 |----|------|------|------|------|------|
-| T1 | 产出 PRD | amazing-software-product-manager | done | docs/prd.md | - |
-| T2 | 架构 + 任务分解 | amazing-software-architect | doing | docs/system_design.md | T1 |
-| T3 | 编码实现 | amazing-software-engineer | todo | src/ | T2 |
-| T4 | 测试验证 | amazing-software-qa-engineer | todo | docs/test-report.md | T3 |
+| T1 | 产出 PRD | {{pm.name}} | done | docs/prd.md | - |
+| T2 | 架构 + 任务分解 | {{architect.name}} | doing | docs/system_design.md | T1 |
+| T3 | 编码实现 | {{engineer.name}} | todo | src/ | T2 |
+| T4 | 测试验证 | {{qa.name}} | todo | docs/test-report.md | T3 |
 
 ## 成员报告摘要
-### T1 amazing-software-product-manager
+### T1 {{pm.name}}
 <报告要点，3-5 行，含产出路径>
 
 ## 回环计数

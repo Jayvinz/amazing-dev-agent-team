@@ -272,3 +272,26 @@ done
 
 say ""
 if [ "$DRY_RUN" = "1" ]; then say "dry run: nothing written"; else say "done. persona=$PERSONA"; fi
+
+# Two platforms have a second directory that silently shadows the real one.
+# A leftover there makes the install look like a no-op, so warn instead of
+# letting the user debug it blind. Never delete: it may not be ours.
+warn_shadow() {
+  local wrong="$1" real="$2" hint="$3"
+  [ -d "$wrong" ] || return 0
+  local stale
+  stale="$(ls "$wrong"/amazing-software-*.md 2>/dev/null | wc -l | tr -d ' ')"
+  [ "$stale" = "0" ] && return 0
+  printf '\nwarning: %s holds %s stale amazing-software-*.md file(s) that shadow %s\n' \
+    "$wrong" "$stale" "$real" >&2
+  printf '         %s\n' "$hint" >&2
+}
+
+if [ "$DRY_RUN" != "1" ] && [ -z "$CUSTOM_DIR" ]; then
+  for p in $targets; do
+    case "$p" in
+      opencode) [ "$SCOPE" = "user" ] && warn_shadow "$HOME/.opencode/agents" "$HOME/.config/opencode/agents" "move them away, then run: opencode service restart" || true ;;
+      omp)      [ "$SCOPE" = "user" ] && warn_shadow "$HOME/.omp/agents" "$HOME/.omp/agent/agents" "move them away — omp has no service cache, it takes effect at once" || true ;;
+    esac
+  done
+fi

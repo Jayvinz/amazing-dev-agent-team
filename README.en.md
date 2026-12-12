@@ -218,7 +218,7 @@ Copy `personas/plain.yml`, change `id` and the five members' `name` / `professio
 
 `catchphrase` is required — the installer checks all five members before rendering and exits with an error if any is missing.
 
-## Why not 4 × 7 = 28 files
+## Why not 4 × 7 × 5 = 140 files
 
 Because nobody would dare edit it the next day. Each layer has one job: change methodology in `roles/`, add names in a `personas/*.yml`, add a platform under `adapters/`. Combinations come from rendering, not copying.
 

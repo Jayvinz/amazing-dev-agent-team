@@ -165,7 +165,7 @@ The team does not assemble itself on any message — point at the lead first. On
 |----------|--------------------------|--------------|
 | CodeBuddy | `/agents`, or `codebuddy --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
 | Claude Code | `/agents`, or `claude --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
-| opencode | `Tab`, pick 「惊奇软件团队 · 主理人」 | 惊奇软件团队 · 主理人 |
+| opencode | `/agents`, or `Shift+Tab` to cycle | 惊奇软件团队 · 主理人 |
 | omp | ask for `amazing-software-lead`; the main agent dispatches it via `task` | 惊奇软件团队 · 主理人 |
 
 To pin it as the default:
@@ -186,6 +186,24 @@ Then just describe the work. The lead routes it:
 ```
 
 **Preferring fast mode** is written into the prompt: most requests should never run the full SOP.
+
+### opencode ignores your change?
+
+Two traps, both hit in practice:
+
+**1. The background service caches agent definitions.** opencode loads agents into a long-running service, so editing files does nothing until you restart it. Symptom: the file says wuxia, the agent still answers as sanguo.
+
+```bash
+opencode service restart
+```
+
+**2. `~/.opencode/agents/` overrides `~/.config/opencode/agents/`.** The former is what the project-level path `.opencode/agents` looks like under your home directory, and it wins. Leftover files there silently shadow the ones you just installed:
+
+```bash
+ls ~/.opencode/agents/ 2>/dev/null    # should be empty or absent
+```
+
+Move any `amazing-software-*.md` out of it, then `opencode service restart`.
 
 ## Layout
 

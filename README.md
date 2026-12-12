@@ -176,7 +176,7 @@ cd your-project
 |------|---------------|-----------------|
 | CodeBuddy | `/agents` 选，或 `codebuddy --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
 | Claude Code | `/agents` 选，或 `claude --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
-| opencode | `Tab` 切换，选「惊奇软件团队 · 主理人」 | 惊奇软件团队 · 主理人 |
+| opencode | `/agents` 选，或 `Shift+Tab` 循环 | 惊奇软件团队 · 主理人 |
 | omp | 说「用 amazing-software-lead 处理这个需求」，主 agent 用 `task` 拉起它 | 惊奇软件团队 · 主理人 |
 
 想固定成默认：
@@ -209,6 +209,24 @@ cd your-project
 ```
 
 **宁选快速模式**是写进提示词的：大多数需求都不该走完整 SOP。
+
+### opencode 装完不生效？
+
+两个坑，都遇到过：
+
+**1. 后台服务缓存了 agent 定义。** opencode 把 agent 读进常驻服务，改完文件不重启不生效，表现为「文件里是武侠，跑起来还是三国」。改完体系或换人后执行一次：
+
+```bash
+opencode service restart
+```
+
+**2. `~/.opencode/agents/` 会覆盖 `~/.config/opencode/agents/`。** 前者是项目级路径 `.opencode/agents` 落在 home 下的形态，优先级更高。如果里面还有同名文件，你改的 `~/.config/opencode/agents/` 就白改了。检查一下：
+
+```bash
+ls ~/.opencode/agents/ 2>/dev/null    # 应该为空或不存在
+```
+
+有同名 `amazing-software-*.md` 就移走，再 `opencode service restart`。
 
 ## 仓库结构
 

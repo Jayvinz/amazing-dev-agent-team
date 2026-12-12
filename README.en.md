@@ -12,7 +12,7 @@ The same delivery SOP — **requirement → PRD → architecture → code → te
 |--------|------|----|-----------|----------|-----|
 | `plain` | Delivery Director | Product Manager | Architect | Engineer | QA Engineer |
 | `wuxia` | Qiao Feng | Huang Rong | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
-| `legend` | Grace Hopper | Steve Jobs | Fred Brooks | Ken Thompson | Margaret Hamilton |
+| `legend` | Linus Torvalds | Zhang Xiaolong | John von Neumann | Qiu Bojun | Alan Turing |
 | `shuihu` | Song Jiang | Yan Qing | Wu Yong | Lu Junyi | Shi Qian |
 | `xiyou` | Tang Sanzang | Guanyin | The Buddha | Sun Wukong | Diting |
 | `honglou` | Grandmother Jia | Wang Xifeng | Tan Chun | Qing Wen | Yuan Yang |
@@ -21,11 +21,13 @@ Names are not assigned at random — each `personas/*.yml` explains the match:
 
 - **Qiao Feng** lands every palm fully, so he runs delivery: one node per strike, never half-finished.
 - **The Sweeping Monk** swept for forty years and named two masters' hidden wounds at a glance, so he runs QA.
-- **Fred Brooks** wrote *The Mythical Man-Month* and proved that adding people to a late project makes it later, so he owns architecture.
-- **Margaret Hamilton**'s daughter poking at a simulator exposed the failure that would have doomed Apollo 8, so she owns testing.
+- **Linus Torvalds** does one thing every day on a mailing list: rule on whether a patch goes in, so he runs delivery.
+- **John von Neumann** split the computer into five parts that everyone still fills in eighty years later, so he owns architecture.
+- **Qiu Bojun** wrote WPS in assembly alone in a hotel room and shipped the running thing, so he owns implementation.
+- **Alan Turing** held that you judge a system only by external behaviour, never by its own account of itself — so he owns black-box acceptance.
 - **Diting** lies down, listens, and knows which monkey is real — telling a code bug from a test bug.
 
-**`legend` is recommended**: computing luminaries carry strong occupational priors, which keeps role behaviour stable. `plain` is the safest; the literary systems are the most fun.
+**`legend` is recommended**: all five are names people in the Chinese-speaking tech world actually know, and each one earned their seat by doing the exact job the role needs — strong priors, stable behaviour. `plain` is the safest; the literary systems are the most fun.
 
 ## Four platforms
 

@@ -66,6 +66,24 @@ Three deliberate constraints keep it flavour rather than noise:
 
 Roughly half are the person's actual words (Qiao Feng's "a man does what he does in the open", Jobs' "focus is about saying no"); the rest are distilled from their character. The test is simple: you should know who is speaking from the line alone.
 
+### One thing to know: `note` is never rendered
+
+The `note` field in `personas/*.yml` — the "why this person" paragraph — is **documentation only**. The renderer consumes `name`, `profession` and `catchphrase`, nothing else.
+
+So to change how the model behaves, edit `roles/` (methodology) or `catchphrase` (tone). Editing `note` only changes what a human reader learns.
+
+### Personas have side effects
+
+The more vivid the character, the more likely the model also absorbs the **flaws**:
+
+| Person | Role | Risk | Existing guard |
+|---|---|---|---|
+| Steve Jobs | PM | Blunt, dismissive of requests, hostile to research | "Judge requirements with your own analysis" sits right under the catchphrase; every requirement must justify its existence |
+| Linus | Engineer | Abrasive, contemptuous of meetings | "No catchphrase-style comments in code"; only what runs counts |
+| Lu Zhishen / Sun Wukong | QA / Engineer | Rude, unruly, takes over other people's work | `collab.md` opens with "do not schedule other members for the lead" |
+
+What actually holds the line is not the prompt sentence about tone — it is **the SOP**: every role has a named artifact and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing `docs/test-report.md`. Personas change the voice, not the process.
+
 ## Four platforms
 
 | Platform | Agent directory | Orchestration model | Why the lead can't code it itself |
@@ -130,6 +148,8 @@ cd your-project
 ```
 
 Files land in `./.opencode/agents/` and travel with the repo.
+
+With `-s project`, `-p all` only writes to platforms whose directory already exists in the project — it will not scatter `.opencode/` or `.omp/` into a repo that has nothing to do with them. To initialise a platform in a fresh project, name it: `-p opencode`.
 
 ### Uninstall
 

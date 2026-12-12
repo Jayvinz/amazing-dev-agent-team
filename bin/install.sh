@@ -17,6 +17,17 @@ CUSTOM_DIR=""
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 say() { printf '%s\n' "$*"; }
 
+# Staging dir for the two-phase write; removed on any exit so a failed run
+# never leaves stray files behind. Uses rm -f + rmdir rather than rm -rf so
+# sandboxed shells that block recursive deletes can still run the installer.
+staged=""
+cleanup_staged() {
+  [ -n "$staged" ] && [ -d "$staged" ] || return 0
+  rm -f "$staged"/*.md 2>/dev/null || true
+  rmdir "$staged" 2>/dev/null || true
+}
+trap cleanup_staged EXIT
+
 usage() {
   cat <<'EOF'
 amazing-software-team installer
@@ -28,7 +39,7 @@ Usage: bin/install.sh [options]
   -s, --scope <scope>     user | project                              (default: user)
   -d, --dir <path>        explicit target directory (overrides scope)
   -n, --dry-run           print what would be written, write nothing
-  -u, --uninstall         remove installed software-*.md from the target
+  -u, --uninstall         remove installed amazing-software-*.md from the target
   -l, --list              list available personas and platforms
   -h, --help              this help
 
@@ -141,7 +152,16 @@ frontmatter_for() {
 
 resolve_dir() {
   local platform="$1" meta="$REPO_ROOT/adapters/$1/meta.env"
-  if [ -n "$CUSTOM_DIR" ]; then printf '%s' "$CUSTOM_DIR"; return; fi
+  if [ -n "$CUSTOM_DIR" ]; then
+    # With more than one target, give each platform its own subdirectory —
+    # otherwise four adapters would overwrite each other in the same place.
+    if [ "$(printf '%s' "$targets" | wc -w | tr -d ' ')" -gt 1 ]; then
+      printf '%s/%s' "$CUSTOM_DIR" "$platform"
+    else
+      printf '%s' "$CUSTOM_DIR"
+    fi
+    return
+  fi
   local relline base
   if [ "$SCOPE" = "project" ]; then
     relline="$(grep '^PROJECT_REL=' "$meta" | cut -d= -f2-)"
@@ -154,10 +174,18 @@ resolve_dir() {
 }
 
 # Auto-skip platforms whose user config root is absent, so "all" is safe.
+# In project scope we additionally require the platform's project directory to
+# exist already: "all" must never scatter .opencode/ or .omp/ into a repo that
+# has nothing to do with them. Naming the platform explicitly still creates it.
 platform_available() {
   local p="$1"
   [ -n "$CUSTOM_DIR" ] && return 0
-  [ "$SCOPE" = "project" ] && return 0
+  if [ "$SCOPE" = "project" ]; then
+    local rel
+    rel="$(grep '^PROJECT_REL=' "$REPO_ROOT/adapters/$p/meta.env" | cut -d= -f2-)"
+    [ -d "$PWD/$rel" ]
+    return
+  fi
   case "$p" in
     codebuddy) [ -d "$HOME/.codebuddy" ] ;;
     claude)    [ -d "$HOME/.claude" ] ;;
@@ -171,7 +199,7 @@ targets=""
 if [ "$PLATFORM" = "all" ]; then
   for p in $ALL_PLATFORMS; do
     if platform_available "$p"; then targets="$targets $p"
-    else say "skip: $p (config dir not found)"; fi
+    else say "skip: $p (target dir not found — name it with -p $p to create it)"; fi
   done
 else
   case " $ALL_PLATFORMS " in
@@ -201,8 +229,10 @@ for p in $targets; do
     continue
   fi
 
-  [ "$DRY_RUN" = "1" ] || mkdir -p "$outdir"
-
+  # Two phases: render everything first, then write. A failure halfway through
+  # must not leave a mixed set (new lead + stale QA) on disk.
+  staged=""
+  [ "$DRY_RUN" = "1" ] || staged="$(mktemp -d)"
   for role in $ROLES; do
     fm="$(frontmatter_for "$fm_file" "$role.md")"
     [ -n "$fm" ] || die "no frontmatter for $role.md in $p adapter"
@@ -216,15 +246,28 @@ for p in $targets; do
 
     content="---"$'\n'"$fm"$'\n'"---"$'\n\n'"$body"$'\n'
     content="$(render "$content")"
-    out="$outdir/$role.md"
+    # Guard against placeholders the renderer does not know about: a typo in
+    # roles/ or adapters/ would otherwise ship a literal {{...}} to the model.
+    case "$content" in
+      *'{{'*) die "$role.md rendered with an unresolved {{...}} placeholder — check roles/ and adapters/$p (nothing written)" ;;
+    esac
 
     if [ "$DRY_RUN" = "1" ]; then
-      say "  would write $out ($(printf '%s' "$content" | wc -l | tr -d ' ') lines)"
+      say "  would write $outdir/$role.md ($(printf '%s\n' "$content" | wc -l | tr -d ' ') lines)"
     else
-      printf '%s' "$content" > "$out"
-      say "  wrote $out"
+      printf '%s\n' "$content" > "$staged/$role.md"
     fi
   done
+
+  if [ "$DRY_RUN" != "1" ]; then
+    mkdir -p "$outdir"
+    for role in $ROLES; do
+      mv "$staged/$role.md" "$outdir/$role.md"
+      say "  wrote $outdir/$role.md"
+    done
+    cleanup_staged
+    staged=""
+  fi
 done
 
 say ""

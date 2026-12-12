@@ -30,7 +30,7 @@ Usage: bin\install.ps1 [options]
   -Scope <scope>     user | project                              (default: user)
   -Dir <path>        explicit target directory (overrides scope)
   -DryRun            print what would be written, write nothing
-  -Uninstall         remove installed software-*.md from the target
+  -Uninstall         remove installed amazing-software-*.md from the target
   -List              list available personas and platforms
   -Help              this help
 
@@ -125,7 +125,11 @@ function Get-MetaValue([string]$file, [string]$key) {
 }
 
 function Resolve-Target([string]$platform) {
-  if ($Dir) { return $Dir }
+  if ($Dir) {
+    # With more than one target, give each platform its own subdirectory.
+    if ($script:targets.Count -gt 1) { return (Join-Path $Dir $platform) }
+    return $Dir
+  }
   $meta = Join-Path $RepoRoot "adapters/$platform/meta.env"
   $key = if ($Scope -eq 'project') { 'PROJECT_REL' } else { 'USER_REL' }
   $rel = Get-MetaValue $meta $key
@@ -146,19 +150,19 @@ function Test-PlatformAvailable([string]$p) {
   }
 }
 
-$targets = @()
+$script:targets = @()
 if ($Platform -eq 'all') {
   foreach ($p in $AllPlatforms) {
-    if (Test-PlatformAvailable $p) { $targets += $p } else { Write-Say "skip: $p (config dir not found)" }
+    if (Test-PlatformAvailable $p) { $script:targets += $p } else { Write-Say "skip: $p (config dir not found)" }
   }
 } else {
   if ($AllPlatforms -notcontains $Platform) { throw "unknown platform: $Platform (see -List)" }
-  $targets = @($Platform)
+  $script:targets = @($Platform)
 }
 
-if ($targets.Count -eq 0) { throw 'no target platform available' }
+if ($script:targets.Count -eq 0) { throw 'no target platform available' }
 
-foreach ($p in $targets) {
+foreach ($p in $script:targets) {
   $outdir = Resolve-Target $p
   $fmFile = Join-Path $RepoRoot "adapters/$p/frontmatter.txt"
   if (-not (Test-Path $fmFile)) { throw "adapter missing frontmatter: $fmFile" }
@@ -177,9 +181,7 @@ foreach ($p in $targets) {
     continue
   }
 
-  if (-not $DryRun -and -not (Test-Path $outdir)) {
-    New-Item -ItemType Directory -Path $outdir -Force | Out-Null
-  }
+  $pending = @()
 
   foreach ($role in $Roles) {
     $fm = Get-Frontmatter $fmFile "$role.md"
@@ -196,14 +198,28 @@ foreach ($p in $targets) {
 
     $content = "---`n" + $fm.TrimEnd() + "`n---`n`n" + $body + "`n"
     $content = Render $content
+    if ($content -match '\{\{') {
+      throw "$role.md rendered with an unresolved {{...}} placeholder - check roles/ and adapters/$p"
+    }
     $out = Join-Path $outdir "$role.md"
 
     if ($DryRun) {
       $lines = ($content -split "`n").Count
       Write-Say "  would write $out ($lines lines)"
     } else {
-      [IO.File]::WriteAllText($out, $content, (New-Object Text.UTF8Encoding($false)))
-      Write-Say "  wrote $out"
+      $pending += [pscustomobject]@{ Path = $out; Content = $content }
+    }
+  }
+
+  # Two phases: render everything first, then write, so a failure halfway
+  # never leaves a mixed set (new lead + stale QA) on disk.
+  if (-not $DryRun -and $pending.Count -gt 0) {
+    if (-not (Test-Path $outdir)) {
+      New-Item -ItemType Directory -Path $outdir -Force | Out-Null
+    }
+    foreach ($item in $pending) {
+      [IO.File]::WriteAllText($item.Path, $item.Content, (New-Object Text.UTF8Encoding($false)))
+      Write-Say "  wrote $($item.Path)"
     }
   }
 }

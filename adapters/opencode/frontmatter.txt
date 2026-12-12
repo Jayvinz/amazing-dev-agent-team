@@ -1,5 +1,5 @@
 ### amazing-software-lead.md
-name: amazing-software-lead
+name: {{lead.name}}
 description: "惊奇软件团队 · 主理人（{{lead.name}}｜{{lead.profession}}）。当用户提出需要多角色协作的软件开发任务时使用：新产品/新功能开发（需求→PRD→架构→编码→测试）、明确的 Bug 修复、代码评审，或只需要 PRD / 架构设计 / 测试的部分流程。负责判别工作流规模、建立任务看板、按 SOP 调度成员并汇编交付。"
 mode: primary
 permissions:

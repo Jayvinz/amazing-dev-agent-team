@@ -159,38 +159,46 @@ With `-s project`, `-p all` only writes to platforms whose directory already exi
 
 ## Usage
 
-The team does not assemble itself on any message — point at the lead first. On every platform it shows up as **惊奇软件团队 · 主理人**, with the agent ID `amazing-software-lead`:
+The team does not assemble itself on any message — point at the lead first.
 
-| Platform | How to switch to the lead | What you see |
-|----------|--------------------------|--------------|
-| CodeBuddy | `/agents`, or `codebuddy --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
-| Claude Code | `/agents`, or `claude --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
-| opencode | `/agents`, or `Shift+Tab` to cycle | 惊奇软件团队 · 主理人 |
-| omp | ask for `amazing-software-lead`; the main agent dispatches it via `task` | 惊奇软件团队 · 主理人 |
+| Platform | How to switch to the lead | Lead's ID |
+|----------|--------------------------|-----------|
+| CodeBuddy | `/agents`, or `codebuddy --agent amazing-software-lead` | `amazing-software-lead` |
+| Claude Code | `/agents`, or `claude --agent amazing-software-lead` | `amazing-software-lead` |
+| opencode | agent picker at the bottom, `/agents`, or `Shift+Tab` | **character name**, e.g. `乔峰` |
+| omp | ask for `amazing-software-lead`; the main agent dispatches it via `task` | `amazing-software-lead` |
 
 To pin it as the default:
-- opencode: `"default_agent": "amazing-software-lead"` in `opencode.json`
+- opencode: `"default_agent": "乔峰"` in `opencode.json` (the lead's name in the active naming system)
 - CodeBuddy: `{"agent": "amazing-software-lead"}` in project-level `.codebuddy/settings.json`
 - Claude Code: `{"agent": "amazing-software-lead"}` in `~/.claude/settings.json`
 - omp: add one line to `AGENTS.md` — "hand multi-role dev work to amazing-software-lead"
 
 The other four members are never invoked by hand; the lead dispatches them.
 
-### On opencode the members are named after the characters
+### On opencode all five roles use character names
 
-On the other three platforms all five roles use `amazing-software-*` IDs. **opencode is the exception**: it has no separate display-name field — the name you see in the UI *is* the agent ID. With English IDs the Subagents panel shows things like `Amazing-Software-Engineer: fix empty homepage`, and you cannot tell who is who.
+On the other three platforms all five roles use `amazing-software-*` IDs. **opencode is the exception**: it has no separate display-name field — what you see in the UI *is* the agent ID.
 
-So the opencode adapter writes the character name straight into `name`:
+English IDs look bad in a GUI: the picker at the bottom says `Amazing-Software-Lead`, the Subagents panel says `Amazing-Software-Engineer: fix empty homepage`. Neither reads like a person.
+
+So the opencode adapter writes character names into `name` for all five:
 
 ```
+agent picker:   乔峰
 Subagents panel: 郭靖: fix empty homepage
 ```
 
-The lead keeps `amazing-software-lead` because that is what you type on the command line; the members are dispatched by the lead, so you never have to remember them.
+The price is that commands need the character name too:
 
-Two consequences:
-- To run a member directly you must use its character name: `opencode run --agent 郭靖 "..."`
-- IDs change when you switch naming systems (`郭靖` → `Linus`), so old commands stop working — just reinstall.
+```bash
+opencode run --agent 乔峰 "write me a snake game"   # not --agent amazing-software-lead
+```
+
+Three consequences:
+- IDs change when you switch naming systems (`乔峰` → `Linus`), so old commands stop working — just reinstall
+- `default_agent` must also hold the character name, and needs updating after a switch
+- Only opencode works this way; the other three keep `amazing-software-*`
 
 Then just describe the work. The lead routes it:
 

@@ -170,36 +170,44 @@ cd your-project
 
 ## 怎么用
 
-装完之后不是「一说话就自动组队」，得点名主理人。四个平台里它都显示为 **惊奇软件团队 · 主理人**，agent ID 是 `amazing-software-lead`：
+装完之后不是「一说话就自动组队」，得点名主理人。
 
-| 平台 | 怎么切到主理人 | 你在界面上会看到 |
-|------|---------------|-----------------|
-| CodeBuddy | `/agents` 选，或 `codebuddy --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
-| Claude Code | `/agents` 选，或 `claude --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
-| opencode | `/agents` 选，或 `Shift+Tab` 循环 | 惊奇软件团队 · 主理人 |
-| omp | 说「用 amazing-software-lead 处理这个需求」，主 agent 用 `task` 拉起它 | 惊奇软件团队 · 主理人 |
+| 平台 | 怎么切到主理人 | 主理人的 ID |
+|------|---------------|------------|
+| CodeBuddy | `/agents` 选，或 `codebuddy --agent amazing-software-lead` | `amazing-software-lead` |
+| Claude Code | `/agents` 选，或 `claude --agent amazing-software-lead` | `amazing-software-lead` |
+| opencode | 底部 agent 选择器，或 `/agents`、`Shift+Tab` | **花名**，如 `乔峰` |
+| omp | 说「用 amazing-software-lead 处理这个需求」，主 agent 用 `task` 拉起它 | `amazing-software-lead` |
 
 想固定成默认：
-- opencode：`opencode.json` 里加 `"default_agent": "amazing-software-lead"`
+- opencode：`opencode.json` 里加 `"default_agent": "乔峰"`（写当前体系的主理人花名）
 - CodeBuddy：项目级 `.codebuddy/settings.json` 里 `{"agent": "amazing-software-lead"}`
 - Claude Code：`~/.claude/settings.json` 里 `{"agent": "amazing-software-lead"}`
 - omp：项目根 `AGENTS.md` 写一句「多角色开发任务交给 amazing-software-lead」
 
-### opencode 上成员用的是花名
+### opencode 上五个角色都用花名
 
-其余三个平台，五个角色都是 `amazing-software-*` 这样的英文 ID。**opencode 例外**：它的 agent 显示名没有独立字段，界面上直接用 agent 名，而 agent 名又同时是 ID。英文 ID 会让人在 Subagents 面板里看到 `Amazing-Software-Engineer: 修复首页无数据` 这种，认不出是谁。
+其余三个平台，五个角色都是 `amazing-software-*` 这样的英文 ID。**opencode 例外**：它没有独立的显示名字段，界面上显示的就是 agent 名，而 agent 名同时就是 ID。
 
-所以 opencode 适配层把四个成员的 `name` 直接写成花名：
+英文 ID 在图形界面里很难看——底部选择器显示 `Amazing-Software-Lead`，Subagents 面板显示 `Amazing-Software-Engineer: 修复首页无数据`，既不像人名也看不出是谁。
+
+所以 opencode 适配层把五个 `name` 全部写成花名：
 
 ```
+底部 agent 选择器：乔峰
 Subagents 面板：郭靖: 修复首页无数据
 ```
 
-主理人仍是 `amazing-software-lead`，因为那是你手打命令时要用的；成员由主理人派发，你不需要记。
+代价是命令也得用花名：
 
-两个后果，知道一下：
-- 想单独跑某个成员，得用花名：`opencode run --agent 郭靖 "..."`
-- 换体系后 ID 跟着变（`郭靖` → `林纳斯`），旧命令失效，重装即可
+```bash
+opencode run --agent 乔峰 "写个贪吃蛇"      # 不是 --agent amazing-software-lead
+```
+
+三个后果，知道一下：
+- 换体系后 ID 跟着变（`乔峰` → `林纳斯`），旧命令失效，重装即可
+- `default_agent` 也要写花名，且换体系后要同步改
+- 只有 opencode 是这样，另外三个平台仍是 `amazing-software-*`
 
 其余四个成员（`amazing-software-product-manager` / `-architect` / `-engineer` / `-qa-engineer`）不用手动点名，主理人会派。
 

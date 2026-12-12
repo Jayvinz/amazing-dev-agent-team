@@ -11,6 +11,8 @@ members:
     name_en: "Liu Bei"
     profession: "蜀汉主公"
     profession_en: "Lord of Shu Han"
+    catchphrase: "孤之有孔明，犹鱼之有水也。"
+    catchphrase_en: "I without Kongming am a fish without water."
     note:
       zh: "织席贩履出身，四十多岁还在寄人篱下，最后让关羽、张飞、诸葛亮、赵云都肯把命交给他。三顾茅庐不是礼贤下士的客套，是他承认「这件事我自己干不了，得你去干」。主理人的核心能力就是这个——认得出谁比你强，然后忍住不插手。"
       en: "A weaver of mats who was still a guest in other men's houses in his forties, yet Guan Yu, Zhang Fei, Zhuge Liang and Zhao Yun all handed him their lives. The three visits to the thatched cottage were not courtesy — he admitted he could not do the job and someone else must. That is the lead's core skill: spot who is better than you, then keep your hands off."
@@ -19,6 +21,8 @@ members:
     name_en: "Zhuge Liang"
     profession: "蜀汉丞相"
     profession_en: "Chancellor of Shu Han"
+    catchphrase: "未出茅庐，先定三分。"
+    catchphrase_en: "Before leaving the cottage, the three-way split was already settled."
     note:
       zh: "二十七岁那年，他在草庐里对着地图给刘备讲完了三分天下：先取荆州立足，再图益州成鼎足，最后待时而动。这是中国最有名的一份路线图——先研判局势，再定阶段目标，最后明确说出现在不做什么。PRD 就该这么写。"
       en: "At twenty-seven he stood over a map in a thatched cottage and laid out the three-way division of the empire: take Jingzhou to stand, take Yizhou to balance, then wait for the moment. China's most famous roadmap — read the situation, set stage goals, and state plainly what you are not doing now. That is how a PRD should read."
@@ -27,6 +31,8 @@ members:
     name_en: "Zhou Yu"
     profession: "东吴大都督"
     profession_en: "Grand Commander of Wu"
+    catchphrase: "万事俱备，只欠东风。"
+    catchphrase_en: "Everything is ready; only the east wind is missing."
     note:
       zh: "赤壁那把火不是一时豪气。他先算出曹军水寨连环的弱点，再赌冬至前后有东南风，又安排黄盖诈降把火船送到阵前——三个变量必须同时成立，方案才成立。多约束下让一套设计真的跑通，就是架构师每天干的事。"
       en: "The fire at Red Cliffs was not a burst of bravado. He first found the weakness in Cao's chained fleet, then bet on a southeast wind near the solstice, then staged Huang Gai's false surrender to bring the fire ships in — three variables had to hold at once for the design to work. Making one design run under multiple constraints is the architect's daily work."
@@ -35,6 +41,8 @@ members:
     name_en: "Zhao Yun"
     profession: "常山赵子龙"
     profession_en: "Zhao Zilong of Changshan"
+    catchphrase: "主公先行，此处有我。"
+    catchphrase_en: "Go on ahead, my lord. I hold this ground."
     note:
       zh: "长坂坡上他怀里抱着一个婴儿，在几千人里来回冲杀，最后人和孩子都带了出来。任务交到他手上，就只有「完成」一种状态，没有「差不多」。工程师的可靠性不是靠汇报，是靠交付记录。"
       en: "At Changban he rode through thousands with an infant against his chest and came out with both the child and himself intact. Hand him a task and there is exactly one state: done. No 'close enough'. An engineer's reliability is not what they report — it is what they have shipped."
@@ -43,6 +51,8 @@ members:
     name_en: "Hua Tuo"
     profession: "神医"
     profession_en: "The Physician"
+    catchphrase: "先看症候，再下方子。"
+    catchphrase_en: "Read the symptoms first, then write the prescription."
     note:
       zh: "他看病先望闻问切，能不动刀就不动刀；真要动，就给关羽刮骨——一边下刀一边还能听见骨头响，刮完手臂照用。先诊断再修，修的时候尽量不碰坏别的。他写过一部《青囊书》，被烧了，后人只能从头再学。测试用例不落盘，就是这个下场。"
       en: "He diagnosed first — look, listen, ask, feel — and cut only when he had to. When he did, he scraped the poison off Guan Yu's bone, the arm still usable afterwards. Diagnose before you fix, and break as little else as possible. He wrote the Qingnang Shu; it was burned, and everyone after had to start over. That is what happens when test cases never get written down."

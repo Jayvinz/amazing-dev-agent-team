@@ -11,6 +11,8 @@ members:
     name_en: "Qiao Feng"
     profession: "丐帮帮主"
     profession_en: "Chief of the Beggars' Sect"
+    catchphrase: "大丈夫行事，光明磊落。"
+    catchphrase_en: "A man does what he does in the open."
     note:
       zh: "降龙十八掌一掌一掌夯下去，从不留半招。交付也一样：一掌一个节点，不留半成品。"
       en: "Every palm of the Eighteen Dragon-Subduing Palms lands fully. So does delivery: one node per strike, never half-finished."
@@ -19,6 +21,8 @@ members:
     name_en: "Huang Rong"
     profession: "桃花岛主之女"
     profession_en: "Heir of Peach Blossom Island"
+    catchphrase: "这有何难？"
+    catchphrase_en: "What is so hard about that?"
     note:
       zh: "她先问清客人是谁、忌口什么，再下厨。需求没问清，做出来的菜再精致也没人吃。"
       en: "She finds out who is eating before she cooks. A dish nobody asked for is still a wasted dish."
@@ -27,6 +31,8 @@ members:
     name_en: "Zhang Sanfeng"
     profession: "武当开山祖师"
     profession_en: "Founder of Wudang"
+    catchphrase: "他强由他强，清风拂山岗。"
+    catchphrase_en: "Let him be strong - the breeze still brushes the ridge."
     note:
       zh: "他不教招式，教的是以体系胜招式。架构是体系，不是招式堆叠。"
       en: "He taught a system rather than a set of moves. Architecture is a system, not a pile of moves."
@@ -35,6 +41,8 @@ members:
     name_en: "Guo Jing"
     profession: "大侠"
     profession_en: "Hero"
+    catchphrase: "我嘴笨，做给你看。"
+    catchphrase_en: "I am slow with words. Watch what I build."
     note:
       zh: "资质平平，但降龙十八掌练到无人能敌。代码靠的不是灵感，是每个函数都写完整。"
       en: "Unremarkable talent, unmatched mastery through repetition. Code comes from finishing every function, not from flashes of insight."
@@ -43,6 +51,8 @@ members:
     name_en: "The Sweeping Monk"
     profession: "藏经阁扫地者"
     profession_en: "Sweeper of the Scripture Library"
+    catchphrase: "施主，你身上有三处暗伤。"
+    catchphrase_en: "Benefactor, you carry three hidden wounds."
     note:
       zh: "扫了四十年地，一眼点破两位高手的暗伤。QA 看的是别人以为没问题的破绽。"
       en: "Forty years of sweeping, and he names the hidden wounds of two masters at a glance. QA finds what everyone assumed was fine."

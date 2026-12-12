@@ -85,11 +85,22 @@ $map = @(
   @{ k='{{engineer.name}}';    v=(Get-Field $PersonaFile 'engineer' 'name') },
   @{ k='{{engineer.profession}}'; v=(Get-Field $PersonaFile 'engineer' 'profession') },
   @{ k='{{qa.name}}';          v=(Get-Field $PersonaFile 'qa' 'name') },
-  @{ k='{{qa.profession}}';    v=(Get-Field $PersonaFile 'qa' 'profession') }
+  @{ k='{{qa.profession}}';    v=(Get-Field $PersonaFile 'qa' 'profession') },
+  @{ k='{{lead.catchphrase}}';     v=(Get-Field $PersonaFile 'lead' 'catchphrase') },
+  @{ k='{{pm.catchphrase}}';       v=(Get-Field $PersonaFile 'pm' 'catchphrase') },
+  @{ k='{{architect.catchphrase}}'; v=(Get-Field $PersonaFile 'architect' 'catchphrase') },
+  @{ k='{{engineer.catchphrase}}'; v=(Get-Field $PersonaFile 'engineer' 'catchphrase') },
+  @{ k='{{qa.catchphrase}}';       v=(Get-Field $PersonaFile 'qa' 'catchphrase') }
 )
 
 if (-not ($map | Where-Object { $_.k -eq '{{lead.name}}' }).v) {
   throw "persona $Persona is missing members.lead.name"
+}
+
+foreach ($role in 'lead','pm','architect','engineer','qa') {
+  $key = '{{' + $role + '.catchphrase}}'
+  $val = ($map | Where-Object { $_.k -eq $key }).v
+  if (-not $val) { throw "persona $Persona is missing members.$role.catchphrase" }
 }
 
 function Render([string]$text) {

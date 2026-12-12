@@ -32,6 +32,38 @@ Names are not assigned at random — each `personas/*.yml` explains the match:
 
 **`legend` is recommended**: all five are names people in the Chinese-speaking tech world actually know, and each one earned their seat by doing the exact job the role needs — strong priors, stable behaviour. `plain` is the safest; the literary systems are the most fun.
 
+## Catchphrases
+
+Every persona carries one catchphrase, rendered as a quote block at the top of the role file:
+
+```markdown
+> 「孤之有孔明，犹鱼之有水也。」
+>
+> —— 刘备 的口头禅
+
+开场、卡壳、收尾各用一次即可。**不要每段都念**——口头禅是给自己提气的，不是让用户看你背台词。
+```
+
+A few samples:
+
+| System | Role | Catchphrase |
+|---|---|---|
+| sanguo | Zhou Yu (architect) | Everything is ready; only the east wind is missing. |
+| sanguo | Hua Tuo (QA) | Read the symptoms first, then write the prescription. |
+| wuxia | Guo Jing (engineer) | I am slow with words. Watch what I build. |
+| wuxia | The Sweeping Monk (QA) | Benefactor, you carry three hidden wounds. |
+| xiyou | Tang Sanzang (lead) | I come from Tang in the East, bound for the West for the scriptures. |
+| legend | Linus (lead) | Talk is cheap. Show me the code. |
+| honglou | Grandmother Jia (lead) | No need to spell it out. I have my reasons. |
+
+Three deliberate constraints keep it flavour rather than noise:
+
+1. **Body text only, never the frontmatter description** — the `/agents` line is already long; a quote would crowd out the actual job description.
+2. **The "do not repeat it every paragraph" line ships with it** — otherwise the model treats the catchphrase as a formatting requirement and technical output turns into vaudeville.
+3. **`catchphrase` is mandatory** — the installer validates all five before rendering, so an empty `> 「」` can never ship.
+
+Roughly half are the person's actual words (Qiao Feng's "a man does what he does in the open", Zhang Xiaolong's "a good product is one you use and leave"); the rest are distilled from their character. The test is simple: you should know who is speaking from the line alone.
+
 ## Four platforms
 
 | Platform | Agent directory | Orchestration model | Why the lead can't code it itself |
@@ -160,9 +192,11 @@ Render rule: **lead = frontmatter + orchestration + roles/lead**, **member = fro
 
 ## Adding a naming system
 
-Copy `personas/plain.yml`, change `id` and the five members' `name` / `profession` / `note`, save as `personas/<id>.yml`, then `./bin/install.sh -P <id>`. No need to touch `roles/` or `adapters/`.
+Copy `personas/plain.yml`, change `id` and the five members' `name` / `profession` / `note` / `catchphrase`, save as `personas/<id>.yml`, then `./bin/install.sh -P <id>`. No need to touch `roles/` or `adapters/`.
 
-## Why not 4 × 6 = 24 files
+`catchphrase` is required — the installer checks all five members before rendering and exits with an error if any is missing.
+
+## Why not 4 × 7 = 28 files
 
 Because nobody would dare edit it the next day. Each layer has one job: change methodology in `roles/`, add names in a `personas/*.yml`, add a platform under `adapters/`. Combinations come from rendering, not copying.
 

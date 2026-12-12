@@ -11,6 +11,8 @@ members:
     name_en: "Delivery Director"
     profession: "交付总监"
     profession_en: "Delivery Director"
+    catchphrase: "先划边界，再谈排期。"
+    catchphrase_en: "Draw the boundary first; argue about dates later."
     note:
       zh: "名字就是职责。你说「让交付总监排一下」，没人会理解错。"
       en: "The name is the job. Zero ambiguity when you hand off."
@@ -19,6 +21,8 @@ members:
     name_en: "Product Manager"
     profession: "产品经理"
     profession_en: "Product Manager"
+    catchphrase: "用户说的不是需求，是方案。"
+    catchphrase_en: "What users say is a solution, not a requirement."
     note:
       zh: "负责把需求说清楚的那个人。"
       en: "The one who makes the requirement legible."
@@ -27,6 +31,8 @@ members:
     name_en: "Architect"
     profession: "架构师"
     profession_en: "Architect"
+    catchphrase: "加一层抽象之前，先证明它删不掉。"
+    catchphrase_en: "Before adding an abstraction, prove it cannot be removed."
     note:
       zh: "负责画图、拆任务、定边界。"
       en: "Draws the lines, splits the work, fixes the boundaries."
@@ -35,6 +41,8 @@ members:
     name_en: "Engineer"
     profession: "工程师"
     profession_en: "Engineer"
+    catchphrase: "能跑的东西胜过完美的设想。"
+    catchphrase_en: "Something that runs beats a perfect plan."
     note:
       zh: "负责把设计写成能跑的代码。"
       en: "Turns the design into code that runs."
@@ -43,6 +51,8 @@ members:
     name_en: "QA Engineer"
     profession: "测试工程师"
     profession_en: "QA Engineer"
+    catchphrase: "一次没复现，等于没发生。"
+    catchphrase_en: "Not reproduced once means it never happened."
     note:
       zh: "负责证明它能跑，以及证明它哪里不能跑。"
       en: "Proves it works, and proves exactly where it doesn't."

@@ -97,7 +97,17 @@ ARCH_NAME="$(field architect name)";      ARCH_PROF="$(field architect professio
 ENG_NAME="$(field engineer name)";        ENG_PROF="$(field engineer profession)"
 QA_NAME="$(field qa name)";               QA_PROF="$(field qa profession)"
 
+LEAD_PHRASE="$(field lead catchphrase)";  PM_PHRASE="$(field pm catchphrase)"
+ARCH_PHRASE="$(field architect catchphrase)"
+ENG_PHRASE="$(field engineer catchphrase)"; QA_PHRASE="$(field qa catchphrase)"
+
 [ -n "$LEAD_NAME" ] || die "persona $PERSONA is missing members.lead.name"
+
+# Every persona must supply a catchphrase; an empty one would break the quote block.
+for _pair in "lead:$LEAD_PHRASE" "pm:$PM_PHRASE" "architect:$ARCH_PHRASE" \
+             "engineer:$ENG_PHRASE" "qa:$QA_PHRASE"; do
+  [ -n "${_pair#*:}" ] || die "persona $PERSONA is missing members.${_pair%%:*}.catchphrase"
+done
 
 # Replace {{role.field}} placeholders.
 render() {
@@ -112,6 +122,11 @@ render() {
   s="${s//\{\{engineer.profession\}\}/$ENG_PROF}"
   s="${s//\{\{qa.name\}\}/$QA_NAME}"
   s="${s//\{\{qa.profession\}\}/$QA_PROF}"
+  s="${s//\{\{lead.catchphrase\}\}/$LEAD_PHRASE}"
+  s="${s//\{\{pm.catchphrase\}\}/$PM_PHRASE}"
+  s="${s//\{\{architect.catchphrase\}\}/$ARCH_PHRASE}"
+  s="${s//\{\{engineer.catchphrase\}\}/$ENG_PHRASE}"
+  s="${s//\{\{qa.catchphrase\}\}/$QA_PHRASE}"
   printf '%s' "$s"
 }
 

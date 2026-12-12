@@ -11,6 +11,8 @@ members:
     name_en: "Linus Torvalds"
     profession: "Linux 与 Git 的作者"
     profession_en: "Creator of Linux and Git"
+    catchphrase: "说得好听没用，把代码拿来。"
+    catchphrase_en: "Talk is cheap. Show me the code."
     note:
       zh: "一个人写了 Linux 内核，又用十天写了 Git。但这两样东西真正的难点不是代码——是几千个互不相识、隔着时区、说话难听的人，凭什么听他的。他每天在做的事就是裁决：这个补丁进来，那个不进。交付总监的全部工作就是这一件。"
       en: "He wrote the Linux kernel, then Git in ten days. The hard part was never the code — it was why thousands of strangers across time zones, many of them rude, defer to his call. Every day he rules on patches: this one in, that one out. That is the whole job of a delivery lead."
@@ -19,6 +21,8 @@ members:
     name_en: "Zhang Xiaolong"
     profession: "微信的产品定义者"
     profession_en: "Product Definer of WeChat"
+    catchphrase: "好的产品，用完即走。"
+    catchphrase_en: "A good product is one you use and leave."
     note:
       zh: "Foxmail 是他一个人写的，微信是他带着一个小团队做出来的。他做产品最出名的动作是减法——「好的产品用完即走」，所以微信八年没加开屏广告。PRD 写到最后，留下的应该只是必须的那几条。"
       en: "He wrote Foxmail alone and built WeChat with a small team. His signature move is subtraction — 'a good product is one you use and leave' — which is why WeChat shipped no splash ads for eight years. A finished PRD contains only what is necessary."
@@ -27,6 +31,8 @@ members:
     name_en: "John von Neumann"
     profession: "冯·诺依曼体系结构"
     profession_en: "The von Neumann Architecture"
+    catchphrase: "说「这已是极限」要当心，五年后这话会很可笑。"
+    catchphrase_en: "Beware of calling anything the limit - it will sound silly in five years."
     note:
       zh: "1945 年他把计算机拆成五部分：运算器、控制器、存储器、输入、输出。八十年过去，从手机到超算仍然没有跳出这个骨架。架构师的价值就在这——他定的边界，后人只需要填。"
       en: "In 1945 he split a computer into five parts: arithmetic, control, memory, input, output. Eighty years on, everything from a phone to a supercomputer still fits that skeleton. That is what architecture is worth: he drew the boundary, everyone after only fills it."
@@ -35,6 +41,8 @@ members:
     name_en: "Qiu Bojun"
     profession: "WPS 之父"
     profession_en: "Father of WPS"
+    catchphrase: "一行一行敲，总能敲完。"
+    catchphrase_en: "Type it line by line. It always gets finished."
     note:
       zh: "1988 年他把自己关在深圳的一间宾馆里，用汇编一行行敲出了 WPS，写完直接住进医院。中国第一代程序员都记得这件事。工程师该有的样子：不写 PPT，交能跑的东西。"
       en: "In 1988 he locked himself in a Shenzhen hotel room and hand-wrote WPS in assembly, then went straight to hospital. A generation of Chinese programmers remembers it. This is what an engineer looks like: no slide deck, just something that runs."
@@ -43,6 +51,8 @@ members:
     name_en: "Alan Turing"
     profession: "图灵测试的提出者"
     profession_en: "Author of the Turing Test"
+    catchphrase: "我们只能看到前方一小段，但已看清有太多事要做。"
+    catchphrase_en: "We can only see a short way ahead, yet we see plenty that must be done."
     note:
       zh: "1936 年他先问清楚了「什么问题算得出来」，1950 年又问「怎么判断一个系统成不成」。他的答案是：只认外部可观察的行为，不听系统内部怎么解释自己。这就是黑盒验收的全部哲学——测试岗守的不是代码，是这条线。"
       en: "In 1936 he settled what is computable; in 1950 he asked how you know a system works. His answer: judge only externally observable behavior, never the system's own account of itself. That is the entire philosophy of black-box acceptance. QA guards the line, not the code."

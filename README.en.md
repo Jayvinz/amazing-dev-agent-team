@@ -1,0 +1,153 @@
+# Amazing Software Team
+
+> One team definition, six naming systems, four coding agents.
+
+The same delivery SOP — **requirement → PRD → architecture → code → test** — packaged for CodeBuddy, Claude Code, opencode and omp, with the team's names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
+
+[中文说明](README.md)
+
+## Six naming systems
+
+| System | Lead | PM | Architect | Engineer | QA |
+|--------|------|----|-----------|----------|-----|
+| `plain` | Delivery Director | Product Manager | Architect | Engineer | QA Engineer |
+| `wuxia` | Qiao Feng | Huang Rong | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
+| `legend` | Grace Hopper | Steve Jobs | Fred Brooks | Ken Thompson | Margaret Hamilton |
+| `shuihu` | Song Jiang | Yan Qing | Wu Yong | Lu Junyi | Shi Qian |
+| `xiyou` | Tang Sanzang | Guanyin | The Buddha | Sun Wukong | Diting |
+| `honglou` | Grandmother Jia | Wang Xifeng | Tan Chun | Qing Wen | Yuan Yang |
+
+Names are not assigned at random — each `personas/*.yml` explains the match:
+
+- **Qiao Feng** lands every palm fully, so he runs delivery: one node per strike, never half-finished.
+- **The Sweeping Monk** swept for forty years and named two masters' hidden wounds at a glance, so he runs QA.
+- **Fred Brooks** wrote *The Mythical Man-Month* and proved that adding people to a late project makes it later, so he owns architecture.
+- **Margaret Hamilton**'s daughter poking at a simulator exposed the failure that would have doomed Apollo 8, so she owns testing.
+- **Diting** lies down, listens, and knows which monkey is real — telling a code bug from a test bug.
+
+**`legend` is recommended**: computing luminaries carry strong occupational priors, which keeps role behaviour stable. `plain` is the safest; the literary systems are the most fun.
+
+## Four platforms
+
+| Platform | Agent directory | Orchestration model | Why the lead can't code it itself |
+|----------|-----------------|---------------------|-----------------------------------|
+| CodeBuddy | `~/.codebuddy/agents/` | Team primitives (TeamCreate / Agent / SendMessage / TaskList) | prompt discipline |
+| Claude Code | `~/.claude/agents/` | Team primitives (experimental, needs `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`) | prompt discipline |
+| opencode | `~/.config/opencode/agents/` | primary + subagent | hard `permissions` limit |
+| omp | `~/.omp/agent/agents/` | task + `spawns` allowlist | no write/edit in its `tools` |
+
+## Install
+
+```bash
+git clone https://github.com/Jayvinz/amazing-software-team.git
+cd amazing-software-team
+
+./bin/install.sh -p all -P legend
+```
+
+Windows:
+
+```powershell
+.\bin\install.ps1 -Platform all -Persona legend
+```
+
+`-p all` **skips platforms you don't have** (it checks for the config directory), so the default is safe.
+
+### Options
+
+| Flag | Meaning | Values | Default |
+|------|---------|--------|---------|
+| `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `omp` `all` | `all` |
+| `-P, --persona` | naming system | `plain` `wuxia` `legend` `shuihu` `xiyou` `honglou` | `plain` |
+| `-s, --scope` | user or project level | `user` `project` | `user` |
+| `-d, --dir` | explicit target directory | any path | — |
+| `-n, --dry-run` | print without writing | — | — |
+| `-u, --uninstall` | remove installed files | — | — |
+| `-l, --list` | list systems and platforms | — | — |
+
+PowerShell equivalents: `-Platform` `-Persona` `-Scope` `-Dir` `-DryRun` `-Uninstall` `-List`.
+
+### Environment variables
+
+```bash
+export AST_PERSONA=wuxia
+export AST_PLATFORM=claude
+./bin/install.sh
+```
+
+### Switching names
+
+Run it again — it overwrites in place:
+
+```bash
+./bin/install.sh -p all -P xiyou
+```
+
+### Project scope
+
+```bash
+cd your-project
+/path/to/amazing-software-team/bin/install.sh -p opencode -s project -P shuihu
+```
+
+Files land in `./.opencode/agents/` and travel with the repo.
+
+### Uninstall
+
+```bash
+./bin/install.sh -p all -u
+```
+
+## Usage
+
+The team does not assemble itself on any message — point at the lead first:
+
+- **CodeBuddy**: `/agents`, or `codebuddy --agent software-team-lead`
+- **Claude Code**: `/agents`, or `claude --agent software-team-lead`
+- **opencode**: `Tab` to the lead agent, or `"default_agent": "software-team-lead"` in `opencode.json`
+- **omp**: ask for `software-team-lead`; the main agent dispatches it via `task`
+
+Then just describe the work. The lead routes it:
+
+```
+"write me a snake game"        → fast mode: engineer + QA
+"login is broken"              → bugfix: engineer fixes, QA regresses
+"a task manager with login"    → full SOP: PRD → architecture → code → test
+"just review the architecture" → partial: architect only
+```
+
+**Preferring fast mode** is written into the prompt: most requests should never run the full SOP.
+
+## Layout
+
+```
+personas/          six naming systems: names and titles only, no methodology
+roles/             five role methodologies: platform- and name-agnostic
+adapters/          four platform adapters
+  <platform>/
+    meta.env         target directory (user / project)
+    frontmatter.txt  per-role frontmatter, split by ###
+    orchestration.md lead's platform mechanism section
+    collab.md        members' reporting contract
+bin/
+  install.sh       bash renderer
+  install.ps1      PowerShell renderer
+```
+
+Render rule: **lead = frontmatter + orchestration + roles/lead**, **member = frontmatter + roles/x + collab**. Placeholders like `{{lead.name}}` are substituted at render time.
+
+## Adding a naming system
+
+Copy `personas/plain.yml`, change `id` and the five members' `name` / `profession` / `note`, save as `personas/<id>.yml`, then `./bin/install.sh -P <id>`. No need to touch `roles/` or `adapters/`.
+
+## Why not 4 × 6 = 24 files
+
+Because nobody would dare edit it the next day. Each layer has one job: change methodology in `roles/`, add names in a `personas/*.yml`, add a platform under `adapters/`. Combinations come from rendering, not copying.
+
+## Disclaimer
+
+Historical figures and fictional characters are used purely as role labels. No affiliation, authorization or endorsement by those individuals, their estates, or any rights holder is implied. `wuxia` names originate from Mr. Jin Yong's novels and are used only as workplace analogies.
+
+## License
+
+MIT

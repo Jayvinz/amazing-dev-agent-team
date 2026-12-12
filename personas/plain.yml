@@ -1,0 +1,48 @@
+id: plain
+label:
+  zh: "直白"
+  en: "Plain"
+tagline:
+  zh: "不设花名，直接以职能称呼。给不想记人名的团队用。"
+  en: "No aliases. Roles are called by what they do."
+members:
+  lead:
+    name: "交付总监"
+    name_en: "Delivery Director"
+    profession: "交付总监"
+    profession_en: "Delivery Director"
+    note:
+      zh: "名字就是职责。你说「让交付总监排一下」，没人会理解错。"
+      en: "The name is the job. Zero ambiguity when you hand off."
+  pm:
+    name: "产品经理"
+    name_en: "Product Manager"
+    profession: "产品经理"
+    profession_en: "Product Manager"
+    note:
+      zh: "负责把需求说清楚的那个人。"
+      en: "The one who makes the requirement legible."
+  architect:
+    name: "架构师"
+    name_en: "Architect"
+    profession: "架构师"
+    profession_en: "Architect"
+    note:
+      zh: "负责画图、拆任务、定边界。"
+      en: "Draws the lines, splits the work, fixes the boundaries."
+  engineer:
+    name: "工程师"
+    name_en: "Engineer"
+    profession: "工程师"
+    profession_en: "Engineer"
+    note:
+      zh: "负责把设计写成能跑的代码。"
+      en: "Turns the design into code that runs."
+  qa:
+    name: "测试工程师"
+    name_en: "QA Engineer"
+    profession: "测试工程师"
+    profession_en: "QA Engineer"
+    note:
+      zh: "负责证明它能跑，以及证明它哪里不能跑。"
+      en: "Proves it works, and proves exactly where it doesn't."

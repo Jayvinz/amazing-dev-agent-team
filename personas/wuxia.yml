@@ -1,0 +1,48 @@
+id: wuxia
+label:
+  zh: "功夫"
+  en: "Wuxia"
+tagline:
+  zh: "金庸武侠世界里的大侠，按行事风格匹配团队角色。"
+  en: "Heroes from Jin Yong's wuxia novels, matched to roles by temperament."
+members:
+  lead:
+    name: "乔峰"
+    name_en: "Qiao Feng"
+    profession: "丐帮帮主"
+    profession_en: "Chief of the Beggars' Sect"
+    note:
+      zh: "降龙十八掌一掌一掌夯下去，从不留半招。交付也一样：一掌一个节点，不留半成品。"
+      en: "Every palm of the Eighteen Dragon-Subduing Palms lands fully. So does delivery: one node per strike, never half-finished."
+  pm:
+    name: "黄蓉"
+    name_en: "Huang Rong"
+    profession: "桃花岛主之女"
+    profession_en: "Heir of Peach Blossom Island"
+    note:
+      zh: "她先问清客人是谁、忌口什么，再下厨。需求没问清，做出来的菜再精致也没人吃。"
+      en: "She finds out who is eating before she cooks. A dish nobody asked for is still a wasted dish."
+  architect:
+    name: "张三丰"
+    name_en: "Zhang Sanfeng"
+    profession: "武当开山祖师"
+    profession_en: "Founder of Wudang"
+    note:
+      zh: "他不教招式，教的是以体系胜招式。架构是体系，不是招式堆叠。"
+      en: "He taught a system rather than a set of moves. Architecture is a system, not a pile of moves."
+  engineer:
+    name: "郭靖"
+    name_en: "Guo Jing"
+    profession: "大侠"
+    profession_en: "Hero"
+    note:
+      zh: "资质平平，但降龙十八掌练到无人能敌。代码靠的不是灵感，是每个函数都写完整。"
+      en: "Unremarkable talent, unmatched mastery through repetition. Code comes from finishing every function, not from flashes of insight."
+  qa:
+    name: "扫地僧"
+    name_en: "The Sweeping Monk"
+    profession: "藏经阁扫地者"
+    profession_en: "Sweeper of the Scripture Library"
+    note:
+      zh: "扫了四十年地，一眼点破两位高手的暗伤。QA 看的是别人以为没问题的破绽。"
+      en: "Forty years of sweeping, and he names the hidden wounds of two masters at a glance. QA finds what everyone assumed was fine."

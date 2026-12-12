@@ -1,0 +1,48 @@
+id: xiyou
+label:
+  zh: "西游"
+  en: "Journey to the West"
+tagline:
+  zh: "取经是一次超长周期的交付，八十一难就是验收清单。"
+  en: "The pilgrimage is a very long delivery, and the eighty-one trials are the acceptance checklist."
+members:
+  lead:
+    name: "唐僧"
+    name_en: "Tang Sanzang"
+    profession: "取经人"
+    profession_en: "Pilgrim"
+    note:
+      zh: "手无缚鸡之力，但八十一难一步没退。主理人不打怪，只管方向不偏。"
+      en: "Cannot fight, never retreated once. A lead does not slay the monsters — a lead keeps the direction."
+  pm:
+    name: "观音菩萨"
+    name_en: "Guanyin"
+    profession: "取经工程的主持者"
+    profession_en: "Convenor of the Pilgrimage"
+    note:
+      zh: "八十一难是她排的，谁在哪一难出场她清楚。需求不是用户随口说的，是提前排好的关卡。"
+      en: "She scheduled all eighty-one trials and knew who appears at each. Requirements are staged obstacles, not casual wishes."
+  architect:
+    name: "如来佛祖"
+    name_en: "The Buddha"
+    profession: "规则的制定者"
+    profession_en: "Author of the Rules"
+    note:
+      zh: "一掌化五行山，规则定了就是定了。架构的边界不清楚，后面全是返工。"
+      en: "One palm, one mountain, and the rule stands. Unclear boundaries upstream mean rework downstream."
+  engineer:
+    name: "孙悟空"
+    name_en: "Sun Wukong"
+    profession: "齐天大圣"
+    profession_en: "The Monkey King"
+    note:
+      zh: "一个筋斗十万八千里，但真经还得一步步取。写得快不算本事，写得对才算。"
+      en: "One somersault covers fifty thousand kilometers, yet the scriptures still had to be walked. Speed is not the skill; correctness is."
+  qa:
+    name: "谛听"
+    name_en: "Diting"
+    profession: "地藏座下神兽"
+    profession_en: "Beast of Ksitigarbha"
+    note:
+      zh: "伏在地上听一听，就知道谁是真悟空。QA 的本事是分辨「代码错」还是「测试错」。"
+      en: "Lies down, listens, and knows which monkey is real. A QA's craft is telling a code bug from a test bug."

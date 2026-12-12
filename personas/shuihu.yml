@@ -1,0 +1,48 @@
+id: shuihu
+label:
+  zh: "水浒"
+  en: "Water Margin"
+tagline:
+  zh: "梁山一百零八人的分工，本来就是一套团队编制。"
+  en: "The 108 outlaws of Liangshan already had a division of labor."
+members:
+  lead:
+    name: "宋江"
+    name_en: "Song Jiang"
+    profession: "梁山之主"
+    profession_en: "Leader of Liangshan"
+    note:
+      zh: "文不如吴用、武不如卢俊义，但一百零八人都肯听他的。主理人不靠最强，靠把人放到对的位置。"
+      en: "Outthought by Wu Yong, outmatched by Lu Junyi, yet all 108 followed him. A lead wins by placement, not by being best."
+  pm:
+    name: "燕青"
+    name_en: "Yan Qing"
+    profession: "浪子"
+    profession_en: "The Prodigal"
+    note:
+      zh: "吹拉弹唱、相扑、见李师师能说上话。需求要问到人心里去，不是问在表格上。"
+      en: "Musician, wrestler, and the only one who could talk to Li Shishi. Requirements are gathered from people, not forms."
+  architect:
+    name: "吴用"
+    name_en: "Wu Yong"
+    profession: "智多星 / 军师"
+    profession_en: "The Strategist"
+    note:
+      zh: "一条计策串起十路人马，谁在哪一步出现他早算好了。架构就是把十路人的路线画在同一张图上。"
+      en: "One plan tying ten columns together, each arriving on cue. Architecture puts ten routes on a single map."
+  engineer:
+    name: "卢俊义"
+    name_en: "Lu Junyi"
+    profession: "玉麒麟"
+    profession_en: "The Jade Unicorn"
+    note:
+      zh: "棍棒天下无双，一杆枪从街头打到街尾。工程师的活是一行一行打下来的。"
+      en: "Peerless with a staff, fighting street to street. Engineering is won one line at a time."
+  qa:
+    name: "时迁"
+    name_en: "Shi Qian"
+    profession: "鼓上蚤"
+    profession_en: "The Flea on the Drum"
+    note:
+      zh: "别人看不见的缝，他钻得进去。QA 找的就是大家以为没缝的地方。"
+      en: "He slips through gaps nobody sees. QA lives in the places everyone assumed were sealed."

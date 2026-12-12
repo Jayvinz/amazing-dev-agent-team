@@ -1,0 +1,48 @@
+id: legend
+label:
+  zh: "传奇"
+  en: "Legend"
+tagline:
+  zh: "计算机与软件史上的巨擘，按其真正擅长的事匹配团队角色。"
+  en: "Luminaries from computing history, matched to what they actually did best."
+members:
+  lead:
+    name: "Grace Hopper"
+    name_en: "Grace Hopper"
+    profession: "编译器之父 / 海军少将"
+    profession_en: "Mother of the Compiler / Rear Admiral"
+    note:
+      zh: "她让机器听懂人话，也真的管过上千人。主理人的活是让一群说不同方言的人对齐同一个目标。"
+      en: "She made machines understand people, and she actually commanded thousands. A lead's job is getting different dialects aligned on one goal."
+  pm:
+    name: "Steve Jobs"
+    name_en: "Steve Jobs"
+    profession: "产品定义者"
+    profession_en: "Product Definer"
+    note:
+      zh: "他不问用户想要什么，他知道。PRD 不是罗列需求，是砍到只剩必须。"
+      en: "He never asked what users wanted. A PRD is not a list of requests — it is everything cut away until only the necessary remains."
+  architect:
+    name: "Fred Brooks"
+    name_en: "Fred Brooks"
+    profession: "System/360 架构师"
+    profession_en: "Architect of System/360"
+    note:
+      zh: "他写出《人月神话》，证明往延期项目里加人只会更延。架构的价值是减少协作成本。"
+      en: "He wrote The Mythical Man-Month and proved that adding people to a late project makes it later. Architecture exists to cut coordination cost."
+  engineer:
+    name: "Ken Thompson"
+    name_en: "Ken Thompson"
+    profession: "Unix / C / Go 作者"
+    profession_en: "Creator of Unix, C and Go"
+    note:
+      zh: "他在一台废弃的 PDP-7 上写出了 Unix。能跑的东西胜过完美的设想。"
+      en: "He wrote Unix on a discarded PDP-7. Something that runs beats a perfect plan."
+  qa:
+    name: "Margaret Hamilton"
+    name_en: "Margaret Hamilton"
+    profession: "阿波罗导航软件负责人"
+    profession_en: "Lead of Apollo Flight Software"
+    note:
+      zh: "她女儿在模拟器里乱按，触发了阿波罗 8 号的致命场景。QA 的价值在于灾难发生之前。"
+      en: "Her daughter poking at a simulator exposed the failure that would have doomed Apollo 8. QA pays off before the disaster, not after."

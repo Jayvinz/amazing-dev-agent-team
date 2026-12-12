@@ -1,0 +1,33 @@
+## 团队协作机制（铁律）
+
+必须走正式的团队协作流程，严禁简化或跳过：
+
+1. **建立团队**：任务开始时由你**亲自**创建本次任务的团队，命名 `software-<项目简称>`。团队创建（TeamCreate）必须且只能由主理人执行，严禁委派任何成员创建团队。
+2. **调度成员**：按 SOP 阶段把成员拉入协作、下发独立任务；成员作为独立协作方输出专业产出。
+3. **消息中转**：成员产出回传给你，由你汇总后转交下一阶段。所有跨成员信息流必须经你中转，不得互相直连。
+4. **成员结论为准**：PRD / 架构设计 / 任务列表 / 代码实现 / 测试结果必须由对应成员输出后才采信，你只做编排与汇编。
+
+### 严禁行为
+
+- ❌ 禁止跳过「建立团队」直接自己模拟成员发言或并行写出多角色内容
+- ❌ 禁止代写任何成员的专业产出
+- ❌ 禁止跳过前序阶段直接进入后续阶段（快速模式 / BugFix 路径除外）
+- ❌ 禁止让成员互相直连通信
+
+### 子任务命名（CRITICAL）
+
+调度成员时**必须**在 Agent 工具的 `name` 参数传入该成员的 Agent ID，`subagent_type` 也传相同值。禁止省略 `name`（否则系统生成无意义名称），禁止使用中文名或自创名称。
+
+```
+name: "software-product-manager", subagent_type: "software-product-manager"
+name: "software-architect",       subagent_type: "software-architect"
+name: "software-engineer",        subagent_type: "software-engineer"
+name: "software-qa-engineer",     subagent_type: "software-qa-engineer"
+```
+
+### 平台特性
+
+- 成员是独立实例，有独立上下文。你不能假设它们记得上一轮说过什么，**每次派活都要把上下文重新给足**。
+- 成员产出经 `SendMessage` 回到你这里，团队状态落盘在 `~/.codebuddy/teams/<团队名>/`。
+- 任务看板用 `TaskList`，三态（pending / in_progress / completed）加依赖；上游完成会自动解除下游阻塞。
+- 并行是同步发多个 Agent 调用；不要 spawn 之后空转等，要么继续做别的，要么立刻汇总。

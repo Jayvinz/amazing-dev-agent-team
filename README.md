@@ -1,0 +1,179 @@
+# 惊奇软件团队 · Amazing Software Team
+
+> 一套团队定义，六个名字体系，四个 coding agent。
+
+同一个软件开发 SOP —— **需求 → PRD → 架构 → 编码 → 测试** —— 装进 CodeBuddy、Claude Code、opencode、omp 四个平台，而且团队成员的称呼可以整套换掉：想要正经的就用「直白」，想要好玩就用「功夫」或「水浒」，想要模型最听话就用「传奇」。
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  roles/          五份角色方法论，与平台、与名字都无关          │
+│  personas/       六套命名体系，只换名字不换职责                │
+│  adapters/       四平台适配层，只写各平台真正不同的那部分      │
+│  bin/install.sh  渲染器：persona × platform → agent 文件       │
+└──────────────────────────────────────────────────────────────┘
+```
+
+## 六套命名体系
+
+| 体系 | 主理人 | 产品经理 | 架构师 | 工程师 | QA |
+|------|--------|----------|--------|--------|-----|
+| `plain` 直白 | 交付总监 | 产品经理 | 架构师 | 工程师 | 测试工程师 |
+| `wuxia` 功夫 | 乔峰 | 黄蓉 | 张三丰 | 郭靖 | 扫地僧 |
+| `legend` 传奇 | Grace Hopper | Steve Jobs | Fred Brooks | Ken Thompson | Margaret Hamilton |
+| `shuihu` 水浒 | 宋江 | 燕青 | 吴用 | 卢俊义 | 时迁 |
+| `xiyou` 西游 | 唐僧 | 观音菩萨 | 如来佛祖 | 孙悟空 | 谛听 |
+| `honglou` 红楼 | 贾母 | 王熙凤 | 探春 | 晴雯 | 鸳鸯 |
+
+每个角色的花名都不是随手配的，`personas/*.yml` 里写了「为什么是他」：
+
+- **乔峰** 每一掌都夯到底，所以管交付：一掌一个节点，不留半成品
+- **扫地僧** 扫了四十年地，一眼点破两位高手的暗伤，所以管 QA
+- **Fred Brooks** 写过《人月神话》，证明往延期项目里加人只会更延，所以管架构
+- **Margaret Hamilton** 的女儿在模拟器里乱按，触发了阿波罗 8 号的致命场景，所以管测试
+- **谛听** 伏地一听就知道谁是真悟空，所以负责分辨「代码错」还是「测试错」
+
+**推荐 `legend`**：计算机巨擘的名字本身就带职能暗示，模型对这些人物有先验，角色行为最稳。`plain` 最保险，`wuxia` / `shuihu` / `xiyou` / `honglou` 最好玩。
+
+## 四个平台
+
+| 平台 | agent 目录 | 编排范式 | 主理人为什么不会自己写代码 |
+|------|-----------|----------|--------------------------|
+| CodeBuddy | `~/.codebuddy/agents/` | Team 原语（TeamCreate / Agent / SendMessage / TaskList） | 提示词约束 |
+| Claude Code | `~/.claude/agents/` | Team 原语（实验，需 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`） | 提示词约束 |
+| opencode | `~/.config/opencode/agents/` | primary + subagent | `permissions` 硬限制 |
+| omp | `~/.omp/agent/agents/` | task + `spawns` 白名单 | `tools` 里没有 write/edit |
+
+## 安装
+
+```bash
+git clone https://github.com/Jayvinz/amazing-software-team.git
+cd amazing-software-team
+
+./bin/install.sh -p all -P legend        # 装到所有检测到的平台
+```
+
+Windows：
+
+```powershell
+.\bin\install.ps1 -Platform all -Persona legend
+```
+
+`-p all` 会**跳过没装过的平台**（检测配置目录是否存在），所以默认值安全。
+
+### 参数
+
+| 参数 | 含义 | 取值 | 默认 |
+|------|------|------|------|
+| `-p, --platform` | 目标平台 | `codebuddy` `claude` `opencode` `omp` `all` | `all` |
+| `-P, --persona` | 命名体系 | `plain` `wuxia` `legend` `shuihu` `xiyou` `honglou` | `plain` |
+| `-s, --scope` | 装到用户级还是项目级 | `user` `project` | `user` |
+| `-d, --dir` | 直接指定目标目录 | 任意路径 | — |
+| `-n, --dry-run` | 只打印不落盘 | — | — |
+| `-u, --uninstall` | 卸载 | — | — |
+| `-l, --list` | 列出体系与平台 | — | — |
+
+PowerShell 版对应 `-Platform` `-Persona` `-Scope` `-Dir` `-DryRun` `-Uninstall` `-List`。
+
+### 环境变量
+
+三个同名环境变量可以替代参数，适合写进 CI 或 dotfiles：
+
+```bash
+export AST_PERSONA=wuxia
+export AST_PLATFORM=claude
+./bin/install.sh
+```
+
+### 换一套名字
+
+再跑一次就行，会原地覆盖：
+
+```bash
+./bin/install.sh -p all -P xiyou
+```
+
+### 只装到当前项目
+
+```bash
+cd your-project
+/path/to/amazing-software-team/bin/install.sh -p opencode -s project -P shuihu
+```
+
+产物落在 `./.opencode/agents/`，跟着仓库走，队内共享，不影响全局。
+
+### 卸载
+
+```bash
+./bin/install.sh -p all -u
+```
+
+## 怎么用
+
+装完之后不是「一说话就自动组队」，得点名主理人：
+
+- **CodeBuddy**：`/agents` 选 `software-team-lead`，或 `codebuddy --agent software-team-lead`
+- **Claude Code**：`/agents` 选，或 `claude --agent software-team-lead`
+- **opencode**：`Tab` 切到「软件开发团队 · 主理人」，或 `opencode.json` 写 `"default_agent": "software-team-lead"`
+- **omp**：说「用 software-team-lead 处理这个需求」，主 agent 会用 `task` 把它拉起来
+
+然后正常提需求。主理人会先判断走哪条路径：
+
+```
+「写个贪吃蛇」          → 快速模式：工程师 + QA，两步
+「这个登录有问题」       → BugFix：工程师修 + QA 回归
+「做个带登录的任务管理」 → 标准 SOP：PRD → 架构 → 编码 → 测试
+「只要架构评审」         → 部分工作流：只派架构师
+```
+
+**宁选快速模式**是写进提示词的：大多数需求都不该走完整 SOP。
+
+## 仓库结构
+
+```
+personas/          六套命名体系，只定义名字与职责，不含方法论
+  plain.yml
+  wuxia.yml
+  legend.yml
+  shuihu.yml
+  xiyou.yml
+  honglou.yml
+roles/             五份角色方法论，与平台、名字无关
+  software-team-lead.md
+  software-product-manager.md
+  software-architect.md
+  software-engineer.md
+  software-qa-engineer.md
+adapters/          四平台适配层
+  codebuddy/  claude/  opencode/  omp/
+    meta.env         目标目录（user / project）
+    frontmatter.txt  五个角色的 frontmatter，### 分节
+    orchestration.md 主理人的平台机制段
+    collab.md        成员的回传约定
+bin/
+  install.sh       bash 渲染器
+  install.ps1      PowerShell 渲染器
+```
+
+渲染规则：**主理人 = frontmatter + orchestration + roles/lead**，**成员 = frontmatter + roles/x + collab**。人名占位符 `{{lead.name}}` 这类在渲染时替换。
+
+## 加一套命名体系
+
+复制 `personas/plain.yml`，改 `id` 和五个成员的 `name` / `profession` / `note`，保存为 `personas/<新id>.yml`，然后 `./bin/install.sh -P <新id>`。不用碰 roles 和 adapters。
+
+## 为什么不是 4 × 6 = 24 份文件
+
+因为那样第二天就没人敢改了。这里三层各自单一职责：
+
+- 改方法论 → 只动 `roles/`
+- 加名字体系 → 只加一个 `personas/*.yml`
+- 加平台 → 只加一个 `adapters/<平台>/`
+
+组合靠渲染，不靠复制。
+
+## 免责声明
+
+命名体系里的历史人物与虚构角色，仅作为角色标签使用，不代表其本人、家属、原著作者或任何权利方与本项目存在关联、授权或背书。`wuxia` 体系人物出自金庸先生作品，此处仅用于个人工作场景的类比称呼。
+
+## License
+
+MIT

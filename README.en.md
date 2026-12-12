@@ -14,7 +14,7 @@ The same delivery SOP — **requirement → PRD → architecture → code → te
 | `wuxia` | Qiao Feng | Huang Rong | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
 | `legend` | Linus Torvalds | Zhang Xiaolong | John von Neumann | Qiu Bojun | Alan Turing |
 | `sanguo` | Liu Bei | Zhuge Liang | Zhou Yu | Zhao Yun | Hua Tuo |
-| `shuihu` | Song Jiang | Yan Qing | Wu Yong | Lu Junyi | Shi Qian |
+| `shuihu` | Song Jiang | Yan Qing | Wu Yong | Lin Chong | Lu Zhishen |
 | `xiyou` | Tang Sanzang | Guanyin | The Buddha | Sun Wukong | Diting |
 | `honglou` | Grandmother Jia | Wang Xifeng | Tan Chun | Qing Wen | Bao Yu |
 

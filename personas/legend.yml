@@ -17,15 +17,15 @@ members:
       zh: "十九岁写 BASIC，后来不写了。微软做大之后他把写代码的活交出去，自己只盯两件事：这个功能值不值得做，这个时间表可不可信。Windows 95 砍掉的功能比留下的多。交付总监的克制就在这里——手不碰键盘，只问值不值得、来不来得及。"
       en: "Wrote BASIC at nineteen, then stopped writing. Once Microsoft grew he handed the code away and watched two things only: is this feature worth building, and is this schedule believable. Windows 95 cut more than it shipped. That is the lead's discipline — hands off the keyboard, questions only about value and dates."
   pm:
-    name: "张小龙"
-    name_en: "Zhang Xiaolong"
-    profession: "微信的产品定义者"
-    profession_en: "Product Definer of WeChat"
-    catchphrase: "好的产品，用完即走。"
-    catchphrase_en: "A good product is one you use and leave."
+    name: "史蒂夫·乔布斯"
+    name_en: "Steve Jobs"
+    profession: "苹果的产品定义者"
+    profession_en: "Product Definer of Apple"
+    catchphrase: "专注不是说『要做什么』，而是说『不做什么』。"
+    catchphrase_en: "Focus is not about saying yes. It is about saying no."
     note:
-      zh: "Foxmail 是他一个人写的，微信是他带着一个小团队做出来的。他做产品最出名的动作是减法——「好的产品用完即走」，所以微信八年没加开屏广告。PRD 写到最后，留下的应该只是必须的那几条。"
-      en: "He wrote Foxmail alone and built WeChat with a small team. His signature move is subtraction — 'a good product is one you use and leave' — which is why WeChat shipped no splash ads for eight years. A finished PRD contains only what is necessary."
+      zh: "他 1997 年回到苹果时，产品线有几十条，他砍到只剩四格。别人问他怎么决定砍什么，他的回答是这句口头禅。PRD 写到最后还剩二十条需求的，那不是 PRD，是愿望清单。但他也不是闭门造车——他砍的是「别人都在做所以我们也做」的那种需求，留下的是能一句话讲清为什么存在的。"
+      en: "When he returned to Apple in 1997 the product line ran to dozens; he cut it to a four-square grid. Asked how he decided, he gave that catchphrase. A PRD that still has twenty items at the end is not a PRD, it is a wish list. He was not building in a vacuum either — what he cut was the 'everyone else ships it' kind of requirement, and what survived could justify its existence in one sentence."
   architect:
     name: "约翰·冯·诺依曼"
     name_en: "John von Neumann"

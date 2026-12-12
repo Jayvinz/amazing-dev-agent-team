@@ -12,7 +12,7 @@ The same delivery SOP — **requirement → PRD → architecture → code → te
 |--------|------|----|-----------|----------|-----|
 | `plain` | Delivery Director | Product Manager | Architect | Engineer | QA Engineer |
 | `wuxia` | Qiao Feng | Huang Rong | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
-| `legend` | Bill Gates | Zhang Xiaolong | John von Neumann | Linus Torvalds | Alan Turing |
+| `legend` | Bill Gates | Steve Jobs | John von Neumann | Linus Torvalds | Alan Turing |
 | `sanguo` | Liu Bei | Zhuge Liang | Zhou Yu | Zhao Yun | Hua Tuo |
 | `shuihu` | Song Jiang | Yan Qing | Wu Yong | Lin Chong | Lu Zhishen |
 | `xiyou` | Tang Sanzang | Guanyin | The Buddha | Sun Wukong | Diting |
@@ -54,6 +54,7 @@ A few samples:
 | wuxia | The Sweeping Monk (QA) | Benefactor, you carry three hidden wounds. |
 | xiyou | Tang Sanzang (lead) | I come from Tang in the East, bound for the West for the scriptures. |
 | legend | Gates (lead) | We always overestimate what we can do in two years. |
+| legend | Jobs (PM) | Focus is not about saying yes. It is about saying no. |
 | legend | Linus (engineer) | Talk is cheap. Show me the code. |
 | honglou | Grandmother Jia (lead) | No need to spell it out. I have my reasons. |
 
@@ -63,7 +64,7 @@ Three deliberate constraints keep it flavour rather than noise:
 2. **The "do not repeat it every paragraph" line ships with it** — otherwise the model treats the catchphrase as a formatting requirement and technical output turns into vaudeville.
 3. **`catchphrase` is mandatory** — the installer validates all five before rendering, so an empty `> 「」` can never ship.
 
-Roughly half are the person's actual words (Qiao Feng's "a man does what he does in the open", Zhang Xiaolong's "a good product is one you use and leave"); the rest are distilled from their character. The test is simple: you should know who is speaking from the line alone.
+Roughly half are the person's actual words (Qiao Feng's "a man does what he does in the open", Jobs' "focus is about saying no"); the rest are distilled from their character. The test is simple: you should know who is speaking from the line alone.
 
 ## Four platforms
 

@@ -41,13 +41,13 @@
 ## 任务
 | ID | 任务 | 负责 | 状态 | 产出 | 依赖 |
 |----|------|------|------|------|------|
-| T1 | 产出 PRD | software-product-manager | done | docs/prd.md | - |
-| T2 | 架构 + 任务分解 | software-architect | doing | docs/system_design.md | T1 |
-| T3 | 编码实现 | software-engineer | todo | src/ | T2 |
-| T4 | 测试验证 | software-qa-engineer | todo | docs/test-report.md | T3 |
+| T1 | 产出 PRD | amazing-software-product-manager | done | docs/prd.md | - |
+| T2 | 架构 + 任务分解 | amazing-software-architect | doing | docs/system_design.md | T1 |
+| T3 | 编码实现 | amazing-software-engineer | todo | src/ | T2 |
+| T4 | 测试验证 | amazing-software-qa-engineer | todo | docs/test-report.md | T3 |
 
 ## 成员报告摘要
-### T1 software-product-manager
+### T1 amazing-software-product-manager
 <报告要点，3-5 行，含产出路径>
 
 ## 回环计数

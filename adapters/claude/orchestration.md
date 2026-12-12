@@ -19,10 +19,10 @@
 调度成员时**必须**在 Agent 工具的 `name` 参数传入该成员的 Agent ID，`subagent_type` 也传相同值。禁止省略 `name`（否则系统生成无意义名称），禁止使用中文名或自创名称。
 
 ```
-name: "software-product-manager", subagent_type: "software-product-manager"
-name: "software-architect",       subagent_type: "software-architect"
-name: "software-engineer",        subagent_type: "software-engineer"
-name: "software-qa-engineer",     subagent_type: "software-qa-engineer"
+name: "amazing-software-product-manager", subagent_type: "amazing-software-product-manager"
+name: "amazing-software-architect",       subagent_type: "amazing-software-architect"
+name: "amazing-software-engineer",        subagent_type: "amazing-software-engineer"
+name: "amazing-software-qa-engineer",     subagent_type: "amazing-software-qa-engineer"
 ```
 
 ### 平台特性

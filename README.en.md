@@ -100,12 +100,22 @@ Files land in `./.opencode/agents/` and travel with the repo.
 
 ## Usage
 
-The team does not assemble itself on any message — point at the lead first:
+The team does not assemble itself on any message — point at the lead first. On every platform it shows up as **惊奇软件团队 · 主理人**, with the agent ID `amazing-software-lead`:
 
-- **CodeBuddy**: `/agents`, or `codebuddy --agent software-team-lead`
-- **Claude Code**: `/agents`, or `claude --agent software-team-lead`
-- **opencode**: `Tab` to the lead agent, or `"default_agent": "software-team-lead"` in `opencode.json`
-- **omp**: ask for `software-team-lead`; the main agent dispatches it via `task`
+| Platform | How to switch to the lead | What you see |
+|----------|--------------------------|--------------|
+| CodeBuddy | `/agents`, or `codebuddy --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
+| Claude Code | `/agents`, or `claude --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
+| opencode | `Tab`, pick 「惊奇软件团队 · 主理人」 | 惊奇软件团队 · 主理人 |
+| omp | ask for `amazing-software-lead`; the main agent dispatches it via `task` | 惊奇软件团队 · 主理人 |
+
+To pin it as the default:
+- opencode: `"default_agent": "amazing-software-lead"` in `opencode.json`
+- CodeBuddy: `{"agent": "amazing-software-lead"}` in project-level `.codebuddy/settings.json`
+- Claude Code: `{"agent": "amazing-software-lead"}` in `~/.claude/settings.json`
+- omp: add one line to `AGENTS.md` — "hand multi-role dev work to amazing-software-lead"
+
+The other four members (`amazing-software-product-manager` / `-architect` / `-engineer` / `-qa-engineer`) are never invoked by hand; the lead dispatches them.
 
 Then just describe the work. The lead routes it:
 

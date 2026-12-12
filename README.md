@@ -109,12 +109,22 @@ cd your-project
 
 ## 怎么用
 
-装完之后不是「一说话就自动组队」，得点名主理人：
+装完之后不是「一说话就自动组队」，得点名主理人。四个平台里它都显示为 **惊奇软件团队 · 主理人**，agent ID 是 `amazing-software-lead`：
 
-- **CodeBuddy**：`/agents` 选 `software-team-lead`，或 `codebuddy --agent software-team-lead`
-- **Claude Code**：`/agents` 选，或 `claude --agent software-team-lead`
-- **opencode**：`Tab` 切到「软件开发团队 · 主理人」，或 `opencode.json` 写 `"default_agent": "software-team-lead"`
-- **omp**：说「用 software-team-lead 处理这个需求」，主 agent 会用 `task` 把它拉起来
+| 平台 | 怎么切到主理人 | 你在界面上会看到 |
+|------|---------------|-----------------|
+| CodeBuddy | `/agents` 选，或 `codebuddy --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
+| Claude Code | `/agents` 选，或 `claude --agent amazing-software-lead` | 惊奇软件团队 · 主理人 |
+| opencode | `Tab` 切换，选「惊奇软件团队 · 主理人」 | 惊奇软件团队 · 主理人 |
+| omp | 说「用 amazing-software-lead 处理这个需求」，主 agent 用 `task` 拉起它 | 惊奇软件团队 · 主理人 |
+
+想固定成默认：
+- opencode：`opencode.json` 里加 `"default_agent": "amazing-software-lead"`
+- CodeBuddy：项目级 `.codebuddy/settings.json` 里 `{"agent": "amazing-software-lead"}`
+- Claude Code：`~/.claude/settings.json` 里 `{"agent": "amazing-software-lead"}`
+- omp：项目根 `AGENTS.md` 写一句「多角色开发任务交给 amazing-software-lead」
+
+其余四个成员（`amazing-software-product-manager` / `-architect` / `-engineer` / `-qa-engineer`）不用手动点名，主理人会派。
 
 然后正常提需求。主理人会先判断走哪条路径：
 
@@ -138,11 +148,11 @@ personas/          六套命名体系，只定义名字与职责，不含方法�
   xiyou.yml
   honglou.yml
 roles/             五份角色方法论，与平台、名字无关
-  software-team-lead.md
-  software-product-manager.md
-  software-architect.md
-  software-engineer.md
-  software-qa-engineer.md
+  amazing-software-lead.md
+  amazing-software-product-manager.md
+  amazing-software-architect.md
+  amazing-software-engineer.md
+  amazing-software-qa-engineer.md
 adapters/          四平台适配层
   codebuddy/  claude/  opencode/  omp/
     meta.env         目标目录（user / project）

@@ -14,7 +14,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$Roles = @('software-team-lead','software-product-manager','software-architect','software-engineer','software-qa-engineer')
+$Roles = @('amazing-software-lead','amazing-software-product-manager','amazing-software-architect','amazing-software-engineer','amazing-software-qa-engineer')
 $AllPlatforms = @('codebuddy','claude','opencode','omp')
 
 function Write-Say([string]$msg) { Write-Host $msg }
@@ -174,7 +174,7 @@ foreach ($p in $targets) {
     if (-not $fm) { throw "no frontmatter for $role.md in $p adapter" }
 
     $body = Get-Content (Join-Path $RepoRoot "roles/$role.md") -Raw -Encoding UTF8
-    if ($role -eq 'software-team-lead') {
+    if ($role -eq 'amazing-software-lead') {
       $orch = Get-Content (Join-Path $RepoRoot "adapters/$p/orchestration.md") -Raw -Encoding UTF8
       $body = $orch.TrimEnd() + "`n`n" + $body.TrimEnd()
     } else {

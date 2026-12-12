@@ -4,7 +4,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ROLES="software-team-lead software-product-manager software-architect software-engineer software-qa-engineer"
+ROLES="amazing-software-lead amazing-software-product-manager amazing-software-architect amazing-software-engineer amazing-software-qa-engineer"
 ALL_PLATFORMS="codebuddy claude opencode omp"
 
 PLATFORM="${AST_PLATFORM:-all}"
@@ -188,7 +188,7 @@ for p in $targets; do
     [ -n "$fm" ] || die "no frontmatter for $role.md in $p adapter"
 
     body="$(cat "$REPO_ROOT/roles/$role.md")"
-    if [ "$role" = "software-team-lead" ]; then
+    if [ "$role" = "amazing-software-lead" ]; then
       body="$(cat "$REPO_ROOT/adapters/$p/orchestration.md")"$'\n\n'"$body"
     else
       body="$body"$'\n\n'"$(cat "$REPO_ROOT/adapters/$p/collab.md")"

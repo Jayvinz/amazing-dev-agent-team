@@ -12,7 +12,7 @@ The same delivery SOP — **requirement → PRD → architecture → code → te
 |--------|------|----|-----------|----------|-----|
 | `plain` | Delivery Director | Product Manager | Architect | Engineer | QA Engineer |
 | `wuxia` | Qiao Feng | Huang Rong | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
-| `legend` | Linus Torvalds | Zhang Xiaolong | John von Neumann | Qiu Bojun | Alan Turing |
+| `legend` | Bill Gates | Zhang Xiaolong | John von Neumann | Linus Torvalds | Alan Turing |
 | `sanguo` | Liu Bei | Zhuge Liang | Zhou Yu | Zhao Yun | Hua Tuo |
 | `shuihu` | Song Jiang | Yan Qing | Wu Yong | Lin Chong | Lu Zhishen |
 | `xiyou` | Tang Sanzang | Guanyin | The Buddha | Sun Wukong | Diting |
@@ -22,9 +22,9 @@ Names are not assigned at random — each `personas/*.yml` explains the match:
 
 - **Qiao Feng** lands every palm fully, so he runs delivery: one node per strike, never half-finished.
 - **The Sweeping Monk** swept for forty years and named two masters' hidden wounds at a glance, so he runs QA.
-- **Linus Torvalds** does one thing every day on a mailing list: rule on whether a patch goes in, so he runs delivery.
+- **Bill Gates** stopped writing code long ago and only asks whether a thing is worth building and whether the date is believable, so he runs delivery.
 - **John von Neumann** split the computer into five parts that everyone still fills in eighty years later, so he owns architecture.
-- **Qiu Bojun** wrote WPS in assembly alone in a hotel room and shipped the running thing, so he owns implementation.
+- **Linus Torvalds** says talk is cheap and only what runs counts, so he owns implementation.
 - **Alan Turing** held that you judge a system only by external behaviour, never by its own account of itself — so he owns black-box acceptance.
 - **Hua Tuo** diagnosed before cutting, and scraped the poison off Guan Yu's bone without ruining the arm — so he owns QA. His Qingnang Shu was burned; that is what happens when test cases are never written down.
 - **Bao Yu** refused the proper books yet was first to spot a ghostwritten poem or a line delivered for show — so he can own QA too.
@@ -53,7 +53,8 @@ A few samples:
 | wuxia | Guo Jing (engineer) | I am slow with words. Watch what I build. |
 | wuxia | The Sweeping Monk (QA) | Benefactor, you carry three hidden wounds. |
 | xiyou | Tang Sanzang (lead) | I come from Tang in the East, bound for the West for the scriptures. |
-| legend | Linus (lead) | Talk is cheap. Show me the code. |
+| legend | Gates (lead) | We always overestimate what we can do in two years. |
+| legend | Linus (engineer) | Talk is cheap. Show me the code. |
 | honglou | Grandmother Jia (lead) | No need to spell it out. I have my reasons. |
 
 Three deliberate constraints keep it flavour rather than noise:

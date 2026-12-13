@@ -191,7 +191,7 @@ On the other platforms the install is a handful of `.md` files in `agents/`. Wor
 ├── .codebuddy-plugin/plugin.json   team manifest
 ├── settings.json                   default agent (required for team type)
 ├── agents/*.md                     the five role definitions
-├── avatars/*.png                   team + five member avatars
+├── avatars/*.png                   team + five role icons (persona-agnostic)
 └── README.md                       shown on the expert detail page
 ```
 
@@ -204,6 +204,25 @@ Display works on two levels, which is where the naming systems land:
 | Member card | `members[].profession` | 交付总监（Lead）/ 产品经理（PM）/ … |
 
 Note the team's `profession` must equal `displayName` (both are the team name) — that is a validation rule for `team` type. Roles only appear on members.
+
+### Avatars: icons underneath, a portrait for the lead
+
+The expert-pack spec suggests N+1 avatars for a team (one for the team, one per member), but it is not a hard check — `validate_expert.py` only inspects the top-level `avatar`, so a missing member image is not an error and the app falls back to a default. In other words: you can ship without them, you just look less like a team.
+
+Seven personas × six images = 42 portraits, which nobody will maintain, so this repo splits it in two:
+
+| Layer | File | Varies by persona |
+|---|---|---|
+| Team card + five roles | `adapters/workbuddy/avatars/*.png` | No. Six icons: hub, org tree, PRD sheet, layered architecture, gear, magnifier |
+| Lead | `adapters/workbuddy/avatars/<persona>/amazing-software-lead.png` | Yes. Qiao Feng, Bill Gates, Liu Bei, Song Jiang, Tang Sanzang, Grandmother Jia |
+
+At install time the six icons are copied first, then `avatars/<persona>/` is overlaid **by filename**. The `plain` persona has no characters at all and simply keeps the "Delivery Director" icon — which also proves the overlay is optional.
+
+To fill in the remaining four members for a persona later (likely): drop `<agent-id>.png` into `avatars/<persona>/` — **no code change**, and any image you leave out falls back to the icon. The icons themselves are regenerable: `python bin/make-avatar-icons.py` (PIL at 4× supersampling, no SVG toolchain needed). Always 512×512, ≤500KB each.
+
+The lead portraits are AI-generated illustrations, and the generator leaves a corner stamp plus the occasional stray line in the backdrop; `bin/fix-avatar-artifacts.py` patches those out with a diffusion solve (idempotent, no OpenCV). Skip this step when you swap in your own photo or artwork.
+
+Avatars are not part of template rendering (they are not `{{...}}` placeholders), so all seven personas share one `plugin.json`.
 
 **Restart WorkBuddy after installing** — it scans the expert marketplace on startup only. Afterwards the team appears under 专家 in the left sidebar; open it and work, no need to name the lead.
 

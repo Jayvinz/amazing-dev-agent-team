@@ -200,7 +200,7 @@ WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉—�
 ├── .codebuddy-plugin/plugin.json   团队清单
 ├── settings.json                   指定默认 agent（team 类型必需）
 ├── agents/*.md                     五份角色定义
-├── avatars/*.png                   团队 + 五个成员的头像
+├── avatars/*.png                   团队 + 五个职位的图标（体系无关）
 └── README.md                       专家详情里展示
 ```
 
@@ -213,6 +213,25 @@ WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉—�
 | 成员卡片 | `members[].profession` | 交付总监（Lead）/ 产品经理（PM）/ … |
 
 注意团队的 `profession` 必须等于 `displayName`（都是团队名），这是 team 类型的校验规则；岗位只出现在成员上。
+
+### 头像：图标打底，主理人按体系换人像
+
+专家团规范建议 Team 型配 N+1 张头像（团队 + 每个成员），但它不是硬校验——`validate_expert.py` 只查顶层 `avatar`，成员缺图不报错，app 会回落默认图。也就是说"不配也能用，配了才像个团队"。
+
+七套体系 × 六张图 = 42 张肖像，维护不起，所以这里分两层：
+
+| 层 | 文件 | 是否随体系变 |
+|---|---|---|
+| 团队卡 + 五个职位 | `adapters/workbuddy/avatars/*.png` | 不变。六个图标：团队枢纽、编排树、PRD 文档、分层架构、齿轮、放大镜验收 |
+| 主理人 | `adapters/workbuddy/avatars/<persona>/amazing-software-lead.png` | 变。武侠乔峰、传奇盖茨、三国刘备、水浒宋江、西游唐僧、红楼贾母 |
+
+安装时先拷六个图标，再看有没有 `avatars/<persona>/`，有就**按文件名覆盖**。`plain` 那套本来就没有人物，直接用「交付总监」图标——这也证明了覆盖是可选的。
+
+想给某套体系补齐剩下四张（往后大概会做）：把 `<agent-id>.png` 丢进 `avatars/<persona>/` 就行，**不用改代码**，没补的那几张自动落回图标。图标本身可重画：`python bin/make-avatar-icons.py`（PIL 4 倍超采样，不需要 SVG 工具链）。尺寸一律 512×512、单张 ≤500KB。
+
+主理人肖像是 AI 生成的插画，生成器会在右下角叠角标、偶尔在背景留下装饰杂线；`bin/fix-avatar-artifacts.py` 用扩散修补清掉这些（幂等，可重复运行，不依赖 OpenCV）。换成自己的照片或插图时不用跑这一步。
+
+头像不参与模板渲染（不是 `{{...}}` 占位符），所以七套体系共用同一份 `plugin.json`。
 
 装完**重启 WorkBuddy**——它只在启动时扫描专家市场。重启后左侧「专家」里就是「惊奇软件团队」，点进去直接派活，不用像其他平台那样点名主理人。
 

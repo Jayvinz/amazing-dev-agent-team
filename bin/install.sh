@@ -419,6 +419,8 @@ for p in $targets; do
     if [ "$DRY_RUN" = "1" ]; then
       say "  would write $pkg/.codebuddy-plugin/plugin.json"
       say "  would write $pkg/settings.json, $pkg/avatars/*.png, $pkg/README.md"
+      [ -d "$REPO_ROOT/adapters/workbuddy/avatars/$PERSONA" ] &&
+        say "  would overlay persona avatars from avatars/$PERSONA/"
       say "  would register amazing-software-team in the my-experts marketplace index"
     else
       mkdir -p "$pkg/.codebuddy-plugin" "$pkg/avatars"
@@ -433,7 +435,20 @@ for p in $targets; do
       cp "$REPO_ROOT/adapters/workbuddy/settings.json" "$pkg/settings.json"
       say "  wrote $pkg/settings.json"
       cp "$REPO_ROOT/adapters/workbuddy/avatars/"*.png "$pkg/avatars/"
-      say "  wrote $pkg/avatars/ (6 files)"
+      # The six role icons are persona-agnostic: an alias changes the text in
+      # the app, not the picture. A persona subdirectory ships only the files it
+      # genuinely overrides (today: the lead portrait), and anything it does not
+      # ship silently falls back to the icon — so partial packs stay valid.
+      overrides=0
+      persona_avatars="$REPO_ROOT/adapters/workbuddy/avatars/$PERSONA"
+      if [ -d "$persona_avatars" ]; then
+        for f in "$persona_avatars"/*.png; do
+          [ -e "$f" ] || continue
+          cp "$f" "$pkg/avatars/"
+          overrides=$((overrides + 1))
+        done
+      fi
+      say "  wrote $pkg/avatars/ (6 icons + $overrides persona override(s))"
       cp "$REPO_ROOT/adapters/workbuddy/README.md" "$pkg/README.md"
       say "  wrote $pkg/README.md"
       # A -d run is a preview/scratch install; never touch the real index.

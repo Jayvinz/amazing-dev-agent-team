@@ -369,6 +369,9 @@ foreach ($p in $script:targets) {
     if ($DryRun) {
       Write-Say "  would write $manifest"
       Write-Say "  would write $pkg\settings.json, $pkg\avatars\*.png, $pkg\README.md"
+      if (Test-Path (Join-Path $adapter ('avatars\' + $Persona))) {
+        Write-Say "  would overlay persona avatars from avatars\$Persona\"
+      }
       Write-Say '  would register amazing-software-team in the my-experts marketplace index'
     } else {
       $dir = Split-Path $manifest -Parent
@@ -385,7 +388,19 @@ foreach ($p in $script:targets) {
       $avatars = Join-Path $pkg 'avatars'
       if (-not (Test-Path $avatars)) { New-Item -ItemType Directory -Path $avatars -Force | Out-Null }
       Copy-Item (Join-Path $adapter 'avatars\*.png') $avatars -Force
-      Write-Say "  wrote $avatars (6 files)"
+      # The six role icons are persona-agnostic: an alias changes the text in
+      # the app, not the picture. A persona subdirectory ships only the files it
+      # genuinely overrides (today: the lead portrait), and anything it does not
+      # ship falls back to the icon — so partial packs stay valid.
+      $overrides = 0
+      $personaAvatars = Join-Path $adapter ('avatars\' + $Persona)
+      if (Test-Path $personaAvatars) {
+        Get-ChildItem -Path $personaAvatars -Filter '*.png' | ForEach-Object {
+          Copy-Item $_.FullName $avatars -Force
+          $overrides++
+        }
+      }
+      Write-Say "  wrote $avatars (6 icons + $overrides persona override(s))"
       Copy-Item (Join-Path $adapter 'README.md') (Join-Path $pkg 'README.md') -Force
       Write-Say "  wrote $pkg\README.md"
 

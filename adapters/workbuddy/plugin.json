@@ -61,7 +61,7 @@
     {
       "id": "amazing-software-lead",
       "displayName": { "en": "{{lead.name_en}}", "zh": "{{lead.name}}" },
-      "profession": { "en": "Delivery Director (Lead)", "zh": "交付总监（Lead）" },
+      "profession": { "en": "{{lead.title_en}}", "zh": "{{lead.title}}" },
       "avatar": "avatars/amazing-software-lead.png",
       "role": "lead"
     },

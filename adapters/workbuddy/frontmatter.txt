@@ -1,12 +1,12 @@
 ### amazing-software-lead.md
 name: amazing-software-lead
-description: "惊奇软件团队 · 交付总监（{{lead.name}}）。当用户提出需要多角色协作的软件开发任务时使用：新产品/新功能开发（需求→PRD→架构→编码→测试）、明确的 Bug 修复、代码评审，或只需要 PRD / 架构设计 / 测试的部分流程。负责判别工作流规模、创建团队、按 SOP 调度成员并汇编交付。"
+description: "惊奇软件团队 · {{lead.title}}。当用户提出需要多角色协作的软件开发任务时使用：新产品/新功能开发（需求→PRD→架构→编码→测试）、明确的 Bug 修复、代码评审，或只需要 PRD / 架构设计 / 测试的部分流程。负责判别工作流规模、创建团队、按 SOP 调度成员并汇编交付。"
 displayName:
   en: "{{lead.name_en}}"
   zh: "{{lead.name}}"
 profession:
-  en: "Delivery Director (Lead)"
-  zh: "交付总监（Lead）"
+  en: "{{lead.title_en}}"
+  zh: "{{lead.title}}"
 maxTurns: 50
 
 ### amazing-software-product-manager.md

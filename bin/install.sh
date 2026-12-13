@@ -130,6 +130,8 @@ render() {
   local s="$1"
   s="${s//\{\{lead.name\}\}/$LEAD_NAME}"
   s="${s//\{\{lead.profession\}\}/$LEAD_PROF}"
+  s="${s//\{\{lead.title\}\}/$LEAD_TITLE}"
+  s="${s//\{\{lead.title_en\}\}/$LEAD_TITLE_EN}"
   s="${s//\{\{pm.name\}\}/$PM_NAME}"
   s="${s//\{\{pm.profession\}\}/$PM_PROF}"
   s="${s//\{\{architect.name\}\}/$ARCH_NAME}"
@@ -154,6 +156,28 @@ render() {
   s="${s//\{\{engineer.catchphrase\}\}/$ENG_PHRASE}"
   s="${s//\{\{qa.catchphrase\}\}/$QA_PHRASE}"
   printf '%s' "$s"
+}
+
+# WorkBuddy's chat header labels an expert session with `profession ?? displayName`
+# (app rule, see buildExpertAssistantDisplaySnapshot: a non-team-member identity
+# resolves to `profession ?? name`), so a persona name that lives only in
+# displayName never reaches the header — 乔峰 renders as 交付总监（Lead）.
+#
+# The job label is adapter-owned (`LEAD_TITLE_*` in meta.env), not the persona's
+# `profession`: those are in-world titles (丐帮帮主), which would replace the role
+# rather than sit next to it. Prefix the name, but skip it when the label already
+# starts with the name — the `plain` persona *is* its role, and
+# "交付总监 · 交付总监（Lead）" would read like a typo.
+compute_lead_title() {
+  local meta="$REPO_ROOT/adapters/$1/meta.env" base base_en
+  base="$(grep '^LEAD_TITLE_ZH=' "$meta" 2>/dev/null | cut -d= -f2- || true)"
+  base_en="$(grep '^LEAD_TITLE_EN=' "$meta" 2>/dev/null | cut -d= -f2- || true)"
+  [ -n "$base" ] || base="$LEAD_PROF"
+  [ -n "$base_en" ] || base_en="$LEAD_PROF_EN"
+  LEAD_TITLE="$base"
+  case "$base" in "$LEAD_NAME"*) ;; *) LEAD_TITLE="$LEAD_NAME · $base" ;; esac
+  LEAD_TITLE_EN="$base_en"
+  case "$base_en" in "$LEAD_NAME_EN"*) ;; *) LEAD_TITLE_EN="$LEAD_NAME_EN · $base_en" ;; esac
 }
 
 # Pull one agent's frontmatter block out of frontmatter.txt.
@@ -335,6 +359,7 @@ for p in $targets; do
   outdir="$(resolve_dir "$p")"
   fm_file="$REPO_ROOT/adapters/$p/frontmatter.txt"
   [ -f "$fm_file" ] || die "adapter missing frontmatter: $fm_file"
+  compute_lead_title "$p"
 
   say ""
   say "[$p] persona=$PERSONA scope=$SCOPE -> $outdir"

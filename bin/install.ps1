@@ -103,6 +103,38 @@ $map = @(
   @{ k='{{qa.profession_en}}';      v=(Get-Field $PersonaFile 'qa' 'profession_en') }
 )
 
+# WorkBuddy labels an expert chat header with `profession ?? displayName`, so a name
+# kept only in displayName never reaches it (乔峰 renders as 交付总监（Lead）). Fold the
+# name into the job label, and skip the prefix when the label already starts with the
+# name -- the `plain` persona *is* its role and would otherwise read like a typo.
+# The label is adapter-owned (`LEAD_TITLE_*` in meta.env) because persona professions
+# are in-world titles (丐帮帮主), which would replace the role instead of sitting next
+# to it. Recomputed per platform, so this runs again inside the target loop.
+function Set-LeadTitle([string]$platform) {
+  $name   = ($script:map | Where-Object { $_.k -eq '{{lead.name}}' }).v
+  $nameEn = ($script:map | Where-Object { $_.k -eq '{{lead.name_en}}' }).v
+  $meta   = Join-Path $RepoRoot "adapters/$platform/meta.env"
+  $base   = ''
+  $baseEn = ''
+  if (Test-Path $meta) {
+    $base   = Get-MetaValue $meta 'LEAD_TITLE_ZH'
+    $baseEn = Get-MetaValue $meta 'LEAD_TITLE_EN'
+  }
+  if (-not $base)   { $base   = ($script:map | Where-Object { $_.k -eq '{{lead.profession}}' }).v }
+  if (-not $baseEn) { $baseEn = ($script:map | Where-Object { $_.k -eq '{{lead.profession_en}}' }).v }
+  if (-not $base)   { $base   = '' }
+  if (-not $baseEn) { $baseEn = '' }
+
+  $title   = $base
+  $titleEn = $baseEn
+  if ($name   -and -not $base.StartsWith($name))     { $title   = "$name · $base" }
+  if ($nameEn -and -not $baseEn.StartsWith($nameEn)) { $titleEn = "$nameEn · $baseEn" }
+
+  $script:map = @($script:map | Where-Object { $_.k -ne '{{lead.title}}' -and $_.k -ne '{{lead.title_en}}' })
+  $script:map += @{ k='{{lead.title}}';    v=$title }
+  $script:map += @{ k='{{lead.title_en}}'; v=$titleEn }
+}
+
 if (-not ($map | Where-Object { $_.k -eq '{{lead.name}}' }).v) {
   throw "persona $Persona is missing members.lead.name"
 }
@@ -277,6 +309,7 @@ foreach ($p in $script:targets) {
   $outdir = Resolve-Target $p
   $fmFile = Join-Path $RepoRoot "adapters/$p/frontmatter.txt"
   if (-not (Test-Path $fmFile)) { throw "adapter missing frontmatter: $fmFile" }
+  Set-LeadTitle $p
 
   Write-Say ''
   Write-Say "[$p] persona=$Persona scope=$Scope -> $outdir"

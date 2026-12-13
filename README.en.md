@@ -245,6 +245,8 @@ To fill in the remaining four members for a persona later (likely): drop `<agent
 
 The lead portraits are AI-generated illustrations, and the generator leaves a corner stamp plus the occasional stray line in the backdrop; `bin/fix-avatar-artifacts.py` patches those out with a diffusion solve (idempotent, no OpenCV). Skip this step when you swap in your own photo or artwork.
 
+**The lead's title carries the persona name**, e.g. "Qiao Feng · Delivery Director (Lead)". That is forced by an app rule: the chat header resolves `profession ?? displayName`, so a name kept only in `displayName` never shows up and the header reads "Delivery Director (Lead)" alone. The installer therefore folds the name into `members[0].profession`; for `plain`, where the name *is* the role, it checks the prefix and skips it instead of producing "Delivery Director · Delivery Director (Lead)". Only **new conversations** pick this up — existing ones have their display snapshotted on disk.
+
 Avatars are not part of template rendering (they are not `{{...}}` placeholders), so all seven personas share one `plugin.json`.
 
 **Restart WorkBuddy after installing** — it scans the expert marketplace on startup only. Afterwards the team appears under 专家 in the left sidebar; open it and work, no need to name the lead.

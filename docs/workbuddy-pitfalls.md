@@ -127,6 +127,10 @@ lead MD frontmatter 的 name               → amazing-software-lead
 - `tags` 固定 3 个、`quickPrompts` 固定 3 个，`defaultInitPrompt` 要与 `quickPrompts` 第一条一致；
 - `categoryId` 用 `02-Engineering` 这种带序号前缀的形式，写错不报错但归类会丢；
 - **成员头像不是硬要求**。`validate_expert.py` 只检查顶层 `avatar`（有值但文件缺失才 warn），`members[].avatar` 根本不校验，缺了 app 回落默认图。所以"头像没配"不会导致专家中心空白——别往这个方向查。
+- **聊天头部显示的是 `profession`，不是 `displayName`**。app 的身份快照规则是
+  `name = profession ?? displayName`（非团队成员身份），所以花名只写在 `displayName` 里，
+  对话头部就只剩"交付总监（Lead）"。要显示花名，得把它并进 `members[0].profession`，
+  写成 `乔峰 · 交付总监（Lead）`。见下面那条陷阱。
 
 **修法**：用官方校验器，别自己肉眼比对：
 
@@ -141,6 +145,44 @@ python "$V/scripts/validate_expert.py" \
 它会同时检查"是否在 `my-experts/plugins` 下"——这条正好和日志互相印证：校验器报路径错、日志报 `experts=0`，是同一个问题。
 
 做隔离测试时用 `WORKBUDDY_CONFIG_DIR` 指向临时目录，不要拿真实配置反复试。
+
+### 陷阱：花名配上去了，对话头部还是只有职位
+
+**现象**：专家卡里成员是「乔峰」，一开聊，头部标签却是「交付总监（Lead）」。
+
+**根因**：app 的身份快照函数是这么算的（`app.asar` 里 `buildExpertAssistantDisplaySnapshot`）：
+
+```js
+_e = (identityVariant === 'team-member' || expertSource === 'enterprise')
+       ? (name ?? profession)
+       : (profession ?? name)          // ← 普通专家（含主理人）走这条
+```
+
+也就是说：**主理人这一侧，`profession` 优先于 `displayName`**；只有被 spawn 的团队成员
+（`identityVariant === 'team-member'`）才反过来用花名。官方「软件开发团队」也是同样表现
+——它的头部一直是「交付总监」，不是它不想显示名字，是它没有名字。
+
+**判据**（不用猜，直接看落盘快照）：
+
+```bash
+python -c "
+import json,glob,os
+for f in sorted(glob.glob(os.path.expanduser('~/.workbuddy/assistant-display/*.json')),
+                key=os.path.getmtime)[-3:]:
+    d=json.load(open(f,encoding='utf-8'))['snapshots'][-1]['assistantDisplay']
+    print(os.path.basename(f)[:8], '|', d.get('name'), '|', d.get('profession'), '|', d.get('expertId'))
+"
+```
+
+`name` 和 `profession` 一模一样，就说明走的是 `profession ?? name` 那条路。
+
+**修法**：把花名并进 `members[0].profession`（`乔峰 · 交付总监（Lead）`）。
+不要动 `displayName`——它管着专家卡和成员列表，改了那里没用。
+另外注意 `plain` 那套的花名本身就是职位（「交付总监」），拼接会变成
+「交付总监 · 交付总监（Lead）」，所以安装脚本里加了前缀判定：**profession 已经以花名开头就不拼**。
+
+改完只有**新会话**会生效：旧会话的快照已经落盘，`canUpgradeAssistantDisplaySnapshot`
+要求 `expertId` 一致且新快照 `resolution=resolved` 才升级，provisional 的旧值会一直留着。
 
 ---
 

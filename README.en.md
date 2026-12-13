@@ -169,7 +169,7 @@ The team does not assemble itself on any message — point at the lead first.
 | CodeBuddy | `/agents`, or `codebuddy --agent amazing-dev-lead` | `amazing-dev-lead` |
 | Claude Code | `claude --agent amazing-dev-lead` (the whole session becomes the lead) | `amazing-dev-lead` |
 | opencode | agent picker at the bottom, `/agents`, or `Shift+Tab` | **character name + role**, e.g. `乔峰（Lead）` |
-| Codex | inject at launch: `codex -c 'model_instructions_file="<home>/.codex/amazing-dev-lead.md"'` | no ID — the main session *is* the lead |
+| Codex | inject at launch: `codex -s workspace-write -c 'model_instructions_file="<home>/.codex/amazing-dev-lead.md"'` | no ID — the main session *is* the lead |
 | WorkBuddy | sidebar "专家" → 惊奇开发团队, then just talk (no naming needed) | the character name on the card, e.g. `乔峰` |
 
 To pin it as the default:
@@ -264,14 +264,16 @@ On every other platform the lead is an agent file. Codex has no such slot, so th
 Use it per-invocation, without touching your global config:
 
 ```bash
-codex -c 'model_instructions_file="$HOME/.codex/amazing-dev-lead.md"'
+codex -s workspace-write -c 'model_instructions_file="$HOME/.codex/amazing-dev-lead.md"'
 ```
 
-Three differences worth knowing:
+Five differences worth knowing:
 
 1. **Members are TOML, not Markdown.** Codex subagents are TOML, with the body inside `developer_instructions = '''...'''` (the installer wraps that layer; `roles/` stays free of TOML syntax).
 2. **A subagent cannot spawn another subagent** (nested spawning fails in practice). So only the main session dispatches, and members never delegate to each other — which matches "sequential hand-off, single relay" exactly.
-3. **Project-level `.codex/agents/` does not take effect outside a git repo.** Tested: drop the TOMLs into an empty directory and the main session cannot resolve those names, only anonymous child threads. The installer defaults to user level; for project level, `git init` that directory first.
+3. **Naming an agent requires `fork_context: false`.** `spawn_agent` forks full history by default, and the child inherits the parent's agent_type; passing `agent_type` then fails with `Full-history forked agents inherit the parent agent type`.
+4. **The default sandbox is read-only**, so without `-s workspace-write` even the members cannot write files and `docs/` ends up empty.
+5. **Project-level `.codex/agents/` does not take effect outside a git repo.** Tested: drop the TOMLs into an empty directory and the main session cannot resolve those names, only anonymous child threads. The installer defaults to user level; for project level, `git init` that directory first.
 
 ### WorkBuddy needs an expert package, in one specific place
 

@@ -180,7 +180,7 @@ WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉—�
 | CodeBuddy | `/agents` 选，或 `codebuddy --agent amazing-dev-lead` | `amazing-dev-lead` |
 | Claude Code | `claude --agent amazing-dev-lead`（整场会话化身主理人） | `amazing-dev-lead` |
 | opencode | 底部 agent 选择器，或 `/agents`、`Shift+Tab` | **花名＋职位简称**，如 `乔峰（Lead）` |
-| Codex | 启动时注入：`codex -c 'model_instructions_file="<家目录>/.codex/amazing-dev-lead.md"'` | 没有 ID——主会话本身就是主理人 |
+| Codex | 启动时注入：`codex -s workspace-write -c 'model_instructions_file="<家目录>/.codex/amazing-dev-lead.md"'` | 没有 ID——主会话本身就是主理人 |
 | WorkBuddy | 左侧「专家」→「惊奇开发团队」，直接开聊（无需点名） | 卡片上的花名，如 `乔峰` |
 
 想固定成默认：
@@ -273,14 +273,16 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-dev-lead
 用法是一次性注入，不改你的全局配置：
 
 ```bash
-codex -c 'model_instructions_file="$HOME/.codex/amazing-dev-lead.md"'
+codex -s workspace-write -c 'model_instructions_file="$HOME/.codex/amazing-dev-lead.md"'
 ```
 
-三个和别的平台不一样的地方：
+五个和别的平台不一样的地方：
 
 1. **成员是 TOML，不是 md**。Codex 的子智能体定义是 TOML，正文放在 `developer_instructions = '''...'''` 里（安装器负责包这一层，`roles/` 里不写 TOML 语法）。
 2. **子智能体不能再派子智能体**（实测嵌套派生直接失败）。所以四个成员只能由主会话派，成员之间不存在互相委派——正好和「顺序流转、单一中转」一致。
-3. **项目级 `.codex/agents/` 在非 git 目录下不生效**。实测空目录里放 TOML，主会话点不到那些名字，只能派到匿名子线程。默认装用户级；要用项目级，先在那个目录 `git init`。
+3. **点名要带 `fork_context: false`**。`spawn_agent` 默认按全历史 fork，子线程会继承主会话的 agent_type，这时再指定 `agent_type` 直接报错 `Full-history forked agents inherit the parent agent type`。
+4. **默认沙箱是 read-only**，不加 `-s workspace-write` 的话成员也写不了文件，最后 `docs/` 会是空的。
+5. **项目级 `.codex/agents/` 在非 git 目录下不生效**。实测空目录里放 TOML，主会话点不到那些名字，只能派到匿名子线程。默认装用户级；要用项目级，先在那个目录 `git init`。
 
 ### WorkBuddy 是专家包，而且必须在指定目录
 

@@ -10,8 +10,15 @@
 
 ### 派活的写法
 
-每个子线程的上下文是全新的，看不到你的对话、也看不到别的成员。任务说明必须四段齐全：
+**点名必须带 `fork_context: false`**。`spawn_agent` 默认按全历史 fork，子线程会继承主会话的 agent_type，此时再传 `agent_type` 会直接报错：
 
+```
+Full-history forked agents inherit the parent agent type; omit agent_type, or spawn without a full-history fork.
+```
+
+所以每次派活的形状固定是 `spawn_agent(agent_type="amazing-dev-xxx", fork_context=false, prompt="...")`。报错里那句「omit agent_type」是让你放弃点名，别照做。
+
+每个子线程的上下文是全新的，看不到你的对话、也看不到别的成员。任务说明必须四段齐全：
 ```
 【角色】你是团队的{{pm.profession}}/{{architect.profession}}/{{engineer.profession}}/{{qa.profession}}，上游是 X，下游是 Y
 【需求】用户原话（逐字保留，不要摘要）
@@ -35,6 +42,7 @@
 
 - **没有 TeamCreate / SendMessage / TaskList**：团队就是「你 + 四个可点名的子线程」，看板用对话里的一行状态，长表格写进 `docs/`
 - **没有 TaskCreate 三态**：进度就靠你每次派活前那一行 `[2/4] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`
+- **默认沙箱是 read-only，成员也写不了文件**。`codex exec` 不指定 `-s` 时是只读，子线程在里面照样落不了盘，最后会变成「PRD 全在对话里、`docs/` 是空的」。要交付文件就用 `-s workspace-write` 启动主会话；`--dangerously-bypass-approvals-and-sandbox` 只在外部已经隔离时用。
 - **审批跟父会话走**：子线程继承你的沙箱和审批策略，你派生之前把权限模式选好
 
 ### 已知坑

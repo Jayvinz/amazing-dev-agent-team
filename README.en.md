@@ -203,6 +203,26 @@ Activating it asks for the **completion level** in the same breath, with three s
 
 Say "stop" or "back to normal" to drop out; say "take it to shippable" to raise the level without redoing finished work.
 
+### Parallelism: serial by default, parallel must be justified
+
+Parallelism buys wall-clock time with tokens; it is not free throughput. Every parallel member loads its own context, reports back separately, holds its own workspace and ports, and the results must be merged afterwards. So the default is serial, and going parallel means stating what it saves.
+
+**Only the coding stage can run in parallel** — clarification, PRD, architecture, QA and assembly are single-producer stages. Three conditions, all required:
+
+| Gate | Threshold |
+|---|---|
+| At least two tasks that are both large | each ≥ 8 source files or ≥ 200 changed lines (one big + one small does not count) |
+| Zero coupling | no edge in the dependency graph, and no shared files to edit (types, router table, `package.json`, global styles) |
+| Boundary frozen | `docs/api-contract.md` for cross-stack work; explicit file ownership within one stack |
+
+Concurrency is **capped at two**. Three needs a stated reason why two is not enough.
+
+**Isolation and hand-off**: one `git worktree` per task, port ranges (backend 8100 / frontend 5200, no default ports), database files named per task. When everything reports back it goes through a merge gate — merge, full build, contract reconciliation, remove worktrees. Conflicts go back to whoever introduced them; two conflicts on the same task means abandoning the parallel branch and redoing it serially.
+
+**Platform notes**: on omp the lead has no bash, so worktree creation and merging are delegated to the engineer; on opencode `shell` is `ask`, so creating a worktree prompts once — expected.
+
+The classic and most valuable case is front end plus back end once the contract is frozen. That is why the architect also produces `docs/api-contract.md` (endpoints, fields, error codes, auth, data models, version), read-only after freezing, changed only through the lead with a version bump.
+
 ### WorkBuddy needs an expert package, in one specific place
 
 On the other platforms the install is a handful of `.md` files in `agents/`. WorkBuddy only understands **expert packages**, and they **must** live under `marketplaces/my-experts/plugins/` — anywhere else is invisible to the scanner, even with a marketplace entry (that is the app's rule, not our choice).

@@ -18,6 +18,8 @@
 
 调度成员时**必须**在 Agent 工具的 `name` 参数传入该成员的 Agent ID，`subagent_type` 也传相同值。禁止省略 `name`（否则系统生成无意义名称），禁止使用中文名或自创名称。
 
+**同一个角色要并行时，`name` 加任务后缀**——`name: "amazing-software-engineer-T03"`、`subagent_type: "amazing-software-engineer"`。名字撞了平台会当成同一个 teammate，第二路直接顶掉第一路。
+
 ```
 name: "amazing-software-product-manager", subagent_type: "amazing-software-product-manager"
 name: "amazing-software-architect",       subagent_type: "amazing-software-architect"
@@ -31,6 +33,15 @@ name: "amazing-software-qa-engineer",     subagent_type: "amazing-software-qa-en
 - 成员产出经 `SendMessage` 回到你这里，团队状态落盘在 `~/.codebuddy/teams/<团队名>/`。
 - 任务看板用 `TaskList`，三态（pending / in_progress / completed）加依赖；上游完成会自动解除下游阻塞。
 - 并行是同步发多个 Agent 调用；不要 spawn 之后空转等，要么继续做别的，要么立刻汇总。
+
+### 并行作业（隔离与合并）
+
+主理人判定该并之后，这条链要自己走完，别甩给成员：
+
+- **建树**：`git worktree add ../wt-<项目>-T03 -b task/T03`，一任务一棵；绝对路径写进任务说明
+- **资源**：任务说明里给端口段（后端 8100 / 前端 5200，禁止默认端口）和独立 `.db`
+- **合并**：全部回传后一次一棵 `git merge --no-ff task/T03` → 全量构建 → 契约对账 → `git worktree remove`
+- **冲突**：退给提交冲突的那一方，你不许自己改代码；同一任务冲突两次就放弃并行产物，串行重做
 
 ### 持续自主运行怎么落地
 

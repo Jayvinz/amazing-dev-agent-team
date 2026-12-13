@@ -165,27 +165,56 @@ frontmatter_for() {
   ' "$file"
 }
 
-# WorkBuddy discovers experts through the marketplace index. The app may rebuild
-# that index on scan, but not necessarily when we drop a package in, so add the
-# entry ourselves. Back up first; never touch an existing entry.
+# WorkBuddy only detects experts placed under marketplaces/my-experts/plugins —
+# a package dropped anywhere else is invisible to the Expert Center, even with a
+# marketplace entry. The app builds this index itself, so create it when absent.
 register_workbuddy_marketplace() {
-  local dir="$HOME/.workbuddy/plugins/marketplaces/experts"
+  local dir="$HOME/.workbuddy/plugins/marketplaces/my-experts"
   local mf="$dir/.codebuddy-plugin/marketplace.json"
-  [ -f "$mf" ] || { say "  note: marketplace index not found, skip registration"; return 0; }
+
+  if [ ! -f "$mf" ]; then
+    mkdir -p "$dir/.codebuddy-plugin"
+    cat > "$mf" <<'JSON'
+{
+  "name": "my-experts",
+  "description": "my-experts marketplace (auto-generated)",
+  "plugins": [
+    {
+      "name": "amazing-software-team",
+      "source": "./plugins/amazing-software-team",
+      "description": "A multi-role software delivery team: PRD, architecture, code, tests. Lead orchestrates only."
+    }
+  ]
+}
+JSON
+    say "  marketplace: created my-experts index with amazing-software-team"
+    return 0
+  fi
+
   if grep -q '"amazing-software-team"' "$mf"; then
     say "  marketplace: already registered"
     return 0
   fi
+
   cp "$mf" "$mf.bak.$(date +%Y%m%d%H%M%S)"
-  awk 'BEGIN{done=0}
+  # An empty plugins array must not get a trailing comma after the new entry.
+  local tail_comma=","
+  if awk '/"plugins"[[:space:]]*:[[:space:]]*\[/{inarr=1; next}
+          inarr && /^[[:space:]]*\][[:space:]]*,?[[:space:]]*$/{inarr=0; next}
+          inarr && !/^[[:space:]]*$/{c++}
+          END{exit (c>0)?0:1}' "$mf"; then
+    tail_comma=","
+  else
+    tail_comma=""
+  fi
+  awk -v comma="$tail_comma" 'BEGIN{done=0}
     { print }
     !done && /"plugins"[[:space:]]*:[[:space:]]*\[/ {
-      print "  {"
-      print "   \"name\": \"amazing-software-team\","
-      print "   \"source\": \"./plugins/amazing-software-team\","
-      print "   \"description\": \"Multi-role software team SOP: PRD, architecture, code, tests. Lead orchestrates only.\","
-      print "   \"version\": \"1.0.0\""
-      print "  },"
+      print "    {"
+      print "      \"name\": \"amazing-software-team\","
+      print "      \"source\": \"./plugins/amazing-software-team\","
+      print "      \"description\": \"A multi-role software delivery team: PRD, architecture, code, tests. Lead orchestrates only.\""
+      print "    }" comma
       done=1
     }
     END { if (!done) exit 3 }' "$mf" > "$mf.tmp"
@@ -201,14 +230,14 @@ register_workbuddy_marketplace() {
 # Remove the entry this script added, so an uninstall leaves no ghost expert
 # in the Expert Center. Only the block we wrote ourselves is touched.
 unregister_workbuddy_marketplace() {
-  local mf="$HOME/.workbuddy/plugins/marketplaces/experts/.codebuddy-plugin/marketplace.json"
+  local mf="$HOME/.workbuddy/plugins/marketplaces/my-experts/.codebuddy-plugin/marketplace.json"
   [ -f "$mf" ] || return 0
   local start
   start="$(grep -n '"name": "amazing-software-team"' "$mf" | head -1 | cut -d: -f1)"
   [ -n "$start" ] || return 0
   cp "$mf" "$mf.bak.$(date +%Y%m%d%H%M%S)"
-  # The block is: opening brace, name, source, description, version, closing.
-  sed -i "${start},$((start + 4))d" "$mf"
+  # The block is: opening brace, name, source, description, closing brace.
+  sed -i "${start},$((start + 3))d" "$mf"
   # then drop the now-orphaned opening brace on the line above
   sed -i "$((start - 1))d" "$mf"
   say "  marketplace: removed amazing-software-team (backup kept beside the index)"
@@ -219,10 +248,18 @@ resolve_dir() {
   if [ -n "$CUSTOM_DIR" ]; then
     # With more than one target, give each platform its own subdirectory —
     # otherwise four adapters would overwrite each other in the same place.
+    local base
     if [ "$(printf '%s' "$targets" | wc -w | tr -d ' ')" -gt 1 ]; then
-      printf '%s/%s' "$CUSTOM_DIR" "$platform"
+      base="$CUSTOM_DIR/$platform"
     else
-      printf '%s' "$CUSTOM_DIR"
+      base="$CUSTOM_DIR"
+    fi
+    # WorkBuddy packages keep agents in a subdirectory, so the preview must too
+    # — otherwise the rendered package fails validation for a missing agents/.
+    if [ "$platform" = "workbuddy" ]; then
+      printf '%s/agents' "${base%/}"
+    else
+      printf '%s' "$base"
     fi
     return
   fi
@@ -308,14 +345,24 @@ for p in $targets; do
     # WorkBuddy keeps a manifest and a marketplace entry around the agents.
     # Leaving them behind produces an expert with no agents in the UI.
     if [ "$p" = "workbuddy" ]; then
-      pkg="$(dirname "${outdir%/}")"
+      case "$outdir" in
+        */agents) pkg="$(dirname "${outdir%/}")" ;;
+        *) pkg="${outdir%/}" ;;
+      esac
       if [ "$DRY_RUN" = "1" ]; then
-        say "  would remove $pkg/.codebuddy-plugin/plugin.json"
+        say "  would remove the manifest, settings.json, avatars, README and $pkg"
         say "  would unregister amazing-software-team from the marketplace index"
       else
-        [ -f "$pkg/.codebuddy-plugin/plugin.json" ] && rm -f "$pkg/.codebuddy-plugin/plugin.json" \
-          && say "  removed $pkg/.codebuddy-plugin/plugin.json"
-        rmdir "$pkg/.codebuddy-plugin" "$pkg/agents" "$pkg" 2>/dev/null || true
+        # Remove only what this script generated, so anything the user added to
+        # the package survives.
+        for f in ".codebuddy-plugin/plugin.json" "settings.json" "README.md"; do
+          [ -f "$pkg/$f" ] && rm -f "$pkg/$f" && say "  removed $pkg/$f"
+        done
+        for f in "$pkg/avatars/"*.png; do
+          [ -f "$f" ] && rm -f "$f"
+        done
+        [ -d "$pkg/avatars" ] && say "  removed $pkg/avatars/"
+        rmdir "$pkg/.codebuddy-plugin" "$pkg/avatars" "$pkg/agents" "$pkg" 2>/dev/null || true
         [ -z "$CUSTOM_DIR" ] && unregister_workbuddy_marketplace
       fi
     fi
@@ -362,16 +409,19 @@ for p in $targets; do
     staged=""
   fi
 
-  # WorkBuddy does not read a plain agents/ directory: it loads expert packages,
-  # so the package root needs a manifest. The marketplace index is regenerated
-  # by the app on scan, so we only place the files and let it discover them.
+  # WorkBuddy only detects experts under marketplaces/my-experts/plugins, and a
+  # team package needs more than agents: manifest, settings.json, avatars, README.
   if [ "$p" = "workbuddy" ]; then
-    pkg="$(dirname "${outdir%/}")"
+    case "$outdir" in
+        */agents) pkg="$(dirname "${outdir%/}")" ;;
+        *) pkg="${outdir%/}" ;;
+      esac
     if [ "$DRY_RUN" = "1" ]; then
       say "  would write $pkg/.codebuddy-plugin/plugin.json"
-      say "  would register amazing-software-team in the experts marketplace index"
+      say "  would write $pkg/settings.json, $pkg/avatars/*.png, $pkg/README.md"
+      say "  would register amazing-software-team in the my-experts marketplace index"
     else
-      mkdir -p "$pkg/.codebuddy-plugin"
+      mkdir -p "$pkg/.codebuddy-plugin" "$pkg/avatars"
       rendered_manifest="$(render "$(cat "$REPO_ROOT/adapters/workbuddy/plugin.json")")"
       # Same guard as the agents: a typo in the template would ship a literal
       # {{...}} into JSON and the app would fail to parse the package.
@@ -380,6 +430,12 @@ for p in $targets; do
       esac
       printf '%s\n' "$rendered_manifest" > "$pkg/.codebuddy-plugin/plugin.json"
       say "  wrote $pkg/.codebuddy-plugin/plugin.json"
+      cp "$REPO_ROOT/adapters/workbuddy/settings.json" "$pkg/settings.json"
+      say "  wrote $pkg/settings.json"
+      cp "$REPO_ROOT/adapters/workbuddy/avatars/"*.png "$pkg/avatars/"
+      say "  wrote $pkg/avatars/ (6 files)"
+      cp "$REPO_ROOT/adapters/workbuddy/README.md" "$pkg/README.md"
+      say "  wrote $pkg/README.md"
       # A -d run is a preview/scratch install; never touch the real index.
       [ -n "$CUSTOM_DIR" ] || register_workbuddy_marketplace
     fi

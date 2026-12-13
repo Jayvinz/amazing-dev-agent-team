@@ -137,8 +137,11 @@ function Get-MetaValue([string]$file, [string]$key) {
 function Resolve-Target([string]$platform) {
   if ($Dir) {
     # With more than one target, give each platform its own subdirectory.
-    if ($script:targets.Count -gt 1) { return (Join-Path $Dir $platform) }
-    return $Dir
+    $base = if ($script:targets.Count -gt 1) { Join-Path $Dir $platform } else { $Dir }
+    # WorkBuddy packages keep agents in a subdirectory, so the preview must too
+    # - otherwise the rendered package fails validation for a missing agents/.
+    if ($platform -eq 'workbuddy') { return (Join-Path $base 'agents') }
+    return $base
   }
   $meta = Join-Path $RepoRoot "adapters/$platform/meta.env"
   $key = if ($Scope -eq 'project') { 'PROJECT_REL' } else { 'USER_REL' }
@@ -184,22 +187,52 @@ if ($Platform -eq 'all') {
 
 if ($script:targets.Count -eq 0) { throw 'no target platform available' }
 
-# WorkBuddy discovers experts through the marketplace index. The app may rebuild
-# it on scan, but not necessarily when we drop a package in, so add the entry
-# ourselves. Back up first; never touch an existing entry.
+# WorkBuddy only detects experts under marketplaces/my-experts/plugins - a
+# package anywhere else is invisible to the Expert Center. The app builds this
+# index itself, so create it when absent.
 function Register-WorkBuddyMarketplace {
-  $mf = Join-Path $env:USERPROFILE '.workbuddy\plugins\marketplaces\experts\.codebuddy-plugin\marketplace.json'
-  if (-not (Test-Path $mf)) { Write-Say '  note: marketplace index not found, skip registration'; return }
+  $mf = Join-Path $env:USERPROFILE '.workbuddy\plugins\marketplaces\my-experts\.codebuddy-plugin\marketplace.json'
+  $desc = 'A multi-role software delivery team: PRD, architecture, code, tests. Lead orchestrates only.'
+
+  if (-not (Test-Path $mf)) {
+    $dir = Split-Path $mf -Parent
+    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    $initial = @(
+      '{',
+      '  "name": "my-experts",',
+      '  "description": "my-experts marketplace (auto-generated)",',
+      '  "plugins": [',
+      '    {',
+      '      "name": "amazing-software-team",',
+      '      "source": "./plugins/amazing-software-team",',
+      "      `"description`": `"$desc`"",
+      '    }',
+      '  ]',
+      '}'
+    ) -join "`r`n"
+    [IO.File]::WriteAllText($mf, $initial + "`r`n", (New-Object Text.UTF8Encoding($false)))
+    Write-Say '  marketplace: created my-experts index with amazing-software-team'
+    return
+  }
+
   $raw = [IO.File]::ReadAllText($mf)
   if ($raw -match '"amazing-software-team"') { Write-Say '  marketplace: already registered'; return }
   Copy-Item $mf "$mf.bak.$(Get-Date -Format yyyyMMddHHmmss)"
+
+  # An empty plugins array must not get a trailing comma after the new entry.
+  $isEmpty = $true
+  try {
+    $parsed = $raw | ConvertFrom-Json
+    if ($parsed.plugins -and @($parsed.plugins).Count -gt 0) { $isEmpty = $false }
+  } catch { $isEmpty = $false }
+  $lastLine = if ($isEmpty) { '    }' } else { '    },' }
+
   $entry = @(
-    '  {',
-    '   "name": "amazing-software-team",',
-    '   "source": "./plugins/amazing-software-team",',
-    '   "description": "Multi-role software team SOP: PRD, architecture, code, tests. Lead orchestrates only.",',
-    '   "version": "1.0.0"',
-    '  },'
+    '    {',
+    '      "name": "amazing-software-team",',
+    '      "source": "./plugins/amazing-software-team",',
+    "      `"description`": `"$desc`"",
+    $lastLine
   )
   $out = New-Object System.Text.StringBuilder
   $done = $false
@@ -215,9 +248,9 @@ function Register-WorkBuddyMarketplace {
 }
 
 # Remove the entry this script added, so an uninstall leaves no ghost expert in
-# the Expert Center. Only the six-line block we wrote ourselves is touched.
+# the Expert Center. Only the block we wrote ourselves is touched.
 function Unregister-WorkBuddyMarketplace {
-  $mf = Join-Path $env:USERPROFILE '.workbuddy\plugins\marketplaces\experts\.codebuddy-plugin\marketplace.json'
+  $mf = Join-Path $env:USERPROFILE '.workbuddy\plugins\marketplaces\my-experts\.codebuddy-plugin\marketplace.json'
   if (-not (Test-Path $mf)) { return }
   $raw = [IO.File]::ReadAllText($mf)
   $nl = if ($raw -match "`r`n") { "`r`n" } else { "`n" }
@@ -230,7 +263,7 @@ function Unregister-WorkBuddyMarketplace {
   Copy-Item $mf "$mf.bak.$(Get-Date -Format yyyyMMddHHmmss)"
   $keep = New-Object System.Collections.Generic.List[string]
   for ($i = 0; $i -lt $lines.Count; $i++) {
-    if ($i -ge ($idx - 1) -and $i -le ($idx + 4)) { continue }
+    if ($i -ge ($idx - 1) -and $i -le ($idx + 3)) { continue }
     $keep.Add($lines[$i])
   }
   [IO.File]::WriteAllText($mf, (($keep -join $nl).TrimEnd() + $nl), (New-Object Text.UTF8Encoding($false)))
@@ -256,14 +289,25 @@ foreach ($p in $script:targets) {
     # WorkBuddy keeps a manifest and a marketplace entry around the agents.
     # Leaving them behind produces an expert with no agents in the UI.
     if ($p -eq 'workbuddy') {
-      $pkg = Split-Path ($outdir.TrimEnd('\', '/')) -Parent
+      $trimmed = $outdir.TrimEnd('\', '/')
+    $pkg = if ($trimmed -match '\\agents$') { Split-Path $trimmed -Parent } else { $trimmed }
       $manifest = Join-Path $pkg '.codebuddy-plugin\plugin.json'
       if ($DryRun) {
-        Write-Say "  would remove $manifest"
+        Write-Say "  would remove the manifest, settings.json, avatars, README and $pkg"
         Write-Say '  would unregister amazing-software-team from the marketplace index'
       } else {
-        if (Test-Path $manifest) { Remove-Item $manifest -Force; Write-Say "  removed $manifest" }
-        foreach ($d in @((Join-Path $pkg '.codebuddy-plugin'), (Join-Path $pkg 'agents'), $pkg)) {
+        # Remove only what this script generated, so anything the user added to
+        # the package survives.
+        foreach ($f in @($manifest, (Join-Path $pkg 'settings.json'), (Join-Path $pkg 'README.md'))) {
+          if (Test-Path $f) { Remove-Item $f -Force; Write-Say "  removed $f" }
+        }
+        $av = Join-Path $pkg 'avatars'
+        if (Test-Path $av) {
+          Get-ChildItem $av -Filter '*.png' -ErrorAction SilentlyContinue |
+            ForEach-Object { Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue }
+          Write-Say "  removed $av"
+        }
+        foreach ($d in @((Join-Path $pkg '.codebuddy-plugin'), $av, (Join-Path $pkg 'agents'), $pkg)) {
           if ((Test-Path $d) -and -not (Get-ChildItem $d -Force -ErrorAction SilentlyContinue)) {
             Remove-Item $d -Force -ErrorAction SilentlyContinue
           }
@@ -316,14 +360,16 @@ foreach ($p in $script:targets) {
     }
   }
 
-  # WorkBuddy loads expert packages, not a plain agents/ directory, so the
-  # package root needs a manifest and the marketplace needs an index entry.
+  # WorkBuddy only detects experts under marketplaces/my-experts/plugins, and a
+  # team package needs more than agents: manifest, settings.json, avatars, README.
   if ($p -eq 'workbuddy') {
-    $pkg = Split-Path ($outdir.TrimEnd('\', '/')) -Parent
+    $trimmed = $outdir.TrimEnd('\', '/')
+    $pkg = if ($trimmed -match '\\agents$') { Split-Path $trimmed -Parent } else { $trimmed }
     $manifest = Join-Path $pkg '.codebuddy-plugin\plugin.json'
     if ($DryRun) {
       Write-Say "  would write $manifest"
-      Write-Say '  would register amazing-software-team in the experts marketplace index'
+      Write-Say "  would write $pkg\settings.json, $pkg\avatars\*.png, $pkg\README.md"
+      Write-Say '  would register amazing-software-team in the my-experts marketplace index'
     } else {
       $dir = Split-Path $manifest -Parent
       if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
@@ -332,6 +378,17 @@ foreach ($p in $script:targets) {
       if ($rendered -match '\{\{') { throw 'plugin.json rendered with an unresolved {{...}} placeholder' }
       [IO.File]::WriteAllText($manifest, $rendered, (New-Object Text.UTF8Encoding($false)))
       Write-Say "  wrote $manifest"
+
+      $adapter = Join-Path $RepoRoot 'adapters/workbuddy'
+      Copy-Item (Join-Path $adapter 'settings.json') (Join-Path $pkg 'settings.json') -Force
+      Write-Say "  wrote $pkg\settings.json"
+      $avatars = Join-Path $pkg 'avatars'
+      if (-not (Test-Path $avatars)) { New-Item -ItemType Directory -Path $avatars -Force | Out-Null }
+      Copy-Item (Join-Path $adapter 'avatars\*.png') $avatars -Force
+      Write-Say "  wrote $avatars (6 files)"
+      Copy-Item (Join-Path $adapter 'README.md') (Join-Path $pkg 'README.md') -Force
+      Write-Say "  wrote $pkg\README.md"
+
       # A -Dir run is a preview/scratch install; never touch the real index.
       if (-not $Dir) { Register-WorkBuddyMarketplace }
     }

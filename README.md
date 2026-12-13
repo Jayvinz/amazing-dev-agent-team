@@ -101,7 +101,7 @@
 | Claude Code | `~/.claude/agents/` | Team 原语（实验，需 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`） | 提示词约束 |
 | opencode | `~/.config/opencode/agents/` | primary + subagent | `permissions` 硬限制 |
 | omp | `~/.omp/agent/agents/` | task + `spawns` 白名单 | `tools` 里没有 write/edit |
-| WorkBuddy | 专家包（`marketplaces/experts/plugins/amazing-software-team/`） | Team 原语（与 CodeBuddy 同内核） | 提示词约束 |
+| WorkBuddy | 专家包（`marketplaces/my-experts/plugins/amazing-software-team/`） | Team 原语（与 CodeBuddy 同内核） | 提示词约束 |
 
 ## 安装
 
@@ -189,35 +189,41 @@ WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉—�
 - Claude Code：`~/.claude/settings.json` 里 `{"agent": "amazing-software-lead"}`
 - omp：项目根 `AGENTS.md` 写一句「多角色开发任务交给 amazing-software-lead」
 
-### WorkBuddy 是专家包，不是 agent 目录
+### WorkBuddy 是专家包，而且必须在指定目录
 
-其余平台装完是一堆 `.md` 落在 `agents/` 里，WorkBuddy 不一样：它只认**专家包**。所以 `-p workbuddy` 生成的是一个完整包：
+其余平台装完是一堆 `.md` 落在 `agents/` 里。WorkBuddy 只认**专家包**，而且**必须**放在 `marketplaces/my-experts/plugins/` 下——放别处它扫不到，市场索引里写了也没用（这是 app 的硬规则，不是我们的选择）。
 
-```
-~/.workbuddy/plugins/marketplaces/experts/plugins/amazing-software-team/
-├── .codebuddy-plugin/plugin.json     ← 团队清单：谁是主理人、五个成员的花名与岗位
-└── agents/*.md                       ← 五份角色定义
-```
-
-`plugin.json` 里的成员是「花名 + 岗位」：
+`-p workbuddy` 生成完整包：
 
 ```
-乔峰      主理人（丐帮帮主）
-黄蓉      产品经理（桃花岛主之女）
-张三丰    架构师（武当开山祖师）
-郭靖      工程师（大侠）
-扫地僧    测试工程师（藏经阁扫地者）
+~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team/
+├── .codebuddy-plugin/plugin.json   团队清单
+├── settings.json                   指定默认 agent（team 类型必需）
+├── agents/*.md                     五份角色定义
+├── avatars/*.png                   团队 + 五个成员的头像
+└── README.md                       专家详情里展示
 ```
 
-装完要**重启 WorkBuddy**，它只在启动时扫描专家市场。重启后在左侧「专家」里就能看到「惊奇软件团队」，点进去直接派活，不用像其他平台那样点名主理人。
+展示分两层，这也是花名体系的落点：
 
-安装脚本会顺手把这条注册进专家市场索引（`marketplace.json`），改动前会留一份 `.bak.<时间戳>` 备份。
+| 层 | 字段 | 显示成 |
+|---|---|---|
+| 团队卡片 | `displayName` + `profession` | 惊奇软件团队 |
+| 成员卡片 | `members[].displayName` | 乔峰 |
+| 成员卡片 | `members[].profession` | 交付总监（Lead）/ 产品经理（PM）/ … |
 
-三条边界，用之前知道一下：
+注意团队的 `profession` 必须等于 `displayName`（都是团队名），这是 team 类型的校验规则；岗位只出现在成员上。
 
-- **只有用户级**，没有项目级。`-s project` 会直接报错，`-p all -s project` 会跳过它，不会把文件撒进项目根。
-- **脚本只负责让它出现在市场里**，不等同于 app 内部的「已安装」（那一步会把包复制进 `plugins/cache/experts/` 并登记 `installed_plugins.json`）。如果点开时 app 让你确认安装，点一下就行，那是它自己的动作。
-- **没有角色头像**。`plugin.json` 不写 `avatar`，UI 会用默认图标。想加就放 `avatars/*.png` 并在清单里补字段。
+装完**重启 WorkBuddy**——它只在启动时扫描专家市场。重启后左侧「专家」里就是「惊奇软件团队」，点进去直接派活，不用像其他平台那样点名主理人。
+
+安装脚本会同时注册 `marketplace.json`（文件不存在时按 app 的格式新建），改动前留 `.bak.<时间戳>`。
+
+四条边界：
+
+- **只有用户级**，没有项目级。`-s project` 直接报错，`-p all -s project` 跳过它，不会把文件撒进项目根。
+- **包必须自洽**：`plugin.json` 的 `agents[]`、`settings.json` 的 `agent`、主理人 MD 的 `name` 三者必须一致，否则 app 加载不出来。脚本生成时天然一致，手改时别只改一处。
+- **重启才生效**，没有热加载。
+- **脚本不写 `installed_plugins.json`**。那个文件一旦写坏会影响**所有**插件的加载；自定义专家走的是市场扫描这条路径，不需要它。
 
 ### opencode 上五个角色都用「花名＋职位简称」
 
@@ -280,7 +286,7 @@ opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent am
 | Claude Code | `~/.claude/agents/` | `.claude/agents/` |
 | opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
 | omp | `~/.omp/agent/agents/`（注意是 `agent` 单数套 `agents`） | `.omp/agents/` |
-| WorkBuddy | 专家包，不是 agent 目录：`~/.workbuddy/plugins/marketplaces/experts/plugins/amazing-software-team/` | 不支持 |
+| WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team/`（专家包，必须在 my-experts 下） | 不支持 |
 
 opencode 和 omp 有两个坑，都遇到过：
 

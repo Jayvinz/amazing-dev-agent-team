@@ -92,7 +92,7 @@ What actually holds the line is not the prompt sentence about tone — it is **t
 | Claude Code | `~/.claude/agents/` | Team primitives (experimental, needs `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`) | prompt discipline |
 | opencode | `~/.config/opencode/agents/` | primary + subagent | hard `permissions` limit |
 | omp | `~/.omp/agent/agents/` | task + `spawns` allowlist | no write/edit in its `tools` |
-| WorkBuddy | expert package (`marketplaces/experts/plugins/amazing-software-team/`) | Team primitives (same core as CodeBuddy) | prompt discipline |
+| WorkBuddy | expert package (`marketplaces/my-experts/plugins/amazing-software-team/`) | Team primitives (same core as CodeBuddy) | prompt discipline |
 
 ## Install
 
@@ -180,35 +180,41 @@ To pin it as the default:
 
 The other four members are never invoked by hand; the lead dispatches them.
 
-### WorkBuddy uses expert packages, not an agent directory
+### WorkBuddy needs an expert package, in one specific place
 
-On the other platforms the install is a handful of `.md` files in `agents/`. WorkBuddy only understands **expert packages**, so `-p workbuddy` produces a full package:
+On the other platforms the install is a handful of `.md` files in `agents/`. WorkBuddy only understands **expert packages**, and they **must** live under `marketplaces/my-experts/plugins/` — anywhere else is invisible to the scanner, even with a marketplace entry (that is the app's rule, not our choice).
 
-```
-~/.workbuddy/plugins/marketplaces/experts/plugins/amazing-software-team/
-├── .codebuddy-plugin/plugin.json     <- team manifest: lead, and each member's name + role
-└── agents/*.md                       <- the five role definitions
-```
-
-Members in `plugin.json` carry both a character name and a role:
+`-p workbuddy` produces a complete package:
 
 ```
-乔峰      Lead (Chief of the Beggars' Sect)
-黄蓉      Product Manager (Heir of Peach Blossom Island)
-张三丰    Architect (Founder of Wudang)
-郭靖      Engineer (Hero)
-扫地僧    QA Engineer (Sweeper of the Scripture Library)
+~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team/
+├── .codebuddy-plugin/plugin.json   team manifest
+├── settings.json                   default agent (required for team type)
+├── agents/*.md                     the five role definitions
+├── avatars/*.png                   team + five member avatars
+└── README.md                       shown on the expert detail page
 ```
 
-**Restart WorkBuddy after installing** — it scans the expert marketplace on startup only. After the restart, "惊奇软件团队" appears under the 专家 entry in the left sidebar; open it and start working, no need to name the lead.
+Display works on two levels, which is where the naming systems land:
 
-The installer also adds the entry to the marketplace index (`marketplace.json`) and keeps a `.bak.<timestamp>` copy before touching it.
+| Level | Fields | Shows |
+|---|---|---|
+| Team card | `displayName` + `profession` | 惊奇软件团队 |
+| Member card | `members[].displayName` | 乔峰 |
+| Member card | `members[].profession` | 交付总监（Lead）/ 产品经理（PM）/ … |
 
-Three boundaries worth knowing:
+Note the team's `profession` must equal `displayName` (both are the team name) — that is a validation rule for `team` type. Roles only appear on members.
 
-- **User scope only**, no project scope. `-s project` fails loudly, and `-p all -s project` skips it rather than scattering files into the project root.
-- **The script only makes it visible in the marketplace**; that is not the same as the app's internal "installed" state (which copies the package into `plugins/cache/experts/` and records it in `installed_plugins.json`). If the app asks you to confirm an install when you open it, just accept — that step is the app's own.
-- **No role avatars.** `plugin.json` omits `avatar`, so the UI falls back to a default icon. Add `avatars/*.png` and the field if you want faces.
+**Restart WorkBuddy after installing** — it scans the expert marketplace on startup only. Afterwards the team appears under 专家 in the left sidebar; open it and work, no need to name the lead.
+
+The installer also registers `marketplace.json` (creating it in the app's own format when absent) and keeps a `.bak.<timestamp>` copy before changing it.
+
+Four boundaries:
+
+- **User scope only.** `-s project` fails loudly and `-p all -s project` skips it — files never land in the project root.
+- **The package must be self-consistent**: `agents[]` in `plugin.json`, `agent` in `settings.json`, and the lead MD's `name` must all agree, or nothing loads. Generated files always agree; if you hand-edit, change all three.
+- **Restart required**, no hot reload.
+- **The script does not touch `installed_plugins.json`.** A bad write there breaks loading for *every* plugin; custom experts are discovered through the marketplace scan and do not need it.
 
 ### On opencode all five roles use "character name + role"
 
@@ -257,7 +263,7 @@ Get the paths right first — this is the easiest thing to get wrong:
 | Claude Code | `~/.claude/agents/` | `.claude/agents/` |
 | opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
 | omp | `~/.omp/agent/agents/` (note `agent` singular wrapping `agents`) | `.omp/agents/` |
-| WorkBuddy | expert package, not an agent dir: `~/.workbuddy/plugins/marketplaces/experts/plugins/amazing-software-team/` | not supported |
+| WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team/` (package must sit under my-experts) | not supported |
 
 opencode and omp have two traps each, all hit in practice:
 

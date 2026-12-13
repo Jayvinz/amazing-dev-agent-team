@@ -1,7 +1,21 @@
 {
   "name": "amazing-software-team",
   "version": "1.0.0",
-  "description": "惊奇软件团队 - 一套多角色协作的软件开发 SOP：需求 → PRD → 架构 → 编码 → 测试。主理人只做编排，不代写任何成员的专业产出。",
+  "description": "A multi-role software delivery team: requirements to PRD, architecture, implementation and tests, with the lead orchestrating only.",
+  "author": {
+    "name": "Jayvinz",
+    "email": "Jayvinz@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/Jayvinz/amazing-software-team",
+  "license": "MIT",
+  "agents": [
+    "./agents/amazing-software-lead.md",
+    "./agents/amazing-software-product-manager.md",
+    "./agents/amazing-software-architect.md",
+    "./agents/amazing-software-engineer.md",
+    "./agents/amazing-software-qa-engineer.md"
+  ],
+
   "expertType": "team",
   "agentName": "amazing-software-lead",
   "teamInfo": {
@@ -13,35 +27,70 @@
       "amazing-software-qa-engineer"
     ]
   },
+
+  "displayName": {
+    "en": "Amazing Software Team",
+    "zh": "惊奇软件团队"
+  },
+  "profession": {
+    "en": "Amazing Software Team",
+    "zh": "惊奇软件团队"
+  },
+  "displayDescription": {
+    "en": "Five roles that take a request from PRD through architecture and code to tested delivery. The lead only routes and assembles; it never writes a member's deliverable itself.",
+    "zh": "五个角色把需求做成可交付软件：PRD、架构、编码、测试逐段落盘。主理人只做编排，不代写成员产出。"
+  },
+  "avatar": "avatars/team.png",
+  "categoryId": "02-Engineering",
+  "defaultInitPrompt": {
+    "zh": "帮我做一个带登录的任务管理小工具",
+    "en": "Build me a small task manager with login"
+  },
+  "plugin": "amazing-software-team",
+  "tags": [
+    { "en": "Multi-agent SOP", "zh": "多角色协作" },
+    { "en": "Full-stack delivery", "zh": "全流程交付" },
+    { "en": "PRD to tests", "zh": "需求到测试" }
+  ],
+  "quickPrompts": [
+    { "en": "Build me a small task manager with login", "zh": "帮我做一个带登录的任务管理小工具" },
+    { "en": "Write a snake game, plain frontend", "zh": "写个贪吃蛇，纯前端" },
+    { "en": "Review the architecture of this project", "zh": "评审一下这个项目的架构" }
+  ],
   "members": [
     {
       "id": "amazing-software-lead",
-      "name": { "zh": "{{lead.name}}", "en": "{{lead.name_en}}" },
-      "profession": { "zh": "主理人（{{lead.profession}}）", "en": "Lead ({{lead.profession_en}})" },
+      "displayName": { "en": "{{lead.name_en}}", "zh": "{{lead.name}}" },
+      "profession": { "en": "Delivery Director (Lead)", "zh": "交付总监（Lead）" },
+      "avatar": "avatars/amazing-software-lead.png",
       "role": "lead"
     },
     {
       "id": "amazing-software-product-manager",
-      "name": { "zh": "{{pm.name}}", "en": "{{pm.name_en}}" },
-      "profession": { "zh": "产品经理（{{pm.profession}}）", "en": "Product Manager ({{pm.profession_en}})" },
+      "displayName": { "en": "{{pm.name_en}}", "zh": "{{pm.name}}" },
+      "profession": { "en": "Product Manager (PM)", "zh": "产品经理（PM）" },
+      "avatar": "avatars/amazing-software-product-manager.png",
       "role": "member"
     },
     {
       "id": "amazing-software-architect",
-      "name": { "zh": "{{architect.name}}", "en": "{{architect.name_en}}" },
-      "profession": { "zh": "架构师（{{architect.profession}}）", "en": "Architect ({{architect.profession_en}})" },
+      "displayName": { "en": "{{architect.name_en}}", "zh": "{{architect.name}}" },
+      "profession": { "en": "Architect (Arch)", "zh": "架构师（Arch）" },
+      "avatar": "avatars/amazing-software-architect.png",
       "role": "member"
     },
     {
       "id": "amazing-software-engineer",
-      "name": { "zh": "{{engineer.name}}", "en": "{{engineer.name_en}}" },
-      "profession": { "zh": "工程师（{{engineer.profession}}）", "en": "Engineer ({{engineer.profession_en}})" },
+      "displayName": { "en": "{{engineer.name_en}}", "zh": "{{engineer.name}}" },
+      "profession": { "en": "Engineer (Eng)", "zh": "工程师（Eng）" },
+      "avatar": "avatars/amazing-software-engineer.png",
       "role": "member"
     },
     {
       "id": "amazing-software-qa-engineer",
-      "name": { "zh": "{{qa.name}}", "en": "{{qa.name_en}}" },
-      "profession": { "zh": "测试工程师（{{qa.profession}}）", "en": "QA Engineer ({{qa.profession_en}})" },
+      "displayName": { "en": "{{qa.name_en}}", "zh": "{{qa.name}}" },
+      "profession": { "en": "QA Engineer (QA)", "zh": "测试工程师（QA）" },
+      "avatar": "avatars/amazing-software-qa-engineer.png",
       "role": "member"
     }
   ]

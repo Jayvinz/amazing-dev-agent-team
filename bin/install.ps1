@@ -103,22 +103,26 @@ $map = @(
   @{ k='{{qa.profession_en}}';      v=(Get-Field $PersonaFile 'qa' 'profession_en') }
 )
 
-# WorkBuddy labels an expert chat header with `profession ?? displayName`, so a name
-# kept only in displayName never reaches it (乔峰 renders as 交付总监（Lead）). Fold the
-# name into the job label, and skip the prefix when the label already starts with the
-# name -- the `plain` persona *is* its role and would otherwise read like a typo.
-# The label is adapter-owned (`LEAD_TITLE_*` in meta.env) because persona professions
-# are in-world titles (丐帮帮主), which would replace the role instead of sitting next
-# to it. Recomputed per platform, so this runs again inside the target loop.
+# WorkBuddy resolves the assistant identity along two paths that disagree:
+#   conversation header (snapshot):  name = profession ?? displayName   -> one label
+#   member / sub-agent rows (live):  name and profession render separately -> two labels
+# So a persona name kept only in displayName never reaches the header, while folding it
+# into profession makes the member rows echo it. Both surfaces cannot be clean at once;
+# LEAD_TITLE_WITH_NAME picks which one wins (1 = header shows the name, 0 = role only).
+# The label is adapter-owned because persona professions are in-world titles (丐帮帮主),
+# which would replace the role instead of sitting next to it.
 function Set-LeadTitle([string]$platform) {
   $name   = ($script:map | Where-Object { $_.k -eq '{{lead.name}}' }).v
   $nameEn = ($script:map | Where-Object { $_.k -eq '{{lead.name_en}}' }).v
   $meta   = Join-Path $RepoRoot "adapters/$platform/meta.env"
   $base   = ''
   $baseEn = ''
+  $withName = '1'
   if (Test-Path $meta) {
-    $base   = Get-MetaValue $meta 'LEAD_TITLE_ZH'
-    $baseEn = Get-MetaValue $meta 'LEAD_TITLE_EN'
+    $base     = Get-MetaValue $meta 'LEAD_TITLE_ZH'
+    $baseEn   = Get-MetaValue $meta 'LEAD_TITLE_EN'
+    $w        = Get-MetaValue $meta 'LEAD_TITLE_WITH_NAME'
+    if ($w) { $withName = $w }
   }
   if (-not $base)   { $base   = ($script:map | Where-Object { $_.k -eq '{{lead.profession}}' }).v }
   if (-not $baseEn) { $baseEn = ($script:map | Where-Object { $_.k -eq '{{lead.profession_en}}' }).v }
@@ -127,8 +131,10 @@ function Set-LeadTitle([string]$platform) {
 
   $title   = $base
   $titleEn = $baseEn
-  if ($name   -and -not $base.StartsWith($name))     { $title   = "$name · $base" }
-  if ($nameEn -and -not $baseEn.StartsWith($nameEn)) { $titleEn = "$nameEn · $baseEn" }
+  if ($withName -ne '0') {
+    if ($name   -and -not $base.StartsWith($name))     { $title   = "$name · $base" }
+    if ($nameEn -and -not $baseEn.StartsWith($nameEn)) { $titleEn = "$nameEn · $baseEn" }
+  }
 
   $script:map = @($script:map | Where-Object { $_.k -ne '{{lead.title}}' -and $_.k -ne '{{lead.title_en}}' })
   $script:map += @{ k='{{lead.title}}';    v=$title }

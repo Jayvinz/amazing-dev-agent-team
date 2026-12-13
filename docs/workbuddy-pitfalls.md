@@ -184,6 +184,23 @@ for f in sorted(glob.glob(os.path.expanduser('~/.workbuddy/assistant-display/*.j
 改完只有**新会话**会生效：旧会话的快照已经落盘，`canUpgradeAssistantDisplaySnapshot`
 要求 `expertId` 一致且新快照 `resolution=resolved` 才升级，provisional 的旧值会一直留着。
 
+#### 但这样做会付出一点代价（必须知道）
+
+同一个身份在 app 里有**两条解析路径**，取值规则相反：
+
+| 路径 | 用在 | name 取值 |
+|---|---|---|
+| `buildExpertAssistantDisplaySnapshot`（落盘快照） | 对话头部，单标签 | `profession ?? displayName` |
+| `toConversationAssistantDisplay`（实时） | 成员任务行、子 agent 对话，双标签 | name 与 profession 各自独立 |
+
+所以：
+- 花名只写在 `displayName` 里 → 成员行「交付总监（Lead） 乔峰」好看，对话头部只有职位；
+- 花名并进 `profession` → 对话头部「乔峰 · 交付总监（Lead）」好看，成员行会变成「乔峰 · 交付总监（Lead） 乔峰」，重复一次。
+
+**两个界面没法同时干净**，这不是包的问题，是两条路径打架。仓库默认选前者（`LEAD_TITLE_WITH_NAME=1`，
+头部能看到人）；更在意成员行干净就在 `adapters/workbuddy/meta.env` 里把它改成 `0`，重装即可，
+头部退回只显示职位。
+
 ---
 
 ## 四、`hits=1` 却还是看不到

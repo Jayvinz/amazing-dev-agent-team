@@ -245,7 +245,7 @@ To fill in the remaining four members for a persona later (likely): drop `<agent
 
 The lead portraits are AI-generated illustrations, and the generator leaves a corner stamp plus the occasional stray line in the backdrop; `bin/fix-avatar-artifacts.py` patches those out with a diffusion solve (idempotent, no OpenCV). Skip this step when you swap in your own photo or artwork.
 
-**The lead's title carries the persona name**, e.g. "Qiao Feng · Delivery Director (Lead)". That is forced by an app rule: the chat header resolves `profession ?? displayName`, so a name kept only in `displayName` never shows up and the header reads "Delivery Director (Lead)" alone. The installer therefore folds the name into `members[0].profession`; for `plain`, where the name *is* the role, it checks the prefix and skips it instead of producing "Delivery Director · Delivery Director (Lead)". Only **new conversations** pick this up — existing ones have their display snapshotted on disk.
+**The lead's title carries the persona name**, e.g. "Qiao Feng · Delivery Director (Lead)". The chat header resolves `profession ?? displayName` (one label only), while member task rows render name and profession separately, so both surfaces cannot be clean at once. The default favours the header; the cost is the persona name appearing twice in member rows. Set `LEAD_TITLE_WITH_NAME=0` in `adapters/workbuddy/meta.env` to prefer the rows instead. For `plain`, where the name *is* the role, the installer checks the prefix and skips it. Only **new conversations** pick this up.
 
 Avatars are not part of template rendering (they are not `{{...}}` placeholders), so all seven personas share one `plugin.json`.
 

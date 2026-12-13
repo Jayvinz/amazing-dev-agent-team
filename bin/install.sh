@@ -158,26 +158,33 @@ render() {
   printf '%s' "$s"
 }
 
-# WorkBuddy's chat header labels an expert session with `profession ?? displayName`
-# (app rule, see buildExpertAssistantDisplaySnapshot: a non-team-member identity
-# resolves to `profession ?? name`), so a persona name that lives only in
-# displayName never reaches the header — 乔峰 renders as 交付总监（Lead）.
+# WorkBuddy resolves the assistant identity along two paths, and they disagree:
 #
-# The job label is adapter-owned (`LEAD_TITLE_*` in meta.env), not the persona's
-# `profession`: those are in-world titles (丐帮帮主), which would replace the role
-# rather than sit next to it. Prefix the name, but skip it when the label already
-# starts with the name — the `plain` persona *is* its role, and
-# "交付总监 · 交付总监（Lead）" would read like a typo.
+#   conversation header (snapshot):  name = profession ?? displayName   ← 只有一个标签
+#   member / sub-agent rows (live):  name 与 profession 各自独立渲染     ← 两个标签
+#
+# 所以主理人的花名只在 displayName 里时，头部只剩「交付总监（Lead）」；而一旦把花名并进
+# profession，成员行的两个标签里那个 name 也还是花名，读起来会重复一次。两个界面无法同时
+# 干净，只能选一个。默认选「头部看得到人」（LEAD_TITLE_WITH_NAME=1）；
+# 更在意成员行干净就把 meta.env 里那行改成 0，头部退回只显示职位。
+#
+# 岗位标签必须是 adapter 自己的（LEAD_TITLE_*），不能用 persona 的 profession：后者是
+# 世界内身份（丐帮帮主），拼上去会把「交付总监」整个挤掉。
+# 花名已经是职位本身时（plain 的「交付总监」）不重复拼接。
 compute_lead_title() {
-  local meta="$REPO_ROOT/adapters/$1/meta.env" base base_en
+  local meta="$REPO_ROOT/adapters/$1/meta.env" base base_en with_name
   base="$(grep '^LEAD_TITLE_ZH=' "$meta" 2>/dev/null | cut -d= -f2- || true)"
   base_en="$(grep '^LEAD_TITLE_EN=' "$meta" 2>/dev/null | cut -d= -f2- || true)"
+  with_name="$(grep '^LEAD_TITLE_WITH_NAME=' "$meta" 2>/dev/null | cut -d= -f2- || true)"
   [ -n "$base" ] || base="$LEAD_PROF"
   [ -n "$base_en" ] || base_en="$LEAD_PROF_EN"
+  [ -n "$with_name" ] || with_name=1
   LEAD_TITLE="$base"
-  case "$base" in "$LEAD_NAME"*) ;; *) LEAD_TITLE="$LEAD_NAME · $base" ;; esac
   LEAD_TITLE_EN="$base_en"
-  case "$base_en" in "$LEAD_NAME_EN"*) ;; *) LEAD_TITLE_EN="$LEAD_NAME_EN · $base_en" ;; esac
+  if [ "$with_name" != "0" ]; then
+    case "$base" in "$LEAD_NAME"*) ;; *) LEAD_TITLE="$LEAD_NAME · $base" ;; esac
+    case "$base_en" in "$LEAD_NAME_EN"*) ;; *) LEAD_TITLE_EN="$LEAD_NAME_EN · $base_en" ;; esac
+  fi
 }
 
 # Pull one agent's frontmatter block out of frontmatter.txt.

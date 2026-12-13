@@ -1,5 +1,7 @@
 # Claude Code 上的已知案例与推荐用法
 
+[English](claude-code-notes.en.md) · 中文
+
 适用版本：Claude Code v2.1.346（`/agents` 向导已在 v2.1.197 后移除）。
 
 ## 推荐用法

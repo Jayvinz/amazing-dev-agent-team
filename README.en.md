@@ -437,7 +437,8 @@ Because nobody would dare edit it the next day. Each layer has one job: change m
 
 ## Docs
 
-- [WorkBuddy package pitfalls](docs/workbuddy-pitfalls.md) (Chinese): triage tree for an empty Expert Center, the hard constraints between manifest fields, and the two-layer avatar scheme. Every entry ships a runnable check.
+- [Claude Code: known cases and recommended usage](docs/claude-code-notes.en.md): the difference between `--agent` and `@agent-` dispatch, two real failures (a reply that never arrives, a run mode authorized on the user's behalf), and a four-step triage list.
+- [WorkBuddy package pitfalls](docs/workbuddy-pitfalls.en.md): triage tree for an empty Expert Center, the hard constraints between manifest fields, and the two-layer avatar scheme. Every entry ships a runnable check.
 - [2026-12-12 implementation review](docs/REVIEW-2026-12-12.html): six defects fixed, every naming system scored. Single-page HTML, prints to A4.
 
 ## Disclaimer

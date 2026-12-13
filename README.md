@@ -470,8 +470,8 @@ bin/
 
 ## 文档
 
-- [Claude Code 已知案例与推荐用法](docs/claude-code-notes.md)：`--agent` 与 `@agent-` 两种派法的差别、两个真实失败案例（等不到的回传、被代授权的运行模式），以及四条排查清单
-- [WorkBuddy 专家包踩坑记录](docs/workbuddy-pitfalls.md)：专家中心空白的排查决策树、清单字段的强约束、头像的两层结构。每条都带可直接跑的判据
+- [Claude Code 已知案例与推荐用法](docs/claude-code-notes.md)：`--agent` 与 `@agent-` 两种派法的差别、两个真实失败案例（等不到的回传、被代授权的运行模式），以及四条排查清单（[English](docs/claude-code-notes.en.md)）
+- [WorkBuddy 专家包踩坑记录](docs/workbuddy-pitfalls.md)：专家中心空白的排查决策树、清单字段的强约束、头像的两层结构。每条都带可直接跑的判据（[English](docs/workbuddy-pitfalls.en.md)）
 - [2026-12-12 实现审查](docs/REVIEW-2026-12-12.html)：修掉 6 个实现缺陷，七套体系逐套打分。单页 HTML，A4 可直接打印
 
 ## 免责声明

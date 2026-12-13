@@ -158,6 +158,8 @@ With `-s project`, `-p all` only writes to platforms whose directory already exi
 ./bin/install.sh -p all -u
 ```
 
+For WorkBuddy it also removes `plugin.json`, the now-empty directories and the marketplace index entry — deleting only `agents/*.md` would leave an expert you can open but that has no members. A `.bak.<timestamp>` copy is kept beside the index on every change.
+
 ## Usage
 
 The team does not assemble itself on any message — point at the lead first.
@@ -200,7 +202,13 @@ Members in `plugin.json` carry both a character name and a role:
 
 **Restart WorkBuddy after installing** — it scans the expert marketplace on startup only. After the restart, "惊奇软件团队" appears under the 专家 entry in the left sidebar; open it and start working, no need to name the lead.
 
-The installer also adds the entry to the marketplace index (`marketplace.json`) and keeps a `.bak.<timestamp>` copy before touching it. WorkBuddy is user-level only; there is no project scope.
+The installer also adds the entry to the marketplace index (`marketplace.json`) and keeps a `.bak.<timestamp>` copy before touching it.
+
+Three boundaries worth knowing:
+
+- **User scope only**, no project scope. `-s project` fails loudly, and `-p all -s project` skips it rather than scattering files into the project root.
+- **The script only makes it visible in the marketplace**; that is not the same as the app's internal "installed" state (which copies the package into `plugins/cache/experts/` and records it in `installed_plugins.json`). If the app asks you to confirm an install when you open it, just accept — that step is the app's own.
+- **No role avatars.** `plugin.json` omits `avatar`, so the UI falls back to a default icon. Add `avatars/*.png` and the field if you want faces.
 
 ### On opencode all five roles use "character name + role"
 

@@ -187,8 +187,31 @@ register_workbuddy_marketplace() {
       print "   \"version\": \"1.0.0\""
       print "  },"
       done=1
-    }' "$mf" > "$mf.tmp" && mv "$mf.tmp" "$mf"
+    }
+    END { if (!done) exit 3 }' "$mf" > "$mf.tmp"
+  if [ "$?" != "0" ]; then
+    rm -f "$mf.tmp"
+    say "  warning: could not find the plugins array in marketplace.json — register the package manually"
+    return 0
+  fi
+  mv "$mf.tmp" "$mf"
   say "  marketplace: registered amazing-software-team (backup kept beside the index)"
+}
+
+# Remove the entry this script added, so an uninstall leaves no ghost expert
+# in the Expert Center. Only the block we wrote ourselves is touched.
+unregister_workbuddy_marketplace() {
+  local mf="$HOME/.workbuddy/plugins/marketplaces/experts/.codebuddy-plugin/marketplace.json"
+  [ -f "$mf" ] || return 0
+  local start
+  start="$(grep -n '"name": "amazing-software-team"' "$mf" | head -1 | cut -d: -f1)"
+  [ -n "$start" ] || return 0
+  cp "$mf" "$mf.bak.$(date +%Y%m%d%H%M%S)"
+  # The block is: opening brace, name, source, description, version, closing.
+  sed -i "${start},$((start + 4))d" "$mf"
+  # then drop the now-orphaned opening brace on the line above
+  sed -i "$((start - 1))d" "$mf"
+  say "  marketplace: removed amazing-software-team (backup kept beside the index)"
 }
 
 resolve_dir() {
@@ -206,6 +229,10 @@ resolve_dir() {
   local relline base
   if [ "$SCOPE" = "project" ]; then
     relline="$(grep '^PROJECT_REL=' "$meta" | cut -d= -f2-)"
+    # An empty PROJECT_REL means the platform has no project-level target
+    # (WorkBuddy). Without this guard the path collapses to the current
+    # directory and the files get scattered into the project root.
+    [ -n "$relline" ] || die "$platform has no project-level target — use the default user scope"
     base="$PWD"
   else
     relline="$(grep '^USER_REL=' "$meta" | cut -d= -f2-)"
@@ -224,6 +251,7 @@ platform_available() {
   if [ "$SCOPE" = "project" ]; then
     local rel
     rel="$(grep '^PROJECT_REL=' "$REPO_ROOT/adapters/$p/meta.env" | cut -d= -f2-)"
+    [ -n "$rel" ] || return 1
     [ -d "$PWD/$rel" ]
     return
   fi
@@ -241,7 +269,16 @@ targets=""
 if [ "$PLATFORM" = "all" ]; then
   for p in $ALL_PLATFORMS; do
     if platform_available "$p"; then targets="$targets $p"
-    else say "skip: $p (target dir not found — name it with -p $p to create it)"; fi
+    else
+      # Distinguish "this platform never supports project scope" from
+      # "the directory just isn't there yet".
+      if [ "$SCOPE" = "project" ] &&
+         [ -z "$(grep '^PROJECT_REL=' "$REPO_ROOT/adapters/$p/meta.env" | cut -d= -f2-)" ]; then
+        say "skip: $p (no project-level target — user scope only)"
+      else
+        say "skip: $p (target dir not found — name it with -p $p to create it)"
+      fi
+    fi
   done
 else
   case " $ALL_PLATFORMS " in
@@ -268,6 +305,20 @@ for p in $targets; do
         else rm -f "$f"; say "  removed $f"; fi
       fi
     done
+    # WorkBuddy keeps a manifest and a marketplace entry around the agents.
+    # Leaving them behind produces an expert with no agents in the UI.
+    if [ "$p" = "workbuddy" ]; then
+      pkg="$(dirname "${outdir%/}")"
+      if [ "$DRY_RUN" = "1" ]; then
+        say "  would remove $pkg/.codebuddy-plugin/plugin.json"
+        say "  would unregister amazing-software-team from the marketplace index"
+      else
+        [ -f "$pkg/.codebuddy-plugin/plugin.json" ] && rm -f "$pkg/.codebuddy-plugin/plugin.json" \
+          && say "  removed $pkg/.codebuddy-plugin/plugin.json"
+        rmdir "$pkg/.codebuddy-plugin" "$pkg/agents" "$pkg" 2>/dev/null || true
+        [ -z "$CUSTOM_DIR" ] && unregister_workbuddy_marketplace
+      fi
+    fi
     continue
   fi
 
@@ -315,13 +366,19 @@ for p in $targets; do
   # so the package root needs a manifest. The marketplace index is regenerated
   # by the app on scan, so we only place the files and let it discover them.
   if [ "$p" = "workbuddy" ]; then
-    pkg="$(dirname "$outdir")"
+    pkg="$(dirname "${outdir%/}")"
     if [ "$DRY_RUN" = "1" ]; then
       say "  would write $pkg/.codebuddy-plugin/plugin.json"
       say "  would register amazing-software-team in the experts marketplace index"
     else
       mkdir -p "$pkg/.codebuddy-plugin"
-      render "$(cat "$REPO_ROOT/adapters/workbuddy/plugin.json")" > "$pkg/.codebuddy-plugin/plugin.json"
+      rendered_manifest="$(render "$(cat "$REPO_ROOT/adapters/workbuddy/plugin.json")")"
+      # Same guard as the agents: a typo in the template would ship a literal
+      # {{...}} into JSON and the app would fail to parse the package.
+      case "$rendered_manifest" in
+        *'{{'*) die "plugin.json rendered with an unresolved {{...}} placeholder — check adapters/workbuddy/plugin.json" ;;
+      esac
+      printf '%s\n' "$rendered_manifest" > "$pkg/.codebuddy-plugin/plugin.json"
       say "  wrote $pkg/.codebuddy-plugin/plugin.json"
       # A -d run is a preview/scratch install; never touch the real index.
       [ -n "$CUSTOM_DIR" ] || register_workbuddy_marketplace

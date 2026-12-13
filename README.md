@@ -169,6 +169,8 @@ cd your-project
 ./bin/install.sh -p all -u
 ```
 
+WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉——只删 `agents/*.md` 会留下一个「点进去没有成员」的残破专家。索引每次改动前都留 `.bak.<时间戳>`。
+
 ## 怎么用
 
 装完之后不是「一说话就自动组队」，得点名主理人。
@@ -209,7 +211,13 @@ cd your-project
 
 装完要**重启 WorkBuddy**，它只在启动时扫描专家市场。重启后在左侧「专家」里就能看到「惊奇软件团队」，点进去直接派活，不用像其他平台那样点名主理人。
 
-安装脚本会顺手把这条注册进专家市场索引（`marketplace.json`），改动前会留一份 `.bak.<时间戳>` 备份。WorkBuddy 只有用户级，没有项目级。
+安装脚本会顺手把这条注册进专家市场索引（`marketplace.json`），改动前会留一份 `.bak.<时间戳>` 备份。
+
+三条边界，用之前知道一下：
+
+- **只有用户级**，没有项目级。`-s project` 会直接报错，`-p all -s project` 会跳过它，不会把文件撒进项目根。
+- **脚本只负责让它出现在市场里**，不等同于 app 内部的「已安装」（那一步会把包复制进 `plugins/cache/experts/` 并登记 `installed_plugins.json`）。如果点开时 app 让你确认安装，点一下就行，那是它自己的动作。
+- **没有角色头像**。`plugin.json` 不写 `avatar`，UI 会用默认图标。想加就放 `avatars/*.png` 并在清单里补字段。
 
 ### opencode 上五个角色都用「花名＋职位简称」
 

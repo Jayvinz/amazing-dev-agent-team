@@ -143,14 +143,25 @@ function Resolve-Target([string]$platform) {
   $meta = Join-Path $RepoRoot "adapters/$platform/meta.env"
   $key = if ($Scope -eq 'project') { 'PROJECT_REL' } else { 'USER_REL' }
   $rel = Get-MetaValue $meta $key
-  if (-not $rel) { throw "adapter $platform meta.env missing $key" }
+  if (-not $rel) {
+    if ($key -eq 'PROJECT_REL') {
+      throw "$platform has no project-level target - use the default user scope"
+    }
+    throw "adapter $platform meta.env missing $key"
+  }
   $base = if ($Scope -eq 'project') { (Get-Location).Path } else { $env:USERPROFILE }
   return (Join-Path $base $rel)
 }
 
 function Test-PlatformAvailable([string]$p) {
   if ($Dir) { return $true }
-  if ($Scope -eq 'project') { return $true }
+  if ($Scope -eq 'project') {
+    # A platform without PROJECT_REL (WorkBuddy) has no project-level target.
+    # Reporting it available would make Resolve-Target throw and abort the whole
+    # "-p all -s project" run instead of simply skipping it.
+    $rel = Get-MetaValue (Join-Path $RepoRoot "adapters/$p/meta.env") 'PROJECT_REL'
+    return [bool]$rel
+  }
   switch ($p) {
     'codebuddy' { return (Test-Path (Join-Path $env:USERPROFILE '.codebuddy')) }
     'claude'    { return (Test-Path (Join-Path $env:USERPROFILE '.claude')) }
@@ -203,6 +214,29 @@ function Register-WorkBuddyMarketplace {
   Write-Say '  marketplace: registered amazing-software-team (backup kept beside the index)'
 }
 
+# Remove the entry this script added, so an uninstall leaves no ghost expert in
+# the Expert Center. Only the six-line block we wrote ourselves is touched.
+function Unregister-WorkBuddyMarketplace {
+  $mf = Join-Path $env:USERPROFILE '.workbuddy\plugins\marketplaces\experts\.codebuddy-plugin\marketplace.json'
+  if (-not (Test-Path $mf)) { return }
+  $raw = [IO.File]::ReadAllText($mf)
+  $nl = if ($raw -match "`r`n") { "`r`n" } else { "`n" }
+  $lines = $raw -split "`r?`n"
+  $idx = -1
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    if ($lines[$i] -match '"name":\s*"amazing-software-team"') { $idx = $i; break }
+  }
+  if ($idx -lt 0) { return }
+  Copy-Item $mf "$mf.bak.$(Get-Date -Format yyyyMMddHHmmss)"
+  $keep = New-Object System.Collections.Generic.List[string]
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    if ($i -ge ($idx - 1) -and $i -le ($idx + 4)) { continue }
+    $keep.Add($lines[$i])
+  }
+  [IO.File]::WriteAllText($mf, (($keep -join $nl).TrimEnd() + $nl), (New-Object Text.UTF8Encoding($false)))
+  Write-Say '  marketplace: removed amazing-software-team (backup kept beside the index)'
+}
+
 foreach ($p in $script:targets) {
   $outdir = Resolve-Target $p
   $fmFile = Join-Path $RepoRoot "adapters/$p/frontmatter.txt"
@@ -217,6 +251,24 @@ foreach ($p in $script:targets) {
       if (Test-Path $f) {
         if ($DryRun) { Write-Say "  would remove $f" }
         else { Remove-Item $f -Force; Write-Say "  removed $f" }
+      }
+    }
+    # WorkBuddy keeps a manifest and a marketplace entry around the agents.
+    # Leaving them behind produces an expert with no agents in the UI.
+    if ($p -eq 'workbuddy') {
+      $pkg = Split-Path ($outdir.TrimEnd('\', '/')) -Parent
+      $manifest = Join-Path $pkg '.codebuddy-plugin\plugin.json'
+      if ($DryRun) {
+        Write-Say "  would remove $manifest"
+        Write-Say '  would unregister amazing-software-team from the marketplace index'
+      } else {
+        if (Test-Path $manifest) { Remove-Item $manifest -Force; Write-Say "  removed $manifest" }
+        foreach ($d in @((Join-Path $pkg '.codebuddy-plugin'), (Join-Path $pkg 'agents'), $pkg)) {
+          if ((Test-Path $d) -and -not (Get-ChildItem $d -Force -ErrorAction SilentlyContinue)) {
+            Remove-Item $d -Force -ErrorAction SilentlyContinue
+          }
+        }
+        if (-not $Dir) { Unregister-WorkBuddyMarketplace }
       }
     }
     continue
@@ -267,7 +319,7 @@ foreach ($p in $script:targets) {
   # WorkBuddy loads expert packages, not a plain agents/ directory, so the
   # package root needs a manifest and the marketplace needs an index entry.
   if ($p -eq 'workbuddy') {
-    $pkg = Split-Path $outdir -Parent
+    $pkg = Split-Path ($outdir.TrimEnd('\', '/')) -Parent
     $manifest = Join-Path $pkg '.codebuddy-plugin\plugin.json'
     if ($DryRun) {
       Write-Say "  would write $manifest"

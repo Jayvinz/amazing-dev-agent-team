@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $Roles = @('amazing-software-lead','amazing-software-product-manager','amazing-software-architect','amazing-software-engineer','amazing-software-qa-engineer')
-$AllPlatforms = @('codebuddy','claude','opencode','omp','workbuddy')
+$AllPlatforms = @('codebuddy','claude','opencode','workbuddy')
 
 function Write-Say([string]$msg) { Write-Host $msg }
 
@@ -25,7 +25,7 @@ amazing-software-team installer
 
 Usage: bin\install.ps1 [options]
 
-  -Platform <name>   codebuddy | claude | opencode | omp | workbuddy | all   (default: all)
+  -Platform <name>   codebuddy | claude | opencode | workbuddy | all   (default: all)
   -Persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
   -Scope <scope>     user | project                              (default: user)
   -Dir <path>        explicit target directory (overrides scope)
@@ -40,7 +40,7 @@ Environment variables (same meaning as the flags):
 Examples:
   .\bin\install.ps1 -Platform claude -Persona wuxia
   `$env:AST_PERSONA='legend'; .\bin\install.ps1 -Platform all
-  .\bin\install.ps1 -Platform omp -Uninstall
+  .\bin\install.ps1 -Platform codebuddy -Uninstall
 "@ | Write-Host
 }
 
@@ -207,7 +207,6 @@ function Test-PlatformAvailable([string]$p) {
     'codebuddy' { return (Test-Path (Join-Path $env:USERPROFILE '.codebuddy')) }
     'claude'    { return (Test-Path (Join-Path $env:USERPROFILE '.claude')) }
     'opencode'  { return (Test-Path (Join-Path $env:USERPROFILE '.config/opencode')) }
-    'omp'       { return (Test-Path (Join-Path $env:USERPROFILE '.omp')) }
     'workbuddy' { return (Test-Path (Join-Path $env:USERPROFILE '.workbuddy')) }
     default     { return $false }
   }
@@ -471,8 +470,5 @@ function Test-Shadow {
 if (-not $DryRun -and -not $Dir -and $Scope -eq 'user') {
   if ($targets -contains 'opencode') {
     Test-Shadow (Join-Path $env:USERPROFILE '.opencode\agents') (Join-Path $env:USERPROFILE '.config\opencode\agents') 'move them away, then run: opencode service restart'
-  }
-  if ($targets -contains 'omp') {
-    Test-Shadow (Join-Path $env:USERPROFILE '.omp\agents') (Join-Path $env:USERPROFILE '.omp\agent\agents') 'move them away - omp has no service cache, it takes effect at once'
   }
 }

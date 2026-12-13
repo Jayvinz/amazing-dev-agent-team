@@ -2,13 +2,13 @@
 
 > 一套团队定义，七个名字体系，五个 coding agent。
 
-同一个软件开发 SOP —— **需求 → PRD → 架构 → 编码 → 测试** —— 装进 CodeBuddy、Claude Code、opencode、omp、WorkBuddy 五个平台，而且团队成员的称呼可以整套换掉：想要正经的就用「直白」，想要好玩就用「武侠」或「水浒」，想要模型最听话就用「传奇」。
+同一个软件开发 SOP —— **需求 → PRD → 架构 → 编码 → 测试** —— 装进 CodeBuddy、Claude Code、opencode、WorkBuddy 四个平台，而且团队成员的称呼可以整套换掉：想要正经的就用「直白」，想要好玩就用「武侠」或「水浒」，想要模型最听话就用「传奇」。
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  roles/         五份角色方法论，与平台和名字都无关           │
 │  personas/      七套命名体系，只换名字不换职责               │
-│  adapters/      五平台适配层，只写真正不同的那部分           │
+│  adapters/      四平台适配层，只写真正不同的那部分           │
 │  bin/install.sh 渲染器：persona × platform → agent 文件      │
 └──────────────────────────────────────────────────────────────┘
 ```
@@ -93,14 +93,13 @@
 
 实际跑下来如果发现某个角色跑偏，先看它的 `catchphrase`——那句话是模型唯一能直接感受到的「态度」入口。
 
-## 五个平台
+## 四个平台
 
 | 平台 | agent 目录 | 编排范式 | 主理人为什么不会自己写代码 |
 |------|-----------|----------|--------------------------|
 | CodeBuddy | `~/.codebuddy/agents/` | Team 原语（TeamCreate / Agent / SendMessage / TaskList） | 提示词约束 |
 | Claude Code | `~/.claude/agents/` | Team 原语（实验，需 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`） | 提示词约束 |
 | opencode | `~/.config/opencode/agents/` | primary + subagent | `permissions` 硬限制 |
-| omp | `~/.omp/agent/agents/` | task + `spawns` 白名单 | `tools` 里没有 write/edit |
 | WorkBuddy | 专家包（`marketplaces/my-experts/plugins/amazing-software-team/`） | Team 原语（与 CodeBuddy 同内核） | 提示词约束 |
 
 ## 安装
@@ -124,7 +123,7 @@ Windows：
 
 | 参数 | 含义 | 取值 | 默认 |
 |------|------|------|------|
-| `-p, --platform` | 目标平台 | `codebuddy` `claude` `opencode` `omp` `workbuddy` `all` | `all` |
+| `-p, --platform` | 目标平台 | `codebuddy` `claude` `opencode` `workbuddy` `all` | `all` |
 | `-P, --persona` | 命名体系 | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
 | `-s, --scope` | 装到用户级还是项目级 | `user` `project` | `user` |
 | `-d, --dir` | 直接指定目标目录 | 任意路径 | — |
@@ -161,7 +160,7 @@ cd your-project
 
 产物落在 `./.opencode/agents/`，跟着仓库走，队内共享，不影响全局。
 
-`-s project` 配 `-p all` 时，**只装当前项目里已经存在的平台目录**，不会把 `.opencode/`、`.omp/` 这些塞进一个跟它们无关的仓库。想在全新项目里初始化某个平台，就显式点名：`-p opencode`。
+`-s project` 配 `-p all` 时，**只装当前项目里已经存在的平台目录**，不会把 `.opencode/` 这些塞进一个跟它们无关的仓库。想在全新项目里初始化某个平台，就显式点名：`-p opencode`。
 
 ### 卸载
 
@@ -178,16 +177,28 @@ WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉—�
 | 平台 | 怎么切到主理人 | 主理人的 ID |
 |------|---------------|------------|
 | CodeBuddy | `/agents` 选，或 `codebuddy --agent amazing-software-lead` | `amazing-software-lead` |
-| Claude Code | `/agents` 选，或 `claude --agent amazing-software-lead` | `amazing-software-lead` |
+| Claude Code | `claude --agent amazing-software-lead`（整场会话化身主理人） | `amazing-software-lead` |
 | opencode | 底部 agent 选择器，或 `/agents`、`Shift+Tab` | **花名＋职位简称**，如 `乔峰（Lead）` |
-| omp | 说「用 amazing-software-lead 处理这个需求」，主 agent 用 `task` 拉起它 | `amazing-software-lead` |
 | WorkBuddy | 左侧「专家」→「惊奇软件团队」，直接开聊（无需点名） | 卡片上的花名，如 `乔峰` |
 
 想固定成默认：
 - opencode：`opencode.json` 里加 `"default_agent": "乔峰（Lead）"`（写当前体系的主理人花名＋简称）
 - CodeBuddy：项目级 `.codebuddy/settings.json` 里 `{"agent": "amazing-software-lead"}`
 - Claude Code：`~/.claude/settings.json` 里 `{"agent": "amazing-software-lead"}`
-- omp：项目根 `AGENTS.md` 写一句「多角色开发任务交给 amazing-software-lead」
+
+**推荐的 Claude Code 用法**（`/agents` 向导在 v2.1.197 之后已移除，敲它只会打印一段提示）：
+
+```bash
+CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent amazing-software-lead
+```
+
+PowerShell 没有 `VAR=x cmd` 这种前缀写法，改成先设环境变量再调用（用完 `Remove-Item Env:CLAUDE_CODE_FORK_SUBAGENT` 撤销，避免污染整个会话）：
+
+```powershell
+$env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-software-lead
+```
+
+三个要点：`--agent` 让整场会话化身主理人（系统提示被替换，不是把任务委派出去）；`CLAUDE_CODE_FORK_SUBAGENT=0` 让子代理前台同步返回，否则主理人派活拿到的是句柄，它会误以为在等回传而结束回合；**别用 `@agent-amazing-software-lead` 把主理人派给默认会话**——那会多出一层监工，而且子代理没有向用户提问的通道，「要不要开持续自主运行」这一问永远到不了你手上。踩过的坑记在 [`docs/claude-code-notes.md`](docs/claude-code-notes.md)。
 
 ### 两种运行模式：常规 / 持续自主运行
 
@@ -209,6 +220,8 @@ WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉—�
 - `L3 可上线`：再加异常边界、配置与密钥外置、README 与部署说明、回归脚本
 
 **主理人会主动问要不要开**，但不是每次都问 —— 只在判定为多阶段串行、需求够清楚、或者你之前为非关键问题被打断过好几次的时候提一次。快速模式和小改动它不会来烦你；你要是开口就说了「不用问我」，它会直接开，不再回头问一遍。
+
+**小需求也一样可以开，不必等它来问**：直接说一句「开持续自主运行，推到 L2」就生效——话里带上档位，它不会再回头确认一遍。任务小的时候这是唯一入口，因为它按规则不会为小改动主动提议。
 
 说「停」或「回到常规」随时退回；说「推到可上线」随时改档位，已做的不用重来。
 
@@ -242,7 +255,7 @@ WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉—�
 
 **收口**：先按成员回报的文件清单对账（共享目录下 `git status` 看不出是谁改的，所以每人必须报「我改了哪些文件」）；L2 再按任务号逐个 `git merge --no-ff`，**每合一棵跑一次构建** → 契约对账 → 看清 `node_modules` 是链接还是目录再删。注意 L2 的分支上**必须有提交**——`merge` 只搬提交，成员只改工作区不 commit 的话会返回 `Already up to date`，改动是静默丢失的。冲突退给提交方，同一任务冲突两次就放弃并行产物、串行重做。
 
-**平台差异**：omp 的主理人没有 bash，`git status`、建树、合并全得派给工程师（所以那边优先用 L0）；opencode 的 shell 是 `ask`，建树会弹一次确认，属预期。
+**平台差异**：opencode 的 shell 是 `ask`，建树会弹一次确认，属预期。
 
 最典型也最值钱的一次并行是前后端：契约冻结后各写一端。为此架构师会多产出一份 `docs/api-contract.md`（端点、字段、错误码、鉴权、数据模型 + 版本），冻结后双方只读，改要经主理人升版。
 
@@ -365,10 +378,9 @@ opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent am
 | CodeBuddy | `~/.codebuddy/agents/` | `.codebuddy/agents/` |
 | Claude Code | `~/.claude/agents/` | `.claude/agents/` |
 | opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
-| omp | `~/.omp/agent/agents/`（注意是 `agent` 单数套 `agents`） | `.omp/agents/` |
 | WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team/`（专家包，必须在 my-experts 下） | 不支持 |
 
-opencode 和 omp 有两个坑，都遇到过：
+opencode 有两个坑，都遇到过：
 
 **1. 后台服务缓存了 agent 定义。** opencode 把 agent 读进常驻服务，改完文件不重启不生效，表现为「文件里是武侠，跑起来还是三国」。改完体系或换人后执行一次：
 
@@ -383,10 +395,6 @@ ls ~/.opencode/agents/ 2>/dev/null    # 应该为空或不存在
 ```
 
 有同名 `amazing-software-*.md` 就移走，再 `opencode service restart`。
-
-**3. omp 的路径是 `~/.omp/agent/agents/`，不是 `~/.omp/agents/`。** 后者是项目级路径落在 home 下的形态，写错了不会报错，只会静默不生效。`ls ~/.omp/agents/` 应该为空。
-
-omp 没有常驻服务，改完文件直接生效，不需要重启。
 
 ## 仓库结构
 
@@ -405,8 +413,8 @@ roles/             五份角色方法论，与平台、名字无关
   amazing-software-architect.md
   amazing-software-engineer.md
   amazing-software-qa-engineer.md
-adapters/          五平台适配层
-  codebuddy/  claude/  opencode/  omp/  workbuddy/
+adapters/          四平台适配层
+  codebuddy/  claude/  opencode/  workbuddy/
     meta.env         目标目录（user / project）
     frontmatter.txt  五个角色的 frontmatter，### 分节
     orchestration.md 主理人的平台机制段
@@ -425,7 +433,7 @@ bin/
 
 `catchphrase` 是必填的——安装脚本渲染前会检查五个成员是否都有，缺一个就报错退出。
 
-## 为什么不是 5 × 7 × 5 = 175 份文件
+## 为什么不是 4 × 7 × 5 = 140 份文件
 
 因为那样第二天就没人敢改了。这里三层各自单一职责：
 
@@ -437,6 +445,7 @@ bin/
 
 ## 文档
 
+- [Claude Code 已知案例与推荐用法](docs/claude-code-notes.md)：`--agent` 与 `@agent-` 两种派法的差别、两个真实失败案例（等不到的回传、被代授权的运行模式），以及四条排查清单
 - [WorkBuddy 专家包踩坑记录](docs/workbuddy-pitfalls.md)：专家中心空白的排查决策树、清单字段的强约束、头像的两层结构。每条都带可直接跑的判据
 - [2026-12-12 实现审查](docs/REVIEW-2026-12-12.html)：修掉 6 个实现缺陷，七套体系逐套打分。单页 HTML，A4 可直接打印
 

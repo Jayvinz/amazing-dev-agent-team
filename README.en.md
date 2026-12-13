@@ -2,7 +2,7 @@
 
 > One team definition, seven naming systems, five coding agents.
 
-The same delivery SOP — **requirement → PRD → architecture → code → test** — packaged for CodeBuddy, Claude Code, opencode and omp, with the team's names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
+The same delivery SOP — **requirement → PRD → architecture → code → test** — packaged for CodeBuddy, Claude Code, opencode and WorkBuddy, with the team's names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
 
 [中文说明](README.md)
 
@@ -84,14 +84,13 @@ The more vivid the character, the more likely the model also absorbs the **flaws
 
 What actually holds the line is not the prompt sentence about tone — it is **the SOP**: every role has a named artifact and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing `docs/test-report.md`. Personas change the voice, not the process.
 
-## Five platforms
+## Four platforms
 
 | Platform | Agent directory | Orchestration model | Why the lead can't code it itself |
 |----------|-----------------|---------------------|-----------------------------------|
 | CodeBuddy | `~/.codebuddy/agents/` | Team primitives (TeamCreate / Agent / SendMessage / TaskList) | prompt discipline |
 | Claude Code | `~/.claude/agents/` | Team primitives (experimental, needs `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`) | prompt discipline |
 | opencode | `~/.config/opencode/agents/` | primary + subagent | hard `permissions` limit |
-| omp | `~/.omp/agent/agents/` | task + `spawns` allowlist | no write/edit in its `tools` |
 | WorkBuddy | expert package (`marketplaces/my-experts/plugins/amazing-software-team/`) | Team primitives (same core as CodeBuddy) | prompt discipline |
 
 ## Install
@@ -115,7 +114,7 @@ Windows:
 
 | Flag | Meaning | Values | Default |
 |------|---------|--------|---------|
-| `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `omp` `workbuddy` `all` | `all` |
+| `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `workbuddy` `all` | `all` |
 | `-P, --persona` | naming system | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
 | `-s, --scope` | user or project level | `user` `project` | `user` |
 | `-d, --dir` | explicit target directory | any path | — |
@@ -150,7 +149,7 @@ cd your-project
 
 Files land in `./.opencode/agents/` and travel with the repo.
 
-With `-s project`, `-p all` only writes to platforms whose directory already exists in the project — it will not scatter `.opencode/` or `.omp/` into a repo that has nothing to do with them. To initialise a platform in a fresh project, name it: `-p opencode`.
+With `-s project`, `-p all` only writes to platforms whose directory already exists in the project — it will not scatter `.opencode/` into a repo that has nothing to do with them. To initialise a platform in a fresh project, name it: `-p opencode`.
 
 ### Uninstall
 
@@ -167,16 +166,28 @@ The team does not assemble itself on any message — point at the lead first.
 | Platform | How to switch to the lead | Lead's ID |
 |----------|--------------------------|-----------|
 | CodeBuddy | `/agents`, or `codebuddy --agent amazing-software-lead` | `amazing-software-lead` |
-| Claude Code | `/agents`, or `claude --agent amazing-software-lead` | `amazing-software-lead` |
+| Claude Code | `claude --agent amazing-software-lead` (the whole session becomes the lead) | `amazing-software-lead` |
 | opencode | agent picker at the bottom, `/agents`, or `Shift+Tab` | **character name + role**, e.g. `乔峰（Lead）` |
-| omp | ask for `amazing-software-lead`; the main agent dispatches it via `task` | `amazing-software-lead` |
 | WorkBuddy | sidebar "专家" → 惊奇软件团队, then just talk (no naming needed) | the character name on the card, e.g. `乔峰` |
 
 To pin it as the default:
 - opencode: `"default_agent": "乔峰（Lead）"` in `opencode.json` (lead's name + role in the active naming system)
 - CodeBuddy: `{"agent": "amazing-software-lead"}` in project-level `.codebuddy/settings.json`
 - Claude Code: `{"agent": "amazing-software-lead"}` in `~/.claude/settings.json`
-- omp: add one line to `AGENTS.md` — "hand multi-role dev work to amazing-software-lead"
+
+**Recommended Claude Code setup** (the `/agents` wizard was removed after v2.1.197 — typing it just prints a reminder):
+
+```bash
+CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent amazing-software-lead
+```
+
+PowerShell has no `VAR=x cmd` prefix form, so set the variable first and call the command (undo with `Remove-Item Env:CLAUDE_CODE_FORK_SUBAGENT` so the whole session is not polluted):
+
+```powershell
+$env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-software-lead
+```
+
+Three points: `--agent` makes the whole session become the lead (system prompt replaced — it is not delegating a task); `CLAUDE_CODE_FORK_SUBAGENT=0` makes subagents return synchronously, otherwise the lead gets a handle, assumes it is waiting for a reply, and ends its turn; and **do not dispatch the lead into the default session with `@agent-amazing-software-lead`** — it adds a supervising layer, and a subagent has no channel to the user, so "do you want autonomous mode?" never reaches you. The case is written up in [`docs/claude-code-notes.md`](docs/claude-code-notes.md).
 
 The other four members are never invoked by hand; the lead dispatches them.
 
@@ -200,6 +211,8 @@ Activating it asks for the **completion level** in the same breath, with three s
 - `L3 shippable`: plus edge and error handling, externalized config and secrets, README and deploy notes, regression script
 
 **The lead offers auto mode on its own** — but only when the task is multi-stage, the requirements are clear enough, or you have already been interrupted several times for non-critical questions. It will not nag you on quick jobs, and if you said "don't ask me" up front it just turns it on.
+
+**Small jobs can opt in too, without waiting to be asked**: say "turn on autonomous mode, take it to L2" and it is on — level included, no confirmation round. On small tasks this is the only way in, since the rules keep the lead from proposing it for quick jobs.
 
 Say "stop" or "back to normal" to drop out; say "take it to shippable" to raise the level without redoing finished work.
 
@@ -233,7 +246,7 @@ An unshared `node_modules` is the expensive part of L2 — usually far more than
 
 **Hand-off**: reconcile against the file list each member reports (in a shared directory `git status` cannot tell you who added what, so every member must report "files I touched"); L2 then merges one branch at a time in task order (`git merge --no-ff`), **building after each merge** → contract reconciliation → check whether `node_modules` is a link or a directory before deleting. Note that an L2 branch **must carry commits**: `merge` only moves commits, so a member who edited the tree without committing gets `Already up to date` and the work is silently lost. Conflicts go back to whoever introduced them; two conflicts on the same task means abandoning the parallel branch and redoing it serially.
 
-**Platform notes**: on omp the lead has no bash — not even `git status` — so inspection, worktree creation and merging are all delegated, which makes L0 the natural default there; on opencode `shell` is `ask`, so creating a worktree prompts once — expected.
+**Platform notes**: on opencode `shell` is `ask`, so creating a worktree prompts once — expected.
 
 The classic and most valuable case is front end plus back end once the contract is frozen. That is why the architect also produces `docs/api-contract.md` (endpoints, fields, error codes, auth, data models, version), read-only after freezing, changed only through the lead with a version bump.
 
@@ -342,10 +355,9 @@ Get the paths right first — this is the easiest thing to get wrong:
 | CodeBuddy | `~/.codebuddy/agents/` | `.codebuddy/agents/` |
 | Claude Code | `~/.claude/agents/` | `.claude/agents/` |
 | opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
-| omp | `~/.omp/agent/agents/` (note `agent` singular wrapping `agents`) | `.omp/agents/` |
 | WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team/` (package must sit under my-experts) | not supported |
 
-opencode and omp have two traps each, all hit in practice:
+opencode has two traps, both hit in practice:
 
 **1. The background service caches agent definitions.** opencode loads agents into a long-running service, so editing files does nothing until you restart it. Symptom: the file says wuxia, the agent still answers as sanguo.
 
@@ -361,10 +373,6 @@ ls ~/.opencode/agents/ 2>/dev/null    # should be empty or absent
 
 Move any `amazing-software-*.md` out of it, then `opencode service restart`.
 
-**3. omp lives in `~/.omp/agent/agents/`, not `~/.omp/agents/`.** The latter is the project-level path as it looks under your home directory; writing there fails silently. `ls ~/.omp/agents/` should be empty.
-
-omp has no background service — file changes take effect immediately.
-
 ## Layout
 
 ```
@@ -377,7 +385,7 @@ personas/          seven naming systems: names and titles only, no methodology
   xiyou.yml
   honglou.yml
 roles/             five role methodologies: platform- and name-agnostic
-adapters/          five platform adapters
+adapters/          four platform adapters
   <platform>/
     meta.env         target directory (user / project)
     frontmatter.txt  per-role frontmatter, split by ###
@@ -397,7 +405,7 @@ Copy `personas/plain.yml`, change `id` and the five members' `name` / `professio
 
 `catchphrase` is required — the installer checks all five members before rendering and exits with an error if any is missing.
 
-## Why not 5 × 7 × 5 = 175 files
+## Why not 4 × 7 × 5 = 140 files
 
 Because nobody would dare edit it the next day. Each layer has one job: change methodology in `roles/`, add names in a `personas/*.yml`, add a platform under `adapters/`. Combinations come from rendering, not copying.
 

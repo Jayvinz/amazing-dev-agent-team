@@ -246,7 +246,7 @@ for f in sorted(glob.glob(os.path.expanduser('~/.workbuddy/assistant-display/*.j
 
 ## 七、平台语义上的两个硬约束
 
-- **主理人"不代写"只能靠提示词**。opencode 能用 `permissions` 拒绝 write/edit，omp 能靠 `tools` 列表缺项做硬限制，WorkBuddy / CodeBuddy / Claude 没有等价机制，只能在主理人的 MD 里写清楚并指望模型遵守。这是能力差异，不是实现偷懒。
+- **主理人"不代写"只能靠提示词**。opencode 能用 `permissions` 拒绝 write/edit，WorkBuddy / CodeBuddy / Claude 没有等价机制，只能在主理人的 MD 里写清楚并指望模型遵守。这是能力差异，不是实现偷懒。
 - **没有 project scope**。WorkBuddy 的专家包只能装在用户级，`-s project` 必须报错而不是悄悄落到项目根目录——否则文件会散落到仓库里。
 
 ---

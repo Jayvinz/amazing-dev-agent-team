@@ -5,7 +5,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROLES="amazing-software-lead amazing-software-product-manager amazing-software-architect amazing-software-engineer amazing-software-qa-engineer"
-ALL_PLATFORMS="codebuddy claude opencode omp workbuddy"
+ALL_PLATFORMS="codebuddy claude opencode workbuddy"
 
 PLATFORM="${AST_PLATFORM:-all}"
 PERSONA="${AST_PERSONA:-plain}"
@@ -34,7 +34,7 @@ amazing-software-team installer
 
 Usage: bin/install.sh [options]
 
-  -p, --platform <name>   codebuddy | claude | opencode | omp | workbuddy | all   (default: all)
+  -p, --platform <name>   codebuddy | claude | opencode | workbuddy | all   (default: all)
   -P, --persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
   -s, --scope <scope>     user | project                              (default: user)
   -d, --dir <path>        explicit target directory (overrides scope)
@@ -50,7 +50,7 @@ Examples:
   bin/install.sh -p claude -P wuxia
   AST_PERSONA=legend bin/install.sh -p all
   bin/install.sh -p opencode -s project -P shuihu
-  bin/install.sh -p omp -u
+  bin/install.sh -p codebuddy -u
 EOF
 }
 
@@ -316,7 +316,7 @@ resolve_dir() {
 
 # Auto-skip platforms whose user config root is absent, so "all" is safe.
 # In project scope we additionally require the platform's project directory to
-# exist already: "all" must never scatter .opencode/ or .omp/ into a repo that
+# exist already: "all" must never scatter .opencode/ into a repo that
 # has nothing to do with them. Naming the platform explicitly still creates it.
 platform_available() {
   local p="$1"
@@ -332,7 +332,6 @@ platform_available() {
     codebuddy) [ -d "$HOME/.codebuddy" ] ;;
     claude)    [ -d "$HOME/.claude" ] ;;
     opencode)  [ -d "$HOME/.config/opencode" ] ;;
-    omp)       [ -d "$HOME/.omp" ] ;;
     workbuddy) [ -d "$HOME/.workbuddy" ] ;;
     *)         return 1 ;;
   esac
@@ -515,7 +514,6 @@ if [ "$DRY_RUN" != "1" ] && [ -z "$CUSTOM_DIR" ]; then
   for p in $targets; do
     case "$p" in
       opencode) [ "$SCOPE" = "user" ] && warn_shadow "$HOME/.opencode/agents" "$HOME/.config/opencode/agents" "move them away, then run: opencode service restart" || true ;;
-      omp)      [ "$SCOPE" = "user" ] && warn_shadow "$HOME/.omp/agents" "$HOME/.omp/agent/agents" "move them away — omp has no service cache, it takes effect at once" || true ;;
     esac
   done
 fi

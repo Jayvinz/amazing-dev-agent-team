@@ -157,7 +157,6 @@
     <table>
       <tr><th>项</th><th>原因</th></tr>
       <tr><td class="k">Claude Code 主理人约束最弱</td><td>无 <code>tools</code> 限制，只靠提示词</td></tr>
-      <tr><td class="k">omp 主理人无法落盘</td><td>没有 write/edit，属设计取舍</td></tr>
       <tr><td class="k">opencode 可派给内置 agent</td><td><code>subagent:*</code> 未收窄为白名单</td></tr>
       <tr><td class="k">CodeBuddy 未目视</td><td><code>agents</code> 不接受 <code>--json</code></td></tr>
     </table>
@@ -173,7 +172,7 @@
   <li><b>逐字节比对</b>：bash 与 PowerShell 产物 <code>cmp</code> 五个文件完全相同</li>
   <li><b>故障注入</b>：故意写入 <code>{{nonexistent.field}}</code>，确认报错退出且磁盘不留文件</li>
   <li><b>目录行为</b>：空目录跑 <code>-p all -s project</code> 应全 skip 且零创建；<code>-p all -d</code> 应分四子目录</li>
-  <li><b>真实加载</b>：opencode <code>debug agents</code>、Claude Code 与 omp 各自自报名册，五角色全部在列</li>
+  <li><b>真实加载</b>：opencode <code>debug agents</code>、Claude Code 自报名册，五角色全部在列</li>
 </ul>
 
 <footer>

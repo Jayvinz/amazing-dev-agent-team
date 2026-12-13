@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# amazing-software-team installer
+# amazing-dev-team installer
 # Renders a persona + a platform adapter into the platform's agent directory.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ROLES="amazing-software-lead amazing-software-product-manager amazing-software-architect amazing-software-engineer amazing-software-qa-engineer"
-ALL_PLATFORMS="codebuddy claude opencode workbuddy"
+ROLES="amazing-dev-lead amazing-dev-product-manager amazing-dev-architect amazing-dev-engineer amazing-dev-qa-engineer"
+ALL_PLATFORMS="codebuddy claude opencode codex workbuddy"
 
 PLATFORM="${AST_PLATFORM:-all}"
 PERSONA="${AST_PERSONA:-plain}"
@@ -30,16 +30,16 @@ trap cleanup_staged EXIT
 
 usage() {
   cat <<'EOF'
-amazing-software-team installer
+amazing-dev-team installer
 
 Usage: bin/install.sh [options]
 
-  -p, --platform <name>   codebuddy | claude | opencode | workbuddy | all   (default: all)
+  -p, --platform <name>   codebuddy | claude | opencode | codex | workbuddy | all   (default: all)
   -P, --persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
   -s, --scope <scope>     user | project                              (default: user)
   -d, --dir <path>        explicit target directory (overrides scope)
   -n, --dry-run           print what would be written, write nothing
-  -u, --uninstall         remove installed amazing-software-*.md from the target
+  -u, --uninstall         remove installed amazing-dev-*.md from the target
   -l, --list              list available personas and platforms
   -h, --help              this help
 
@@ -216,18 +216,18 @@ register_workbuddy_marketplace() {
   "description": "my-experts marketplace (auto-generated)",
   "plugins": [
     {
-      "name": "amazing-software-team",
-      "source": "./plugins/amazing-software-team",
+      "name": "amazing-dev-team",
+      "source": "./plugins/amazing-dev-team",
       "description": "A multi-role software delivery team: PRD, architecture, code, tests. Lead orchestrates only."
     }
   ]
 }
 JSON
-    say "  marketplace: created my-experts index with amazing-software-team"
+    say "  marketplace: created my-experts index with amazing-dev-team"
     return 0
   fi
 
-  if grep -q '"amazing-software-team"' "$mf"; then
+  if grep -q '"amazing-dev-team"' "$mf"; then
     say "  marketplace: already registered"
     return 0
   fi
@@ -247,8 +247,8 @@ JSON
     { print }
     !done && /"plugins"[[:space:]]*:[[:space:]]*\[/ {
       print "    {"
-      print "      \"name\": \"amazing-software-team\","
-      print "      \"source\": \"./plugins/amazing-software-team\","
+      print "      \"name\": \"amazing-dev-team\","
+      print "      \"source\": \"./plugins/amazing-dev-team\","
       print "      \"description\": \"A multi-role software delivery team: PRD, architecture, code, tests. Lead orchestrates only.\""
       print "    }" comma
       done=1
@@ -260,7 +260,7 @@ JSON
     return 0
   fi
   mv "$mf.tmp" "$mf"
-  say "  marketplace: registered amazing-software-team (backup kept beside the index)"
+  say "  marketplace: registered amazing-dev-team (backup kept beside the index)"
 }
 
 # Remove the entry this script added, so an uninstall leaves no ghost expert
@@ -269,14 +269,14 @@ unregister_workbuddy_marketplace() {
   local mf="$HOME/.workbuddy/plugins/marketplaces/my-experts/.codebuddy-plugin/marketplace.json"
   [ -f "$mf" ] || return 0
   local start
-  start="$(grep -n '"name": "amazing-software-team"' "$mf" | head -1 | cut -d: -f1)"
+  start="$(grep -n '"name": "amazing-dev-team"' "$mf" | head -1 | cut -d: -f1)"
   [ -n "$start" ] || return 0
   cp "$mf" "$mf.bak.$(date +%Y%m%d%H%M%S)"
   # The block is: opening brace, name, source, description, closing brace.
   sed -i "${start},$((start + 3))d" "$mf"
   # then drop the now-orphaned opening brace on the line above
   sed -i "$((start - 1))d" "$mf"
-  say "  marketplace: removed amazing-software-team (backup kept beside the index)"
+  say "  marketplace: removed amazing-dev-team (backup kept beside the index)"
 }
 
 resolve_dir() {
@@ -332,6 +332,7 @@ platform_available() {
     codebuddy) [ -d "$HOME/.codebuddy" ] ;;
     claude)    [ -d "$HOME/.claude" ] ;;
     opencode)  [ -d "$HOME/.config/opencode" ] ;;
+    codex)     [ -d "$HOME/.codex" ] ;;
     workbuddy) [ -d "$HOME/.workbuddy" ] ;;
     *)         return 1 ;;
   esac
@@ -371,11 +372,20 @@ for p in $targets; do
   say "[$p] persona=$PERSONA scope=$SCOPE -> $outdir"
 
   if [ "$UNINSTALL" = "1" ]; then
+    # Extensions and the lead's location come from meta.env: codex writes TOML
+    # subagents plus a plain .md one level up, so a hardcoded ".md in outdir"
+    # would leave a half-uninstalled install behind.
+    u_meta="$REPO_ROOT/adapters/$p/meta.env"
+    u_get() { local k="$1" d="$2" v; v="$(grep "^$k=" "$u_meta" 2>/dev/null | cut -d= -f2-)"; printf '%s' "${v:-$d}"; }
+    u_ext="$(u_get EXT md)"; u_lead_ext="$(u_get LEAD_EXT "$u_ext")"; u_lead_root="$(u_get LEAD_ROOT "")"
     for role in $ROLES; do
-      f="$outdir/$role.md"
-      if [ -f "$f" ]; then
-        if [ "$DRY_RUN" = "1" ]; then say "  would remove $f"
-        else rm -f "$f"; say "  removed $f"; fi
+      u_file="$outdir/$role.$u_ext"
+      if [ "$role" = "amazing-dev-lead" ] && [ -n "$u_lead_root" ]; then
+        u_file="$(dirname "$outdir")/$role.$u_lead_ext"
+      fi
+      if [ -f "$u_file" ]; then
+        if [ "$DRY_RUN" = "1" ]; then say "  would remove $u_file"
+        else rm -f "$u_file"; say "  removed $u_file"; fi
       fi
     done
     # WorkBuddy keeps a manifest and a marketplace entry around the agents.
@@ -387,7 +397,7 @@ for p in $targets; do
       esac
       if [ "$DRY_RUN" = "1" ]; then
         say "  would remove the manifest, settings.json, avatars, README and $pkg"
-        say "  would unregister amazing-software-team from the marketplace index"
+        say "  would unregister amazing-dev-team from the marketplace index"
       else
         # Remove only what this script generated, so anything the user added to
         # the package survives.
@@ -407,39 +417,68 @@ for p in $targets; do
 
   # Two phases: render everything first, then write. A failure halfway through
   # must not leave a mixed set (new lead + stale QA) on disk.
+  # Per-adapter output shape. Defaults keep every older adapter on the
+  # YAML-frontmatter + .md path; codex overrides them to emit TOML subagent
+  # definitions, with the lead written as a plain .md one level up (it is
+  # injected into the main session via model_instructions_file, not spawned).
+  meta_file="$REPO_ROOT/adapters/$p/meta.env"
+  meta_get() { local k="$1" d="$2" v; v="$(grep "^$k=" "$meta_file" 2>/dev/null | cut -d= -f2-)"; printf '%s' "${v:-$d}"; }
+  ext="$(meta_get EXT md)"
+  lead_ext="$(meta_get LEAD_EXT "$ext")"
+  fmt="$(meta_get FORMAT yaml)"
+  footer_file="$(meta_get FOOTER "")"
+  footer_ext="$(meta_get FOOTER_EXT "$ext")"
+  lead_root="$(meta_get LEAD_ROOT "")"
+
   staged=""
   [ "$DRY_RUN" = "1" ] || staged="$(mktemp -d)"
   for role in $ROLES; do
-    fm="$(frontmatter_for "$fm_file" "$role.md")"
-    [ -n "$fm" ] || die "no frontmatter for $role.md in $p adapter"
+    role_ext="$ext"; role_dir="$outdir"
+    if [ "$role" = "amazing-dev-lead" ] && [ -n "$lead_root" ]; then
+      role_ext="$lead_ext"; role_dir="$(dirname "$outdir")"
+    fi
+    fm="$(frontmatter_for "$fm_file" "$role.$role_ext")"
+    [ -n "$fm" ] || die "no frontmatter for $role.$role_ext in $p adapter"
 
     body="$(cat "$REPO_ROOT/roles/$role.md")"
-    if [ "$role" = "amazing-software-lead" ]; then
+    if [ "$role" = "amazing-dev-lead" ]; then
       body="$(cat "$REPO_ROOT/adapters/$p/orchestration.md")"$'\n\n'"$body"
     else
       body="$body"$'\n\n'"$(cat "$REPO_ROOT/adapters/$p/collab.md")"
     fi
 
-    content="---"$'\n'"$fm"$'\n'"---"$'\n\n'"$body"$'\n'
+    if [ "$fmt" = "raw" ]; then
+      content="$fm"$'\n\n'"$body"$'\n'
+      if [ -n "$footer_file" ] && [ "$role_ext" = "$footer_ext" ] &&
+         [ -f "$REPO_ROOT/adapters/$p/$footer_file" ]; then
+        content="$content"$'\n'"$(cat "$REPO_ROOT/adapters/$p/$footer_file")"$'\n'
+      fi
+    else
+      content="---"$'\n'"$fm"$'\n'"---"$'\n\n'"$body"$'\n'
+    fi
     content="$(render "$content")"
     # Guard against placeholders the renderer does not know about: a typo in
     # roles/ or adapters/ would otherwise ship a literal {{...}} to the model.
     case "$content" in
-      *'{{'*) die "$role.md rendered with an unresolved {{...}} placeholder — check roles/ and adapters/$p (nothing written)" ;;
+      *'{{'*) die "$role.$role_ext rendered with an unresolved {{...}} placeholder — check roles/ and adapters/$p (nothing written)" ;;
     esac
 
     if [ "$DRY_RUN" = "1" ]; then
-      say "  would write $outdir/$role.md ($(printf '%s\n' "$content" | wc -l | tr -d ' ') lines)"
+      say "  would write $role_dir/$role.$role_ext ($(printf '%s\n' "$content" | wc -l | tr -d ' ') lines)"
     else
-      printf '%s\n' "$content" > "$staged/$role.md"
+      printf '%s\n' "$content" > "$staged/$role.$role_ext"
     fi
   done
 
   if [ "$DRY_RUN" != "1" ]; then
     mkdir -p "$outdir"
     for role in $ROLES; do
-      mv "$staged/$role.md" "$outdir/$role.md"
-      say "  wrote $outdir/$role.md"
+      role_ext="$ext"; role_dir="$outdir"
+      if [ "$role" = "amazing-dev-lead" ] && [ -n "$lead_root" ]; then
+        role_ext="$lead_ext"; role_dir="$(dirname "$outdir")"
+      fi
+      mv "$staged/$role.$role_ext" "$role_dir/$role.$role_ext"
+      say "  wrote $role_dir/$role.$role_ext"
     done
     cleanup_staged
     staged=""
@@ -457,7 +496,7 @@ for p in $targets; do
       say "  would write $pkg/settings.json, $pkg/avatars/*.png, $pkg/README.md"
       [ -d "$REPO_ROOT/adapters/workbuddy/avatars/$PERSONA" ] &&
         say "  would overlay persona avatars from avatars/$PERSONA/"
-      say "  would register amazing-software-team in the my-experts marketplace index"
+      say "  would register amazing-dev-team in the my-experts marketplace index"
     else
       mkdir -p "$pkg/.codebuddy-plugin" "$pkg/avatars"
       rendered_manifest="$(render "$(cat "$REPO_ROOT/adapters/workbuddy/plugin.json")")"
@@ -503,9 +542,9 @@ warn_shadow() {
   local wrong="$1" real="$2" hint="$3"
   [ -d "$wrong" ] || return 0
   local stale
-  stale="$(ls "$wrong"/amazing-software-*.md 2>/dev/null | wc -l | tr -d ' ')"
+  stale="$(ls "$wrong"/amazing-dev-*.md 2>/dev/null | wc -l | tr -d ' ')"
   [ "$stale" = "0" ] && return 0
-  printf '\nwarning: %s holds %s stale amazing-software-*.md file(s) that shadow %s\n' \
+  printf '\nwarning: %s holds %s stale amazing-dev-*.md file(s) that shadow %s\n' \
     "$wrong" "$stale" "$real" >&2
   printf '         %s\n' "$hint" >&2
 }

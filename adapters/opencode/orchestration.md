@@ -23,7 +23,7 @@
 
 常见错误，不要犯：
 - 只写花名（`{{engineer.name}}`）→ 找不到 agent，派活失败
-- 只写英文代号（`engineer`、`amazing-software-engineer`）→ 本平台没有这个 agent
+- 只写英文代号（`engineer`、`amazing-dev-engineer`）→ 本平台没有这个 agent
 - 漏掉全角括号或改成半角括号 → ID 不匹配
 
 ```

@@ -1,14 +1,14 @@
-# 惊奇软件团队 · Amazing Software Team
+# 惊奇开发团队 · Amazing Dev Team
 
-> 一套团队定义，七个名字体系，五个 coding agent。
+> 一支装进 coding agent 的软件开发团队：一个 agent team，五个角色，一条 SOP。
 
-同一个软件开发 SOP —— **需求 → PRD → 架构 → 编码 → 测试** —— 装进 CodeBuddy、Claude Code、opencode、WorkBuddy 四个平台，而且团队成员的称呼可以整套换掉：想要正经的就用「直白」，想要好玩就用「武侠」或「水浒」，想要模型最听话就用「传奇」。
+**卖点是「团队」，不是一堆提示词模板。** 主理人负责调度，产品经理写 PRD，架构师拆解任务，工程师写码，QA 做验收——整条 SOP（**需求 → PRD → 架构 → 编码 → 测试**）里每个角色都有明确的落盘产物和验收条件，模型再会演也交不出假的测试报告。同一支团队可以装进 CodeBuddy、Claude Code、opencode、Codex、WorkBuddy 五个平台，成员称呼还能整套换掉：想要正经的就用「直白」，想要好玩的就用「武侠」或「水浒」，想要模型最听话的就用「传奇」。
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  roles/         五份角色方法论，与平台和名字都无关           │
 │  personas/      七套命名体系，只换名字不换职责               │
-│  adapters/      四平台适配层，只写真正不同的那部分           │
+│  adapters/      五平台适配层，只写真正不同的那部分           │
 │  bin/install.sh 渲染器：persona × platform → agent 文件      │
 └──────────────────────────────────────────────────────────────┘
 ```
@@ -93,20 +93,21 @@
 
 实际跑下来如果发现某个角色跑偏，先看它的 `catchphrase`——那句话是模型唯一能直接感受到的「态度」入口。
 
-## 四个平台
+## 五个平台
 
 | 平台 | agent 目录 | 编排范式 | 主理人为什么不会自己写代码 |
 |------|-----------|----------|--------------------------|
 | CodeBuddy | `~/.codebuddy/agents/` | Team 原语（TeamCreate / Agent / SendMessage / TaskList） | 提示词约束 |
 | Claude Code | `~/.claude/agents/` | Team 原语（实验，需 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`） | 提示词约束 |
 | opencode | `~/.config/opencode/agents/` | primary + subagent | `permissions` 硬限制 |
-| WorkBuddy | 专家包（`marketplaces/my-experts/plugins/amazing-software-team/`） | Team 原语（与 CodeBuddy 同内核） | 提示词约束 |
+| Codex | `~/.codex/agents/`（TOML）+ `~/.codex/amazing-dev-lead.md` | 主会话注入 + 具名子智能体 | 提示词约束 |
+| WorkBuddy | 专家包（`marketplaces/my-experts/plugins/amazing-dev-team/`） | Team 原语（与 CodeBuddy 同内核） | 提示词约束 |
 
 ## 安装
 
 ```bash
-git clone https://github.com/Jayvinz/amazing-software-team.git
-cd amazing-software-team
+git clone https://github.com/Jayvinz/amazing-dev-agent-team.git
+cd amazing-dev-agent-team
 
 ./bin/install.sh -p all -P legend        # 装到所有检测到的平台
 ```
@@ -123,7 +124,7 @@ Windows：
 
 | 参数 | 含义 | 取值 | 默认 |
 |------|------|------|------|
-| `-p, --platform` | 目标平台 | `codebuddy` `claude` `opencode` `workbuddy` `all` | `all` |
+| `-p, --platform` | 目标平台 | `codebuddy` `claude` `opencode` `codex` `workbuddy` `all` | `all` |
 | `-P, --persona` | 命名体系 | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
 | `-s, --scope` | 装到用户级还是项目级 | `user` `project` | `user` |
 | `-d, --dir` | 直接指定目标目录 | 任意路径 | — |
@@ -155,7 +156,7 @@ export AST_PLATFORM=claude
 
 ```bash
 cd your-project
-/path/to/amazing-software-team/bin/install.sh -p opencode -s project -P shuihu
+/path/to/amazing-dev-agent-team/bin/install.sh -p opencode -s project -P shuihu
 ```
 
 产物落在 `./.opencode/agents/`，跟着仓库走，队内共享，不影响全局。
@@ -176,29 +177,30 @@ WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉—�
 
 | 平台 | 怎么切到主理人 | 主理人的 ID |
 |------|---------------|------------|
-| CodeBuddy | `/agents` 选，或 `codebuddy --agent amazing-software-lead` | `amazing-software-lead` |
-| Claude Code | `claude --agent amazing-software-lead`（整场会话化身主理人） | `amazing-software-lead` |
+| CodeBuddy | `/agents` 选，或 `codebuddy --agent amazing-dev-lead` | `amazing-dev-lead` |
+| Claude Code | `claude --agent amazing-dev-lead`（整场会话化身主理人） | `amazing-dev-lead` |
 | opencode | 底部 agent 选择器，或 `/agents`、`Shift+Tab` | **花名＋职位简称**，如 `乔峰（Lead）` |
-| WorkBuddy | 左侧「专家」→「惊奇软件团队」，直接开聊（无需点名） | 卡片上的花名，如 `乔峰` |
+| Codex | 启动时注入：`codex -c 'model_instructions_file="<家目录>/.codex/amazing-dev-lead.md"'` | 没有 ID——主会话本身就是主理人 |
+| WorkBuddy | 左侧「专家」→「惊奇开发团队」，直接开聊（无需点名） | 卡片上的花名，如 `乔峰` |
 
 想固定成默认：
 - opencode：`opencode.json` 里加 `"default_agent": "乔峰（Lead）"`（写当前体系的主理人花名＋简称）
-- CodeBuddy：项目级 `.codebuddy/settings.json` 里 `{"agent": "amazing-software-lead"}`
-- Claude Code：`~/.claude/settings.json` 里 `{"agent": "amazing-software-lead"}`
+- CodeBuddy：项目级 `.codebuddy/settings.json` 里 `{"agent": "amazing-dev-lead"}`
+- Claude Code：`~/.claude/settings.json` 里 `{"agent": "amazing-dev-lead"}`
 
 **推荐的 Claude Code 用法**（`/agents` 向导在 v2.1.197 之后已移除，敲它只会打印一段提示）：
 
 ```bash
-CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent amazing-software-lead
+CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent amazing-dev-lead
 ```
 
 PowerShell 没有 `VAR=x cmd` 这种前缀写法，改成先设环境变量再调用（用完 `Remove-Item Env:CLAUDE_CODE_FORK_SUBAGENT` 撤销，避免污染整个会话）：
 
 ```powershell
-$env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-software-lead
+$env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-dev-lead
 ```
 
-三个要点：`--agent` 让整场会话化身主理人（系统提示被替换，不是把任务委派出去）；`CLAUDE_CODE_FORK_SUBAGENT=0` 让子代理前台同步返回，否则主理人派活拿到的是句柄，它会误以为在等回传而结束回合；**别用 `@agent-amazing-software-lead` 把主理人派给默认会话**——那会多出一层监工，而且子代理没有向用户提问的通道，「要不要开持续自主运行」这一问永远到不了你手上。踩过的坑记在 [`docs/claude-code-notes.md`](docs/claude-code-notes.md)。
+三个要点：`--agent` 让整场会话化身主理人（系统提示被替换，不是把任务委派出去）；`CLAUDE_CODE_FORK_SUBAGENT=0` 让子代理前台同步返回，否则主理人派活拿到的是句柄，它会误以为在等回传而结束回合；**别用 `@agent-amazing-dev-lead` 把主理人派给默认会话**——那会多出一层监工，而且子代理没有向用户提问的通道，「要不要开持续自主运行」这一问永远到不了你手上。踩过的坑记在 [`docs/claude-code-notes.md`](docs/claude-code-notes.md)。
 
 ### 两种运行模式：常规 / 持续自主运行
 
@@ -259,6 +261,27 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-software-lead
 
 最典型也最值钱的一次并行是前后端：契约冻结后各写一端。为此架构师会多产出一份 `docs/api-contract.md`（端点、字段、错误码、鉴权、数据模型 + 版本），冻结后双方只读，改要经主理人升版。
 
+### Codex 走注入，成员靠 TOML 点名
+
+其余平台的「主理人」是一个 agent 文件；Codex 没有这个位置，所以主理人是**一段注入主会话的指令**：
+
+```
+~/.codex/amazing-dev-lead.md           主理人规则（orchestration + roles/lead）
+~/.codex/agents/amazing-dev-*.toml     四个成员，name / description / developer_instructions
+```
+
+用法是一次性注入，不改你的全局配置：
+
+```bash
+codex -c 'model_instructions_file="$HOME/.codex/amazing-dev-lead.md"'
+```
+
+三个和别的平台不一样的地方：
+
+1. **成员是 TOML，不是 md**。Codex 的子智能体定义是 TOML，正文放在 `developer_instructions = '''...'''` 里（安装器负责包这一层，`roles/` 里不写 TOML 语法）。
+2. **子智能体不能再派子智能体**（实测嵌套派生直接失败）。所以四个成员只能由主会话派，成员之间不存在互相委派——正好和「顺序流转、单一中转」一致。
+3. **项目级 `.codex/agents/` 在非 git 目录下不生效**。实测空目录里放 TOML，主会话点不到那些名字，只能派到匿名子线程。默认装用户级；要用项目级，先在那个目录 `git init`。
+
 ### WorkBuddy 是专家包，而且必须在指定目录
 
 其余平台装完是一堆 `.md` 落在 `agents/` 里。WorkBuddy 只认**专家包**，而且**必须**放在 `marketplaces/my-experts/plugins/` 下——放别处它扫不到，市场索引里写了也没用（这是 app 的硬规则，不是我们的选择）。
@@ -266,7 +289,7 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-software-lead
 `-p workbuddy` 生成完整包：
 
 ```
-~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team/
+~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/
 ├── .codebuddy-plugin/plugin.json   团队清单
 ├── settings.json                   指定默认 agent（team 类型必需）
 ├── agents/*.md                     五份角色定义
@@ -278,7 +301,7 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-software-lead
 
 | 层 | 字段 | 显示成 |
 |---|---|---|
-| 团队卡片 | `displayName` + `profession` | 惊奇软件团队 |
+| 团队卡片 | `displayName` + `profession` | 惊奇开发团队 |
 | 成员卡片 | `members[].displayName` | 乔峰 |
 | 成员卡片 | `members[].profession` | 交付总监（Lead）/ 产品经理（PM）/ … |
 
@@ -293,7 +316,7 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-software-lead
 | 层 | 文件 | 是否随体系变 |
 |---|---|---|
 | 团队卡 + 五个职位 | `adapters/workbuddy/avatars/*.png` | 不变。六个图标：团队枢纽、编排树、PRD 文档、分层架构、齿轮、放大镜验收 |
-| 主理人 | `adapters/workbuddy/avatars/<persona>/amazing-software-lead.png` | 变。武侠乔峰、传奇盖茨、三国刘备、水浒宋江、西游唐僧、红楼贾母 |
+| 主理人 | `adapters/workbuddy/avatars/<persona>/amazing-dev-lead.png` | 变。武侠乔峰、传奇盖茨、三国刘备、水浒宋江、西游唐僧、红楼贾母 |
 
 安装时先拷六个图标，再看有没有 `avatars/<persona>/`，有就**按文件名覆盖**。`plain` 那套本来就没有人物，直接用「交付总监」图标——这也证明了覆盖是可选的。
 
@@ -305,7 +328,7 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-software-lead
 
 **主理人的头衔里带花名**，比如「乔峰 · 交付总监（Lead）」。对话头部取的是 `profession ?? displayName`（只有一个标签），花名只在 `displayName` 里就显示不出来；而成员任务行是两个标签独立渲染，本来就都有。两个界面没法同时干净，所以这里默认「头部能看到人」，代价是成员行会重复一次花名。不想要就在 `adapters/workbuddy/meta.env` 里把 `LEAD_TITLE_WITH_NAME` 改成 `0`。`plain` 那套花名本身就是职位，脚本判前缀，不会拼成「交付总监 · 交付总监（Lead）」。改完只对**新会话**生效。
 
-装完**重启 WorkBuddy**——它只在启动时扫描专家市场。重启后左侧「专家」里就是「惊奇软件团队」，点进去直接派活，不用像其他平台那样点名主理人。
+装完**重启 WorkBuddy**——它只在启动时扫描专家市场。重启后左侧「专家」里就是「惊奇开发团队」，点进去直接派活，不用像其他平台那样点名主理人。
 
 安装脚本会同时注册 `marketplace.json`（文件不存在时按 app 的格式新建），改动前留 `.bak.<时间戳>`。
 
@@ -320,9 +343,9 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-software-lead
 
 ### opencode 上五个角色都用「花名＋职位简称」
 
-其余三个平台，五个角色都是 `amazing-software-*` 这样的英文 ID。**opencode 例外**：它没有独立的显示名字段，界面上显示的就是 agent 名，而 agent 名同时就是 ID。
+其余三个平台，五个角色都是 `amazing-dev-*` 这样的英文 ID。**opencode 例外**：它没有独立的显示名字段，界面上显示的就是 agent 名，而 agent 名同时就是 ID。
 
-英文 ID 在图形界面里很难看——底部选择器显示 `Amazing-Software-Lead`，Subagents 面板显示 `Amazing-Software-Engineer: 修复首页无数据`，既不像人名也看不出是谁。
+英文 ID 在图形界面里很难看——底部选择器显示 `amazing-dev-lead`，Subagents 面板显示 `amazing-dev-engineer: 修复首页无数据`，既不像人名也看不出是谁。
 
 只写花名也不够：`乔峰` 是谁、干什么的，第一次用的人不知道。所以 opencode 适配层把 `name` 写成「花名＋职位简称」：
 
@@ -336,24 +359,24 @@ Subagents 面板：郭靖（Eng）: 修复首页无数据
 代价是命令也得用完整字符串（全角括号，bash 里不需要引号）：
 
 ```bash
-opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent amazing-software-lead
+opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent amazing-dev-lead
 ```
 
 三个后果，知道一下：
 - 换体系后 ID 跟着变（`乔峰` → `林纳斯`），旧命令失效，重装即可
 - `default_agent` 也要写花名，且换体系后要同步改
-- 只有 opencode 是这样，另外三个平台仍是 `amazing-software-*`
+- 只有 opencode 是这样，另外三个平台仍是 `amazing-dev-*`
 
-其余四个成员（`amazing-software-product-manager` / `-architect` / `-engineer` / `-qa-engineer`）不用手动点名，主理人会派。
+其余四个成员（`amazing-dev-product-manager` / `-architect` / `-engineer` / `-qa-engineer`）不用手动点名，主理人会派。
 
 四个成员的显示名是「**岗位 + 人名 + 身份**」，所以 `/agents` 列表里一眼能看出谁干什么，不用记 ID：
 
 ```
-惊奇软件团队 · 主理人（比尔·盖茨｜微软创始人）
-惊奇软件团队 · 产品经理（史蒂夫·乔布斯｜苹果的产品定义者）
-惊奇软件团队 · 架构师（约翰·冯·诺依曼｜冯·诺依曼体系结构）
-惊奇软件团队 · 工程师（林纳斯·托瓦兹｜Linux 与 Git 的作者）
-惊奇软件团队 · 测试工程师（艾伦·图灵｜图灵测试的提出者）
+惊奇开发团队 · 主理人（比尔·盖茨｜微软创始人）
+惊奇开发团队 · 产品经理（史蒂夫·乔布斯｜苹果的产品定义者）
+惊奇开发团队 · 架构师（约翰·冯·诺依曼｜冯·诺依曼体系结构）
+惊奇开发团队 · 工程师（林纳斯·托瓦兹｜Linux 与 Git 的作者）
+惊奇开发团队 · 测试工程师（艾伦·图灵｜图灵测试的提出者）
 ```
 
 换一套体系，岗位名不变，括号里的人变。
@@ -378,7 +401,7 @@ opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent am
 | CodeBuddy | `~/.codebuddy/agents/` | `.codebuddy/agents/` |
 | Claude Code | `~/.claude/agents/` | `.claude/agents/` |
 | opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
-| WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team/`（专家包，必须在 my-experts 下） | 不支持 |
+| WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/`（专家包，必须在 my-experts 下） | 不支持 |
 
 opencode 有两个坑，都遇到过：
 
@@ -394,7 +417,7 @@ opencode service restart
 ls ~/.opencode/agents/ 2>/dev/null    # 应该为空或不存在
 ```
 
-有同名 `amazing-software-*.md` 就移走，再 `opencode service restart`。
+有同名 `amazing-dev-*.md` 就移走，再 `opencode service restart`。
 
 ## 仓库结构
 
@@ -408,13 +431,13 @@ personas/          七套命名体系，只定义名字与职责，不含方法�
   xiyou.yml
   honglou.yml
 roles/             五份角色方法论，与平台、名字无关
-  amazing-software-lead.md
-  amazing-software-product-manager.md
-  amazing-software-architect.md
-  amazing-software-engineer.md
-  amazing-software-qa-engineer.md
-adapters/          四平台适配层
-  codebuddy/  claude/  opencode/  workbuddy/
+  amazing-dev-lead.md
+  amazing-dev-product-manager.md
+  amazing-dev-architect.md
+  amazing-dev-engineer.md
+  amazing-dev-qa-engineer.md
+adapters/          五平台适配层
+  codebuddy/  claude/  opencode/  codex/  workbuddy/
     meta.env         目标目录（user / project）
     frontmatter.txt  五个角色的 frontmatter，### 分节
     orchestration.md 主理人的平台机制段

@@ -1,40 +1,40 @@
 {
-  "name": "amazing-software-team",
+  "name": "amazing-dev-team",
   "version": "1.0.0",
   "description": "A multi-role software delivery team: requirements to PRD, architecture, implementation and tests, with the lead orchestrating only.",
   "author": {
     "name": "Jayvinz",
     "email": "Jayvinz@users.noreply.github.com"
   },
-  "homepage": "https://github.com/Jayvinz/amazing-software-team",
+  "homepage": "https://github.com/Jayvinz/amazing-dev-agent-team",
   "license": "MIT",
   "agents": [
-    "./agents/amazing-software-lead.md",
-    "./agents/amazing-software-product-manager.md",
-    "./agents/amazing-software-architect.md",
-    "./agents/amazing-software-engineer.md",
-    "./agents/amazing-software-qa-engineer.md"
+    "./agents/amazing-dev-lead.md",
+    "./agents/amazing-dev-product-manager.md",
+    "./agents/amazing-dev-architect.md",
+    "./agents/amazing-dev-engineer.md",
+    "./agents/amazing-dev-qa-engineer.md"
   ],
 
   "expertType": "team",
-  "agentName": "amazing-software-lead",
+  "agentName": "amazing-dev-lead",
   "teamInfo": {
-    "leadAgent": "amazing-software-lead",
+    "leadAgent": "amazing-dev-lead",
     "memberAgents": [
-      "amazing-software-product-manager",
-      "amazing-software-architect",
-      "amazing-software-engineer",
-      "amazing-software-qa-engineer"
+      "amazing-dev-product-manager",
+      "amazing-dev-architect",
+      "amazing-dev-engineer",
+      "amazing-dev-qa-engineer"
     ]
   },
 
   "displayName": {
-    "en": "Amazing Software Team",
-    "zh": "惊奇软件团队"
+    "en": "Amazing Dev Team",
+    "zh": "惊奇开发团队"
   },
   "profession": {
-    "en": "Amazing Software Team",
-    "zh": "惊奇软件团队"
+    "en": "Amazing Dev Team",
+    "zh": "惊奇开发团队"
   },
   "displayDescription": {
     "en": "Five roles that take a request from PRD through architecture and code to tested delivery. The lead only routes and assembles; it never writes a member's deliverable itself.",
@@ -46,7 +46,7 @@
     "zh": "帮我做一个带登录的任务管理小工具",
     "en": "Build me a small task manager with login"
   },
-  "plugin": "amazing-software-team",
+  "plugin": "amazing-dev-team",
   "tags": [
     { "en": "Multi-agent SOP", "zh": "多角色协作" },
     { "en": "Full-stack delivery", "zh": "全流程交付" },
@@ -59,38 +59,38 @@
   ],
   "members": [
     {
-      "id": "amazing-software-lead",
+      "id": "amazing-dev-lead",
       "displayName": { "en": "{{lead.name_en}}", "zh": "{{lead.name}}" },
       "profession": { "en": "{{lead.title_en}}", "zh": "{{lead.title}}" },
-      "avatar": "avatars/amazing-software-lead.png",
+      "avatar": "avatars/amazing-dev-lead.png",
       "role": "lead"
     },
     {
-      "id": "amazing-software-product-manager",
+      "id": "amazing-dev-product-manager",
       "displayName": { "en": "{{pm.name_en}}", "zh": "{{pm.name}}" },
       "profession": { "en": "Product Manager (PM)", "zh": "产品经理（PM）" },
-      "avatar": "avatars/amazing-software-product-manager.png",
+      "avatar": "avatars/amazing-dev-product-manager.png",
       "role": "member"
     },
     {
-      "id": "amazing-software-architect",
+      "id": "amazing-dev-architect",
       "displayName": { "en": "{{architect.name_en}}", "zh": "{{architect.name}}" },
       "profession": { "en": "Architect (Arch)", "zh": "架构师（Arch）" },
-      "avatar": "avatars/amazing-software-architect.png",
+      "avatar": "avatars/amazing-dev-architect.png",
       "role": "member"
     },
     {
-      "id": "amazing-software-engineer",
+      "id": "amazing-dev-engineer",
       "displayName": { "en": "{{engineer.name_en}}", "zh": "{{engineer.name}}" },
       "profession": { "en": "Engineer (Eng)", "zh": "工程师（Eng）" },
-      "avatar": "avatars/amazing-software-engineer.png",
+      "avatar": "avatars/amazing-dev-engineer.png",
       "role": "member"
     },
     {
-      "id": "amazing-software-qa-engineer",
+      "id": "amazing-dev-qa-engineer",
       "displayName": { "en": "{{qa.name_en}}", "zh": "{{qa.name}}" },
       "profession": { "en": "QA Engineer (QA)", "zh": "测试工程师（QA）" },
-      "avatar": "avatars/amazing-software-qa-engineer.png",
+      "avatar": "avatars/amazing-dev-qa-engineer.png",
       "role": "member"
     }
   ]

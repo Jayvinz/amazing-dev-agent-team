@@ -1,4 +1,4 @@
-﻿# amazing-software-team installer (Windows / PowerShell)
+﻿# amazing-dev-team installer (Windows / PowerShell)
 # Renders a persona + a platform adapter into the platform's agent directory.
 [CmdletBinding()]
 param(
@@ -14,23 +14,23 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$Roles = @('amazing-software-lead','amazing-software-product-manager','amazing-software-architect','amazing-software-engineer','amazing-software-qa-engineer')
-$AllPlatforms = @('codebuddy','claude','opencode','workbuddy')
+$Roles = @('amazing-dev-lead','amazing-dev-product-manager','amazing-dev-architect','amazing-dev-engineer','amazing-dev-qa-engineer')
+$AllPlatforms = @('codebuddy','claude','opencode','codex','workbuddy')
 
 function Write-Say([string]$msg) { Write-Host $msg }
 
 function Show-Usage {
   @"
-amazing-software-team installer
+amazing-dev-team installer
 
 Usage: bin\install.ps1 [options]
 
-  -Platform <name>   codebuddy | claude | opencode | workbuddy | all   (default: all)
+  -Platform <name>   codebuddy | claude | opencode | codex | workbuddy | all   (default: all)
   -Persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
   -Scope <scope>     user | project                              (default: user)
   -Dir <path>        explicit target directory (overrides scope)
   -DryRun            print what would be written, write nothing
-  -Uninstall         remove installed amazing-software-*.md from the target
+  -Uninstall         remove installed amazing-dev-*.md from the target
   -List              list available personas and platforms
   -Help              this help
 
@@ -207,6 +207,7 @@ function Test-PlatformAvailable([string]$p) {
     'codebuddy' { return (Test-Path (Join-Path $env:USERPROFILE '.codebuddy')) }
     'claude'    { return (Test-Path (Join-Path $env:USERPROFILE '.claude')) }
     'opencode'  { return (Test-Path (Join-Path $env:USERPROFILE '.config/opencode')) }
+    'codex'     { return (Test-Path (Join-Path $env:USERPROFILE '.codex')) }
     'workbuddy' { return (Test-Path (Join-Path $env:USERPROFILE '.workbuddy')) }
     default     { return $false }
   }
@@ -243,20 +244,20 @@ function Register-WorkBuddyMarketplace {
       '  "description": "my-experts marketplace (auto-generated)",',
       '  "plugins": [',
       '    {',
-      '      "name": "amazing-software-team",',
-      '      "source": "./plugins/amazing-software-team",',
+      '      "name": "amazing-dev-team",',
+      '      "source": "./plugins/amazing-dev-team",',
       "      `"description`": `"$desc`"",
       '    }',
       '  ]',
       '}'
     ) -join "`r`n"
     [IO.File]::WriteAllText($mf, $initial + "`r`n", (New-Object Text.UTF8Encoding($false)))
-    Write-Say '  marketplace: created my-experts index with amazing-software-team'
+    Write-Say '  marketplace: created my-experts index with amazing-dev-team'
     return
   }
 
   $raw = [IO.File]::ReadAllText($mf)
-  if ($raw -match '"amazing-software-team"') { Write-Say '  marketplace: already registered'; return }
+  if ($raw -match '"amazing-dev-team"') { Write-Say '  marketplace: already registered'; return }
   Copy-Item $mf "$mf.bak.$(Get-Date -Format yyyyMMddHHmmss)"
 
   # An empty plugins array must not get a trailing comma after the new entry.
@@ -269,8 +270,8 @@ function Register-WorkBuddyMarketplace {
 
   $entry = @(
     '    {',
-    '      "name": "amazing-software-team",',
-    '      "source": "./plugins/amazing-software-team",',
+    '      "name": "amazing-dev-team",',
+    '      "source": "./plugins/amazing-dev-team",',
     "      `"description`": `"$desc`"",
     $lastLine
   )
@@ -284,7 +285,7 @@ function Register-WorkBuddyMarketplace {
     }
   }
   [IO.File]::WriteAllText($mf, $out.ToString(), (New-Object Text.UTF8Encoding($false)))
-  Write-Say '  marketplace: registered amazing-software-team (backup kept beside the index)'
+  Write-Say '  marketplace: registered amazing-dev-team (backup kept beside the index)'
 }
 
 # Remove the entry this script added, so an uninstall leaves no ghost expert in
@@ -297,7 +298,7 @@ function Unregister-WorkBuddyMarketplace {
   $lines = $raw -split "`r?`n"
   $idx = -1
   for ($i = 0; $i -lt $lines.Count; $i++) {
-    if ($lines[$i] -match '"name":\s*"amazing-software-team"') { $idx = $i; break }
+    if ($lines[$i] -match '"name":\s*"amazing-dev-team"') { $idx = $i; break }
   }
   if ($idx -lt 0) { return }
   Copy-Item $mf "$mf.bak.$(Get-Date -Format yyyyMMddHHmmss)"
@@ -307,7 +308,7 @@ function Unregister-WorkBuddyMarketplace {
     $keep.Add($lines[$i])
   }
   [IO.File]::WriteAllText($mf, (($keep -join $nl).TrimEnd() + $nl), (New-Object Text.UTF8Encoding($false)))
-  Write-Say '  marketplace: removed amazing-software-team (backup kept beside the index)'
+  Write-Say '  marketplace: removed amazing-dev-team (backup kept beside the index)'
 }
 
 foreach ($p in $script:targets) {
@@ -316,12 +317,32 @@ foreach ($p in $script:targets) {
   if (-not (Test-Path $fmFile)) { throw "adapter missing frontmatter: $fmFile" }
   Set-LeadTitle $p
 
+  $metaFile = Join-Path $RepoRoot "adapters/$p/meta.env"
+  function Get-Meta([string]$key, [string]$default) {
+    $v = $null
+    if (Test-Path $metaFile) {
+      $line = Get-Content $metaFile -Encoding UTF8 | Where-Object { $_ -match "^$key=" } | Select-Object -First 1
+      if ($line) { $v = ($line -split '=', 2)[1] }
+    }
+    if ([string]::IsNullOrWhiteSpace($v)) { return $default } else { return $v }
+  }
+  $ext      = Get-Meta 'EXT' 'md'
+  $leadExt  = Get-Meta 'LEAD_EXT' $ext
+  $fmt      = Get-Meta 'FORMAT' 'yaml'
+  $footerF  = Get-Meta 'FOOTER' ''
+  $footerEx = Get-Meta 'FOOTER_EXT' $ext
+  $leadRoot = Get-Meta 'LEAD_ROOT' ''
+
   Write-Say ''
   Write-Say "[$p] persona=$Persona scope=$Scope -> $outdir"
 
   if ($Uninstall) {
     foreach ($role in $Roles) {
-      $f = Join-Path $outdir "$role.md"
+      $uExt = $ext; $uDir = $outdir
+      if ($role -eq 'amazing-dev-lead' -and $leadRoot) {
+        $uExt = $leadExt; $uDir = Split-Path -Parent $outdir
+      }
+      $f = Join-Path $uDir "$role.$uExt"
       if (Test-Path $f) {
         if ($DryRun) { Write-Say "  would remove $f" }
         else { Remove-Item $f -Force; Write-Say "  removed $f" }
@@ -335,7 +356,7 @@ foreach ($p in $script:targets) {
       $manifest = Join-Path $pkg '.codebuddy-plugin\plugin.json'
       if ($DryRun) {
         Write-Say "  would remove the manifest, settings.json, avatars, README and $pkg"
-        Write-Say '  would unregister amazing-software-team from the marketplace index'
+        Write-Say '  would unregister amazing-dev-team from the marketplace index'
       } else {
         # Remove only what this script generated, so anything the user added to
         # the package survives.
@@ -362,11 +383,15 @@ foreach ($p in $script:targets) {
   $pending = @()
 
   foreach ($role in $Roles) {
-    $fm = Get-Frontmatter $fmFile "$role.md"
-    if (-not $fm) { throw "no frontmatter for $role.md in $p adapter" }
+    $roleExt = $ext; $roleDir = $outdir
+    if ($role -eq 'amazing-dev-lead' -and $leadRoot) {
+      $roleExt = $leadExt; $roleDir = Split-Path -Parent $outdir
+    }
+    $fm = Get-Frontmatter $fmFile "$role.$roleExt"
+    if (-not $fm) { throw "no frontmatter for $role.$roleExt in $p adapter" }
 
     $body = Get-Content (Join-Path $RepoRoot "roles/$role.md") -Raw -Encoding UTF8
-    if ($role -eq 'amazing-software-lead') {
+    if ($role -eq 'amazing-dev-lead') {
       $orch = Get-Content (Join-Path $RepoRoot "adapters/$p/orchestration.md") -Raw -Encoding UTF8
       $body = $orch.TrimEnd() + "`n`n" + $body.TrimEnd()
     } else {
@@ -374,12 +399,22 @@ foreach ($p in $script:targets) {
       $body = $body.TrimEnd() + "`n`n" + $collab.TrimEnd()
     }
 
-    $content = "---`n" + $fm.TrimEnd() + "`n---`n`n" + $body + "`n"
+    if ($fmt -eq 'raw') {
+      $content = $fm.TrimEnd() + "`n`n" + $body + "`n"
+      if ($footerF -and $roleExt -eq $footerEx) {
+        $footPath = Join-Path $RepoRoot "adapters/$p/$footerF"
+        if (Test-Path $footPath) {
+          $content = $content + "`n" + (Get-Content $footPath -Raw -Encoding UTF8).TrimEnd() + "`n"
+        }
+      }
+    } else {
+      $content = "---`n" + $fm.TrimEnd() + "`n---`n`n" + $body + "`n"
+    }
     $content = Render $content
     if ($content -match '\{\{') {
-      throw "$role.md rendered with an unresolved {{...}} placeholder - check roles/ and adapters/$p"
+      throw "$role.$roleExt rendered with an unresolved {{...}} placeholder - check roles/ and adapters/$p"
     }
-    $out = Join-Path $outdir "$role.md"
+    $out = Join-Path $roleDir "$role.$roleExt"
 
     if ($DryRun) {
       $lines = ($content -split "`n").Count
@@ -413,7 +448,7 @@ foreach ($p in $script:targets) {
       if (Test-Path (Join-Path $adapter ('avatars\' + $Persona))) {
         Write-Say "  would overlay persona avatars from avatars\$Persona\"
       }
-      Write-Say '  would register amazing-software-team in the my-experts marketplace index'
+      Write-Say '  would register amazing-dev-team in the my-experts marketplace index'
     } else {
       $dir = Split-Path $manifest -Parent
       if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
@@ -460,10 +495,10 @@ if ($DryRun) { Write-Say 'dry run: nothing written' } else { Write-Say "done. pe
 function Test-Shadow {
   param([string]$Wrong, [string]$Real, [string]$Hint)
   if (-not (Test-Path $Wrong)) { return }
-  $stale = @(Get-ChildItem $Wrong -Filter 'amazing-software-*.md' -ErrorAction SilentlyContinue)
+  $stale = @(Get-ChildItem $Wrong -Filter 'amazing-dev-*.md' -ErrorAction SilentlyContinue)
   if ($stale.Count -eq 0) { return }
   Write-Host ''
-  Write-Host "warning: $Wrong holds $($stale.Count) stale amazing-software-*.md file(s) that shadow $Real" -ForegroundColor Yellow
+  Write-Host "warning: $Wrong holds $($stale.Count) stale amazing-dev-*.md file(s) that shadow $Real" -ForegroundColor Yellow
   Write-Host "         $Hint" -ForegroundColor Yellow
 }
 

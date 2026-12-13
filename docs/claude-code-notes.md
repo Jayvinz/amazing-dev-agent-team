@@ -5,11 +5,11 @@
 ## 推荐用法
 
 ```bash
-CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent amazing-software-lead
+CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent amazing-dev-lead
 ```
 
 ```powershell
-$env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-software-lead
+$env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-dev-lead
 ```
 
 PowerShell 没有 `VAR=x cmd` 的前缀形式，只能先设变量再调用；它**会留在当前会话**，不想污染就执行 `Remove-Item Env:CLAUDE_CODE_FORK_SUBAGENT`，或写成不落盘的形式：
@@ -17,18 +17,18 @@ PowerShell 没有 `VAR=x cmd` 的前缀形式，只能先设变量再调用；�
 ```powershell
 $prev = $env:CLAUDE_CODE_FORK_SUBAGENT
 $env:CLAUDE_CODE_FORK_SUBAGENT = "0"
-try { claude --agent amazing-software-lead } finally { $env:CLAUDE_CODE_FORK_SUBAGENT = $prev }
+try { claude --agent amazing-dev-lead } finally { $env:CLAUDE_CODE_FORK_SUBAGENT = $prev }
 ```
 
 | 要素 | 为什么必须有 |
 |---|---|
-| `--agent amazing-software-lead` | 让**整场会话就是主理人**：系统提示被替换、`CLAUDE.md` 照常加载、继承全部工具。它不是在"委派任务"。 |
+| `--agent amazing-dev-lead` | 让**整场会话就是主理人**：系统提示被替换、`CLAUDE.md` 照常加载、继承全部工具。它不是在"委派任务"。 |
 | `CLAUDE_CODE_FORK_SUBAGENT=0` | 子代理改前台同步返回。不加则 `Agent` 返回句柄而非结果，主理人会误判为"已派出、等回传"。 |
-| 不用 `@agent-amazing-software-lead` | 见下面两个案例，两种失败都源于这个派法。 |
+| 不用 `@agent-amazing-dev-lead` | 见下面两个案例，两种失败都源于这个派法。 |
 
 想固化就在 `~/.claude/settings.json` 的 `env` 里写 `"CLAUDE_CODE_FORK_SUBAGENT": "0"`；想每次显式指定就按上面这行注入，不落盘。
 
-`@agent-...` 仍然适合派**单个成员**，比如 `@agent-amazing-software-qa-engineer` 只让它跑一轮测试——这种情况下没有 SOP 编排，也就没有下面两个问题。
+`@agent-...` 仍然适合派**单个成员**，比如 `@agent-amazing-dev-qa-engineer` 只让它跑一轮测试——这种情况下没有 SOP 编排，也就没有下面两个问题。
 
 ## 案例 1：主理人在等一个不会到来的回传
 

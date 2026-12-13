@@ -1,4 +1,4 @@
-# 惊奇软件团队
+# 惊奇开发团队
 
 一套多角色协作的软件开发 SOP：**需求 → PRD → 架构 → 编码 → 测试**。
 
@@ -43,6 +43,6 @@
 
 ## 来源
 
-https://github.com/Jayvinz/amazing-software-team
+https://github.com/Jayvinz/amazing-dev-agent-team
 
 MIT License

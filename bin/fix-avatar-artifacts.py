@@ -12,7 +12,7 @@ the masked pixels are seeded with the mean of the surrounding ring and then
 relaxed to the 4-neighbour average until they match. No OpenCV needed.
 
 Usage:
-  python bin/fix-avatar-artifacts.py avatars/wuxia/amazing-software-lead.png
+  python bin/fix-avatar-artifacts.py avatars/wuxia/amazing-dev-lead.png
   python bin/fix-avatar-artifacts.py img.png --box 886,942,1024,1024 --box 300,220,760,240
 """
 

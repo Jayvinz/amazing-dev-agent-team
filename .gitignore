@@ -2,3 +2,7 @@
 Thumbs.db
 node_modules/
 *.log
+
+# Agent 工作日志与临时状态（不是仓库产物，别提交）
+.workbuddy/
+.commit-msg.tmp

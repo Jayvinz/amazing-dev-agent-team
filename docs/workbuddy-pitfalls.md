@@ -9,7 +9,7 @@ WorkBuddy 和 CodeBuddy 同内核（`TeamCreate` / `Agent` / `SendMessage` / `Ta
 
 ## 零、先看这个决策树
 
-专家中心看不到「惊奇软件团队」时，按顺序判断，不要靠改东西试：
+专家中心看不到「惊奇开发团队」时，按顺序判断，不要靠改东西试：
 
 ```bash
 grep '\[CustomExpertRepo\]' ~/.workbuddy/logs/daemon.log | tail -3
@@ -48,7 +48,7 @@ grep '\[CustomExpertRepo\]' ~/.workbuddy/logs/daemon.log | tail -3
 **修法**：落点固定在
 
 ```
-~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team/
+~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/
 ```
 
 ### 陷阱：别信 `known_marketplaces.json`
@@ -80,8 +80,8 @@ grep '\[CustomExpertRepo\]' ~/.workbuddy/logs/daemon.log | tail -3
   "description": "my-experts marketplace (auto-generated)",
   "plugins": [
     {
-      "name": "amazing-software-team",
-      "source": "./plugins/amazing-software-team",
+      "name": "amazing-dev-team",
+      "source": "./plugins/amazing-dev-team",
       "description": "A multi-role software delivery team: PRD, architecture, code, tests. Lead orchestrates only.",
       "version": "1.0.0"
     }
@@ -104,10 +104,10 @@ grep '\[CustomExpertRepo\]' ~/.workbuddy/logs/daemon.log | tail -3
 **根因**：`plugin.json` 是 v2.0 结构，字段之间有强约束。三处必须指向同一个 agent ID：
 
 ```
-plugin.json  agents[] 里的路径           → agents/amazing-software-lead.md
-plugin.json  agentName / teamInfo.leadAgent → amazing-software-lead
-settings.json 的 agent                    → amazing-software-lead
-lead MD frontmatter 的 name               → amazing-software-lead
+plugin.json  agents[] 里的路径           → agents/amazing-dev-lead.md
+plugin.json  agentName / teamInfo.leadAgent → amazing-dev-lead
+settings.json 的 agent                    → amazing-dev-lead
+lead MD frontmatter 的 name               → amazing-dev-lead
 ```
 
 任何一处不一致，包就不加载。
@@ -139,7 +139,7 @@ lead MD frontmatter 的 name               → amazing-software-lead
 cd ~/.workbuddy/plugins/cache/workbuddy-builtin/skill-expert-manager
 V=$(ls -d */ | tail -1)          # 取最新版本；别用通配符，会展开成多个脚本参数
 python "$V/scripts/validate_expert.py" \
-  "$(cygpath -w ~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team)"
+  "$(cygpath -w ~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team)"
 ```
 
 它会同时检查"是否在 `my-experts/plugins` 下"——这条正好和日志互相印证：校验器报路径错、日志报 `experts=0`，是同一个问题。
@@ -220,7 +220,7 @@ for f in sorted(glob.glob(os.path.expanduser('~/.workbuddy/assistant-display/*.j
 七套体系 × 六张 = 42 张，维护不起，所以本项目分两层：
 
 - `avatars/*.png` 六个**按职位设计、体系无关**的图标（团队枢纽 / 编排树 / PRD 文档 / 分层架构 / 齿轮 / 放大镜）；
-- `avatars/<persona>/amazing-software-lead.png` 只覆盖主理人——六个有人物的体系各一张肖像，`plain` 没有人物就用图标。
+- `avatars/<persona>/amazing-dev-lead.png` 只覆盖主理人——六个有人物的体系各一张肖像，`plain` 没有人物就用图标。
 
 安装时先拷图标，再按文件名覆盖，**缺哪张自动落回图标**。所以往后补齐剩下四个成员不用改一行代码，把 `<agent-id>.png` 放进对应体系目录即可。
 
@@ -259,7 +259,7 @@ for f in sorted(glob.glob(os.path.expanduser('~/.workbuddy/assistant-display/*.j
 python - <<'PY'
 import json, io, os
 base = os.path.expanduser('~/.workbuddy/plugins')
-pkg  = os.path.join(base, 'marketplaces/my-experts/plugins/amazing-software-team')
+pkg  = os.path.join(base, 'marketplaces/my-experts/plugins/amazing-dev-team')
 idx  = os.path.join(base, 'marketplaces/my-experts/.codebuddy-plugin/marketplace.json')
 
 print('1. 包内文件 :', sorted(os.listdir(pkg)))
@@ -276,9 +276,9 @@ PY
 
 ```
 1. 包内文件 : ['.codebuddy-plugin', 'README.md', 'agents', 'avatars', 'settings.json']
-2. 索 引     : ['amazing-software-team']
-3. 三处 ID   : amazing-software-lead / amazing-software-lead / amazing-software-lead
-4. 头像      : ['amazing-software-architect.png', ..., 'team.png']
+2. 索 引     : ['amazing-dev-team']
+3. 三处 ID   : amazing-dev-lead / amazing-dev-lead / amazing-dev-lead
+4. 头像      : ['amazing-dev-architect.png', ..., 'team.png']
 ```
 
 三处 ID 必须**完全一致**，任何一个不同就是[第三节](#三清单字段不一致会静默不加载)那个问题。
@@ -289,7 +289,7 @@ PY
 cd ~/.workbuddy/plugins/cache/workbuddy-builtin/skill-expert-manager
 V=$(ls -d */ | tail -1)
 python "$V/scripts/validate_expert.py" \
-  "$(cygpath -w ~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team)"
+  "$(cygpath -w ~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team)"
 # 期望：✅ Expert package is valid!
 
 # 重启 WorkBuddy 之后再看这行

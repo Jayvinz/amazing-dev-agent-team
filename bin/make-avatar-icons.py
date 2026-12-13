@@ -3,7 +3,7 @@
 
 All seven persona packs share these icons — a Chinese alias changes the text in
 the UI, not the picture. Only the lead portrait may be overridden per persona
-(adapters/workbuddy/avatars/<persona>/amazing-software-lead.png).
+(adapters/workbuddy/avatars/<persona>/amazing-dev-lead.png).
 
 Everything is drawn at 4x and downsampled with LANCZOS, so curves stay clean
 without pulling in an SVG toolchain (the repo must build on a bare Windows box).
@@ -25,9 +25,9 @@ BG = (20, 30, 43)             # deep slate, same family as the app dark theme
 ACCENT = (45, 212, 191)       # teal — one accent only, keeps the set coherent
 WHITE = (226, 236, 245)
 
-ICONS = ("team", "amazing-software-lead", "amazing-software-product-manager",
-         "amazing-software-architect", "amazing-software-engineer",
-         "amazing-software-qa-engineer")
+ICONS = ("team", "amazing-dev-lead", "amazing-dev-product-manager",
+         "amazing-dev-architect", "amazing-dev-engineer",
+         "amazing-dev-qa-engineer")
 
 
 def px(v):
@@ -139,11 +139,11 @@ def icon_qa():
 
 BUILDERS = {
     "team": icon_team,
-    "amazing-software-lead": icon_lead,
-    "amazing-software-product-manager": icon_pm,
-    "amazing-software-architect": icon_arch,
-    "amazing-software-engineer": icon_eng,
-    "amazing-software-qa-engineer": icon_qa,
+    "amazing-dev-lead": icon_lead,
+    "amazing-dev-product-manager": icon_pm,
+    "amazing-dev-architect": icon_arch,
+    "amazing-dev-engineer": icon_eng,
+    "amazing-dev-qa-engineer": icon_qa,
 }
 
 

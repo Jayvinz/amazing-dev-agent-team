@@ -18,13 +18,13 @@
 
 调度成员时**必须**在 Agent 工具的 `name` 参数传入该成员的 Agent ID，`subagent_type` 也传相同值。禁止省略 `name`（否则系统生成无意义名称），禁止使用中文名或自创名称。
 
-**同一个角色要并行时，`name` 加任务后缀**——`name: "amazing-software-engineer-T03"`、`subagent_type: "amazing-software-engineer"`。名字撞了平台会当成同一个 teammate，第二路直接顶掉第一路。
+**同一个角色要并行时，`name` 加任务后缀**——`name: "amazing-dev-engineer-T03"`、`subagent_type: "amazing-dev-engineer"`。名字撞了平台会当成同一个 teammate，第二路直接顶掉第一路。
 
 ```
-name: "amazing-software-product-manager", subagent_type: "amazing-software-product-manager"
-name: "amazing-software-architect",       subagent_type: "amazing-software-architect"
-name: "amazing-software-engineer",        subagent_type: "amazing-software-engineer"
-name: "amazing-software-qa-engineer",     subagent_type: "amazing-software-qa-engineer"
+name: "amazing-dev-product-manager", subagent_type: "amazing-dev-product-manager"
+name: "amazing-dev-architect",       subagent_type: "amazing-dev-architect"
+name: "amazing-dev-engineer",        subagent_type: "amazing-dev-engineer"
+name: "amazing-dev-qa-engineer",     subagent_type: "amazing-dev-qa-engineer"
 ```
 
 ### 平台特性

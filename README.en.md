@@ -1,8 +1,8 @@
-# Amazing Software Team
+# Amazing Dev Team
 
-> One team definition, seven naming systems, five coding agents.
+> A software dev team that runs inside your coding agent: one agent team, five roles, one SOP.
 
-The same delivery SOP — **requirement → PRD → architecture → code → test** — packaged for CodeBuddy, Claude Code, opencode and WorkBuddy, with the team's names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
+**The selling point is the team, not a pile of prompt templates.** A lead dispatches, a PM writes the PRD, an architect breaks down tasks, an engineer writes code, and QA signs off — every role in the SOP (**requirement → PRD → architecture → code → test**) has a named output on disk and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing test report. The same team drops into CodeBuddy, Claude Code, opencode, Codex and WorkBuddy, with names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
 
 [中文说明](README.md)
 
@@ -84,20 +84,21 @@ The more vivid the character, the more likely the model also absorbs the **flaws
 
 What actually holds the line is not the prompt sentence about tone — it is **the SOP**: every role has a named artifact and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing `docs/test-report.md`. Personas change the voice, not the process.
 
-## Four platforms
+## Five platforms
 
 | Platform | Agent directory | Orchestration model | Why the lead can't code it itself |
 |----------|-----------------|---------------------|-----------------------------------|
 | CodeBuddy | `~/.codebuddy/agents/` | Team primitives (TeamCreate / Agent / SendMessage / TaskList) | prompt discipline |
 | Claude Code | `~/.claude/agents/` | Team primitives (experimental, needs `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`) | prompt discipline |
 | opencode | `~/.config/opencode/agents/` | primary + subagent | hard `permissions` limit |
-| WorkBuddy | expert package (`marketplaces/my-experts/plugins/amazing-software-team/`) | Team primitives (same core as CodeBuddy) | prompt discipline |
+| Codex | `~/.codex/agents/` (TOML) + `~/.codex/amazing-dev-lead.md` | injected main session + named subagents | prompt discipline |
+| WorkBuddy | expert package (`marketplaces/my-experts/plugins/amazing-dev-team/`) | Team primitives (same core as CodeBuddy) | prompt discipline |
 
 ## Install
 
 ```bash
-git clone https://github.com/Jayvinz/amazing-software-team.git
-cd amazing-software-team
+git clone https://github.com/Jayvinz/amazing-dev-agent-team.git
+cd amazing-dev-agent-team
 
 ./bin/install.sh -p all -P legend
 ```
@@ -114,7 +115,7 @@ Windows:
 
 | Flag | Meaning | Values | Default |
 |------|---------|--------|---------|
-| `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `workbuddy` `all` | `all` |
+| `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `codex` `workbuddy` `all` | `all` |
 | `-P, --persona` | naming system | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
 | `-s, --scope` | user or project level | `user` `project` | `user` |
 | `-d, --dir` | explicit target directory | any path | — |
@@ -144,7 +145,7 @@ Run it again — it overwrites in place:
 
 ```bash
 cd your-project
-/path/to/amazing-software-team/bin/install.sh -p opencode -s project -P shuihu
+/path/to/amazing-dev-agent-team/bin/install.sh -p opencode -s project -P shuihu
 ```
 
 Files land in `./.opencode/agents/` and travel with the repo.
@@ -165,29 +166,30 @@ The team does not assemble itself on any message — point at the lead first.
 
 | Platform | How to switch to the lead | Lead's ID |
 |----------|--------------------------|-----------|
-| CodeBuddy | `/agents`, or `codebuddy --agent amazing-software-lead` | `amazing-software-lead` |
-| Claude Code | `claude --agent amazing-software-lead` (the whole session becomes the lead) | `amazing-software-lead` |
+| CodeBuddy | `/agents`, or `codebuddy --agent amazing-dev-lead` | `amazing-dev-lead` |
+| Claude Code | `claude --agent amazing-dev-lead` (the whole session becomes the lead) | `amazing-dev-lead` |
 | opencode | agent picker at the bottom, `/agents`, or `Shift+Tab` | **character name + role**, e.g. `乔峰（Lead）` |
-| WorkBuddy | sidebar "专家" → 惊奇软件团队, then just talk (no naming needed) | the character name on the card, e.g. `乔峰` |
+| Codex | inject at launch: `codex -c 'model_instructions_file="<home>/.codex/amazing-dev-lead.md"'` | no ID — the main session *is* the lead |
+| WorkBuddy | sidebar "专家" → 惊奇开发团队, then just talk (no naming needed) | the character name on the card, e.g. `乔峰` |
 
 To pin it as the default:
 - opencode: `"default_agent": "乔峰（Lead）"` in `opencode.json` (lead's name + role in the active naming system)
-- CodeBuddy: `{"agent": "amazing-software-lead"}` in project-level `.codebuddy/settings.json`
-- Claude Code: `{"agent": "amazing-software-lead"}` in `~/.claude/settings.json`
+- CodeBuddy: `{"agent": "amazing-dev-lead"}` in project-level `.codebuddy/settings.json`
+- Claude Code: `{"agent": "amazing-dev-lead"}` in `~/.claude/settings.json`
 
 **Recommended Claude Code setup** (the `/agents` wizard was removed after v2.1.197 — typing it just prints a reminder):
 
 ```bash
-CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent amazing-software-lead
+CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent amazing-dev-lead
 ```
 
 PowerShell has no `VAR=x cmd` prefix form, so set the variable first and call the command (undo with `Remove-Item Env:CLAUDE_CODE_FORK_SUBAGENT` so the whole session is not polluted):
 
 ```powershell
-$env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-software-lead
+$env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-dev-lead
 ```
 
-Three points: `--agent` makes the whole session become the lead (system prompt replaced — it is not delegating a task); `CLAUDE_CODE_FORK_SUBAGENT=0` makes subagents return synchronously, otherwise the lead gets a handle, assumes it is waiting for a reply, and ends its turn; and **do not dispatch the lead into the default session with `@agent-amazing-software-lead`** — it adds a supervising layer, and a subagent has no channel to the user, so "do you want autonomous mode?" never reaches you. The case is written up in [`docs/claude-code-notes.md`](docs/claude-code-notes.md).
+Three points: `--agent` makes the whole session become the lead (system prompt replaced — it is not delegating a task); `CLAUDE_CODE_FORK_SUBAGENT=0` makes subagents return synchronously, otherwise the lead gets a handle, assumes it is waiting for a reply, and ends its turn; and **do not dispatch the lead into the default session with `@agent-amazing-dev-lead`** — it adds a supervising layer, and a subagent has no channel to the user, so "do you want autonomous mode?" never reaches you. The case is written up in [`docs/claude-code-notes.md`](docs/claude-code-notes.md).
 
 The other four members are never invoked by hand; the lead dispatches them.
 
@@ -250,6 +252,27 @@ An unshared `node_modules` is the expensive part of L2 — usually far more than
 
 The classic and most valuable case is front end plus back end once the contract is frozen. That is why the architect also produces `docs/api-contract.md` (endpoints, fields, error codes, auth, data models, version), read-only after freezing, changed only through the lead with a version bump.
 
+### Codex injects the lead; TOML defines the members
+
+On every other platform the lead is an agent file. Codex has no such slot, so the lead is **a block of instructions injected into the main session**:
+
+```
+~/.codex/amazing-dev-lead.md           lead rules (orchestration + roles/lead)
+~/.codex/agents/amazing-dev-*.toml     the four members: name / description / developer_instructions
+```
+
+Use it per-invocation, without touching your global config:
+
+```bash
+codex -c 'model_instructions_file="$HOME/.codex/amazing-dev-lead.md"'
+```
+
+Three differences worth knowing:
+
+1. **Members are TOML, not Markdown.** Codex subagents are TOML, with the body inside `developer_instructions = '''...'''` (the installer wraps that layer; `roles/` stays free of TOML syntax).
+2. **A subagent cannot spawn another subagent** (nested spawning fails in practice). So only the main session dispatches, and members never delegate to each other — which matches "sequential hand-off, single relay" exactly.
+3. **Project-level `.codex/agents/` does not take effect outside a git repo.** Tested: drop the TOMLs into an empty directory and the main session cannot resolve those names, only anonymous child threads. The installer defaults to user level; for project level, `git init` that directory first.
+
 ### WorkBuddy needs an expert package, in one specific place
 
 On the other platforms the install is a handful of `.md` files in `agents/`. WorkBuddy only understands **expert packages**, and they **must** live under `marketplaces/my-experts/plugins/` — anywhere else is invisible to the scanner, even with a marketplace entry (that is the app's rule, not our choice).
@@ -257,7 +280,7 @@ On the other platforms the install is a handful of `.md` files in `agents/`. Wor
 `-p workbuddy` produces a complete package:
 
 ```
-~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team/
+~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/
 ├── .codebuddy-plugin/plugin.json   team manifest
 ├── settings.json                   default agent (required for team type)
 ├── agents/*.md                     the five role definitions
@@ -269,7 +292,7 @@ Display works on two levels, which is where the naming systems land:
 
 | Level | Fields | Shows |
 |---|---|---|
-| Team card | `displayName` + `profession` | 惊奇软件团队 |
+| Team card | `displayName` + `profession` | 惊奇开发团队 |
 | Member card | `members[].displayName` | 乔峰 |
 | Member card | `members[].profession` | 交付总监（Lead）/ 产品经理（PM）/ … |
 
@@ -284,7 +307,7 @@ Seven personas × six images = 42 portraits, which nobody will maintain, so this
 | Layer | File | Varies by persona |
 |---|---|---|
 | Team card + five roles | `adapters/workbuddy/avatars/*.png` | No. Six icons: hub, org tree, PRD sheet, layered architecture, gear, magnifier |
-| Lead | `adapters/workbuddy/avatars/<persona>/amazing-software-lead.png` | Yes. Qiao Feng, Bill Gates, Liu Bei, Song Jiang, Tang Sanzang, Grandmother Jia |
+| Lead | `adapters/workbuddy/avatars/<persona>/amazing-dev-lead.png` | Yes. Qiao Feng, Bill Gates, Liu Bei, Song Jiang, Tang Sanzang, Grandmother Jia |
 
 At install time the six icons are copied first, then `avatars/<persona>/` is overlaid **by filename**. The `plain` persona has no characters at all and simply keeps the "Delivery Director" icon — which also proves the overlay is optional.
 
@@ -311,9 +334,9 @@ Four boundaries:
 
 ### On opencode all five roles use "character name + role"
 
-On the other three platforms all five roles use `amazing-software-*` IDs. **opencode is the exception**: it has no separate display-name field — what you see in the UI *is* the agent ID.
+On the other three platforms all five roles use `amazing-dev-*` IDs. **opencode is the exception**: it has no separate display-name field — what you see in the UI *is* the agent ID.
 
-English IDs look bad in a GUI: the picker at the bottom says `Amazing-Software-Lead`, the Subagents panel says `Amazing-Software-Engineer: fix empty homepage`. Neither reads like a person.
+English IDs look bad in a GUI: the picker at the bottom says `amazing-dev-lead`, the Subagents panel says `amazing-dev-engineer: fix empty homepage`. Neither reads like a person.
 
 A bare character name is not enough either — nobody knows what `乔峰` does. So the opencode adapter writes "character name + role" into `name`:
 
@@ -327,13 +350,13 @@ The five role tags: `Lead` / `PM` / `Arch` / `Eng` / `QA`.
 The price is that commands need the whole string (full-width parens, no quoting needed in bash):
 
 ```bash
-opencode run --agent 乔峰（Lead） "write me a snake game"   # not --agent amazing-software-lead
+opencode run --agent 乔峰（Lead） "write me a snake game"   # not --agent amazing-dev-lead
 ```
 
 Three consequences:
 - IDs change when you switch naming systems (`乔峰` → `Linus`), so old commands stop working — just reinstall
 - `default_agent` must also hold the character name, and needs updating after a switch
-- Only opencode works this way; the other three keep `amazing-software-*`
+- Only opencode works this way; the other three keep `amazing-dev-*`
 
 Then just describe the work. The lead routes it:
 
@@ -355,7 +378,8 @@ Get the paths right first — this is the easiest thing to get wrong:
 | CodeBuddy | `~/.codebuddy/agents/` | `.codebuddy/agents/` |
 | Claude Code | `~/.claude/agents/` | `.claude/agents/` |
 | opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
-| WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-software-team/` (package must sit under my-experts) | not supported |
+| Codex | `~/.codex/agents/` (TOML) + `~/.codex/amazing-dev-lead.md` | `.codex/agents/` (needs `git init`) |
+| WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/` (package must sit under my-experts) | not supported |
 
 opencode has two traps, both hit in practice:
 
@@ -371,7 +395,7 @@ opencode service restart
 ls ~/.opencode/agents/ 2>/dev/null    # should be empty or absent
 ```
 
-Move any `amazing-software-*.md` out of it, then `opencode service restart`.
+Move any `amazing-dev-*.md` out of it, then `opencode service restart`.
 
 ## Layout
 
@@ -385,7 +409,7 @@ personas/          seven naming systems: names and titles only, no methodology
   xiyou.yml
   honglou.yml
 roles/             five role methodologies: platform- and name-agnostic
-adapters/          four platform adapters
+adapters/          five platform adapters
   <platform>/
     meta.env         target directory (user / project)
     frontmatter.txt  per-role frontmatter, split by ###

@@ -217,9 +217,21 @@ Parallelism buys wall-clock time with tokens; it is not free throughput. Every p
 
 Concurrency is **capped at two**. Three needs a stated reason why two is not enough.
 
-**Isolation and hand-off**: one `git worktree` per task, port ranges (backend 8100 / frontend 5200, no default ports), database files named per task. When everything reports back it goes through a merge gate — merge, full build, contract reconciliation, remove worktrees. Conflicts go back to whoever introduced them; two conflicts on the same task means abandoning the parallel branch and redoing it serially.
+**Isolation is optional, in three tiers** — start with the cheapest:
 
-**Platform notes**: on omp the lead has no bash, so worktree creation and merging are delegated to the engineer; on opencode `shell` is `ask`, so creating a worktree prompts once — expected.
+| Tier | Requires | Cost |
+|---|---|---|
+| **L0 files only** | The two file sets don't intersect, and nobody installs deps, runs a repo-wide formatter, writes the same build output or grabs the same port | none |
+| **L1 split services** | Files are separate, but both sides need their service running | port ranges, maybe a db each |
+| **L2 worktree** | Someone touches the lockfile, runs codegen or a repo-wide format, needs its own commit history, boundaries don't fully separate, or the tasks are big enough to justify insurance | reinstall deps, merge, conflicts |
+
+An unshared `node_modules` is the expensive part of L2 — usually far more than creating the worktree; symlink the main workspace's copy when the lockfile is unchanged. L0 / L1 are not backed by trust: at hand-off `git status --short` may only list files inside each task's manifest, and anything extra is a incident.
+
+**Dirty tree must be settled first**: a worktree is created from a commit, so uncommitted changes do not travel into it. When `git status --porcelain` is non-empty, ask the user before creating one — fold it into a commit (recommended; `git reset --soft HEAD~1` undoes it) or `git stash -u`; never "clean up" with `checkout .` or `reset --hard`. If the dirty files are the very files the parallel task will rewrite, the boundary isn't frozen yet — don't parallelise.
+
+**Hand-off**: L0 / L1 run the manifest check; L2 merges one branch at a time (`git merge --no-ff`), then full build, contract reconciliation, delete `node_modules`, remove the worktree. Conflicts go back to whoever introduced them; two conflicts on the same task means abandoning the parallel branch and redoing it serially.
+
+**Platform notes**: on omp the lead has no bash — not even `git status` — so inspection, worktree creation and merging are all delegated, which makes L0 the natural default there; on opencode `shell` is `ask`, so creating a worktree prompts once — expected.
 
 The classic and most valuable case is front end plus back end once the contract is frozen. That is why the architect also produces `docs/api-contract.md` (endpoints, fields, error codes, auth, data models, version), read-only after freezing, changed only through the lead with a version bump.
 

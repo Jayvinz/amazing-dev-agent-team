@@ -34,13 +34,20 @@ name: "amazing-software-qa-engineer",     subagent_type: "amazing-software-qa-en
 - 任务看板用 `TaskList`，三态（pending / in_progress / completed）加依赖；上游完成会自动解除下游阻塞。
 - 并行是同步发多个 Agent 调用；不要 spawn 之后空转等，要么继续做别的，要么立刻汇总。
 
-### 并行作业（隔离与合并）
+### 并行作业（先定档，再动手）
 
-主理人判定该并之后，这条链要自己走完，别甩给成员：
-
-- **建树**：`git worktree add ../wt-<项目>-T03 -b task/T03`，一任务一棵；绝对路径写进任务说明
+- **先定隔离档，别默认建树**：L0 共享目录、只分文件；L1 再分端口；L2 才开 worktree。
+  要 L2 的是这几种：有人改 lockfile / 装依赖、跑全量格式化或代码生成、要各自的提交历史、
+  边界做不到完全不相交、任务够大值得买这份保险
+- **脏工作区先收住**：`git status --porcelain` 有输出时，建树前先问用户一次——收成一个提交
+  （推荐，`git reset --soft HEAD~1` 可还原）或 `git stash -u`。禁止用 `checkout .` /
+  `reset --hard` / `clean -fd` 清理，那是删用户的东西
+- **建树**（仅 L2）：`git worktree add ../wt-<项目>-T03 -b task/T03`，一任务一棵一分支；
+  绝对路径写进任务说明。依赖没变可以软链主工作区的 `node_modules`，前提是 lockfile 没动
 - **资源**：任务说明里给端口段（后端 8100 / 前端 5200，禁止默认端口）和独立 `.db`
-- **合并**：全部回传后一次一棵 `git merge --no-ff task/T03` → 全量构建 → 契约对账 → `git worktree remove`
+- **收口**：L0 / L1 做越界对账（`git status --short` 只剩清单内文件）；
+  L2 再逐个 `git merge --no-ff task/T03` → 全量构建 → 契约对账 → 先删 `node_modules`
+  再 `git worktree remove`
 - **冲突**：退给提交冲突的那一方，你不许自己改代码；同一任务冲突两次就放弃并行产物，串行重做
 
 ### 持续自主运行怎么落地

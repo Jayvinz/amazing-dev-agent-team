@@ -1,47 +1,40 @@
-# 惊奇开发团队 · Amazing Dev Team
+# Amazing Dev Team
 
-> 一支装进 coding agent 的软件开发团队：一个 agent team，五个角色，一条 SOP。
+> A software dev team that runs inside your coding agent: one agent team, five roles, one SOP.
 
-**卖点是「团队」，不是一堆提示词模板。** 主理人负责调度，产品经理写 PRD，架构师拆解任务，工程师写码，QA 做验收——整条 SOP（**需求 → PRD → 架构 → 编码 → 测试**）里每个角色都有明确的落盘产物和验收条件，模型再会演也交不出假的测试报告。同一支团队可以装进 CodeBuddy、Claude Code、opencode、Codex、WorkBuddy 五个平台，成员称呼还能整套换掉：想要正经的就用「直白」，想要好玩的就用「武侠」或「水浒」，想要模型最听话的就用「传奇」。
+**The selling point is the team, not a pile of prompt templates.** A lead dispatches, a PM writes the PRD, an architect breaks down tasks, an engineer writes code, and QA signs off — every role in the SOP (**requirement → PRD → architecture → code → test**) has a named output on disk and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing test report. The same team drops into CodeBuddy, Claude Code, opencode, Codex and WorkBuddy, with names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│  roles/         五份角色方法论，与平台和名字都无关           │
-│  personas/      七套命名体系，只换名字不换职责               │
-│  adapters/      五平台适配层，只写真正不同的那部分           │
-│  bin/install.sh 渲染器：persona × platform → agent 文件      │
-└──────────────────────────────────────────────────────────────┘
-```
+[中文说明](README.zh.md)
 
-## 七套命名体系
+## Seven naming systems
 
-| 体系 | 主理人 | 产品经理 | 架构师 | 工程师 | QA |
-|------|--------|----------|--------|--------|-----|
-| `plain` 直白 | 交付总监 | 产品经理 | 架构师 | 工程师 | 测试工程师 |
-| `wuxia` 武侠 | 乔峰 | 黄蓉 | 张三丰 | 郭靖 | 扫地僧 |
-| `legend` 传奇 | 比尔·盖茨 | 史蒂夫·乔布斯 | 约翰·冯·诺依曼 | 林纳斯·托瓦兹 | 艾伦·图灵 |
-| `sanguo` 三国 | 刘备 | 诸葛亮 | 周瑜 | 赵云 | 华佗 |
-| `shuihu` 水浒 | 宋江 | 燕青 | 吴用 | 林冲 | 鲁智深 |
-| `xiyou` 西游 | 唐僧 | 观音菩萨 | 如来佛祖 | 孙悟空 | 谛听 |
-| `honglou` 红楼 | 贾母 | 王熙凤 | 探春 | 晴雯 | 宝玉 |
+| System | Lead | PM | Architect | Engineer | QA |
+|--------|------|----|-----------|----------|-----|
+| `plain` | Delivery Director | Product Manager | Architect | Engineer | QA Engineer |
+| `wuxia` | Qiao Feng | Huang Rong | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
+| `legend` | Bill Gates | Steve Jobs | John von Neumann | Linus Torvalds | Alan Turing |
+| `sanguo` | Liu Bei | Zhuge Liang | Zhou Yu | Zhao Yun | Hua Tuo |
+| `shuihu` | Song Jiang | Yan Qing | Wu Yong | Lin Chong | Lu Zhishen |
+| `xiyou` | Tang Sanzang | Guanyin | The Buddha | Sun Wukong | Diting |
+| `honglou` | Grandmother Jia | Wang Xifeng | Tan Chun | Qing Wen | Bao Yu |
 
-每个角色的花名都不是随手配的，`personas/*.yml` 里写了「为什么是他」：
+Names are not assigned at random — each `personas/*.yml` explains the match:
 
-- **乔峰** 每一掌都夯到底，所以管交付：一掌一个节点，不留半成品
-- **扫地僧** 扫了四十年地，一眼点破两位高手的暗伤，所以管 QA
-- **比尔·盖茨** 早就不写代码了，只问「值不值得做、来不来得及」，所以管交付
-- **约翰·冯·诺依曼** 把计算机拆成五部分，八十年后所有人还在这个骨架里填东西，所以管架构
-- **林纳斯·托瓦兹** 说「空谈无益，把代码拿来」，交能跑的东西才算数，所以管实现
-- **艾伦·图灵** 认定系统行不行只能看外部行为、不听它内部怎么解释，所以管黑盒验收
-- **华佗** 先望闻问切再动刀，刮骨疗毒不伤手臂，所以管 QA——顺便，他的《青囊书》被烧了，这就是测试用例不落盘的下场
-- **宝玉** 不读正经书，却第一个察觉谁的诗是代笔、谁在说场面话，所以也管得了 QA
-- **谛听** 伏地一听就知道谁是真悟空，所以负责分辨「代码错」还是「测试错」
+- **Qiao Feng** lands every palm fully, so he runs delivery: one node per strike, never half-finished.
+- **The Sweeping Monk** swept for forty years and named two masters' hidden wounds at a glance, so he runs QA.
+- **Bill Gates** stopped writing code long ago and only asks whether a thing is worth building and whether the date is believable, so he runs delivery.
+- **John von Neumann** split the computer into five parts that everyone still fills in eighty years later, so he owns architecture.
+- **Linus Torvalds** says talk is cheap and only what runs counts, so he owns implementation.
+- **Alan Turing** held that you judge a system only by external behaviour, never by its own account of itself — so he owns black-box acceptance.
+- **Hua Tuo** diagnosed before cutting, and scraped the poison off Guan Yu's bone without ruining the arm — so he owns QA. His Qingnang Shu was burned; that is what happens when test cases are never written down.
+- **Bao Yu** refused the proper books yet was first to spot a ghostwritten poem or a line delivered for show — so he can own QA too.
+- **Diting** lies down, listens, and knows which monkey is real — telling a code bug from a test bug.
 
-**推荐 `legend`**：这五个人在中文技术圈都是听说过名字的，而且每人的成名事由天然对应岗位，模型对这些人物有先验，角色行为最稳。`plain` 最保险，`wuxia` / `sanguo` / `shuihu` / `xiyou` / `honglou` 最好玩。
+**`legend` is recommended**: all five are names people in the Chinese-speaking tech world actually know, and each one earned their seat by doing the exact job the role needs — strong priors, stable behaviour. `plain` is the safest; the literary systems are the most fun.
 
-## 口头禅
+## Catchphrases
 
-每个人物都配了一句口头禅，渲染后写在角色正文的开头，像这样：
+Every persona carries one catchphrase, rendered as a quote block at the top of the role file:
 
 ```markdown
 > 「孤之有孔明，犹鱼之有水也。」
@@ -51,92 +44,88 @@
 开场、卡壳、收尾各用一次即可。**不要每段都念**——口头禅是给自己提气的，不是让用户看你背台词。
 ```
 
-几个例子：
+A few samples:
 
-| 体系 | 角色 | 口头禅 |
+| System | Role | Catchphrase |
 |---|---|---|
-| 三国 | 周瑜（架构师） | 万事俱备，只欠东风。 |
-| 三国 | 华佗（QA） | 先看症候，再下方子。 |
-| 武侠 | 郭靖（工程师） | 我嘴笨，做给你看。 |
-| 武侠 | 扫地僧（QA） | 施主，你身上有三处暗伤。 |
-| 西游 | 唐僧（主理人） | 贫僧从东土大唐而来，去往西天取经。 |
-| 传奇 | 盖茨（主理人） | 人们总是高估两年能做成的事。 |
-| 传奇 | 乔布斯（产品） | 专注不是说要做什么，而是不做什么。 |
-| 传奇 | 林纳斯（工程师） | 说得好听没用，把代码拿来。 |
-| 红楼 | 贾母（主理人） | 不必细说，我自有道理。 |
+| sanguo | Zhou Yu (architect) | Everything is ready; only the east wind is missing. |
+| sanguo | Hua Tuo (QA) | Read the symptoms first, then write the prescription. |
+| wuxia | Guo Jing (engineer) | I am slow with words. Watch what I build. |
+| wuxia | The Sweeping Monk (QA) | Benefactor, you carry three hidden wounds. |
+| xiyou | Tang Sanzang (lead) | I come from Tang in the East, bound for the West for the scriptures. |
+| legend | Gates (lead) | We always overestimate what we can do in two years. |
+| legend | Jobs (PM) | Focus is not about saying yes. It is about saying no. |
+| legend | Linus (engineer) | Talk is cheap. Show me the code. |
+| honglou | Grandmother Jia (lead) | No need to spell it out. I have my reasons. |
 
-设计上有三条约束，都是为了让口头禅**增味而不添乱**：
+Three deliberate constraints keep it flavour rather than noise:
 
-1. **只放在正文开头，不塞进 frontmatter 的 description**——`/agents` 列表里那一行本来就长，再塞句话会把职能描述挤没
-2. **紧跟着写「不要每段都念」**——否则模型会把它当格式要求，每段都来一句，技术输出立刻变相声
-3. **`catchphrase` 是必填项**，安装脚本会在渲染前检查，缺一个就报错退出，避免出现空的 `> 「」`
+1. **Body text only, never the frontmatter description** — the `/agents` line is already long; a quote would crowd out the actual job description.
+2. **The "do not repeat it every paragraph" line ships with it** — otherwise the model treats the catchphrase as a formatting requirement and technical output turns into vaudeville.
+3. **`catchphrase` is mandatory** — the installer validates all five before rendering, so an empty `> 「」` can never ship.
 
-过半的口头禅是人物原话（乔峰的「大丈夫行事，光明磊落」、乔布斯的「专注是说不」、诸葛亮的「未出茅庐先定三分」），少数是按其人设提炼的（宋江的「小可宋江，全凭兄弟们抬举」）。讲究的是**一听就知道这人是谁**。
+Roughly half are the person's actual words (Qiao Feng's "a man does what he does in the open", Jobs' "focus is about saying no"); the rest are distilled from their character. The test is simple: you should know who is speaking from the line alone.
 
-### 注意：`note` 不参与渲染
+### One thing to know: `note` is never rendered
 
-`personas/*.yml` 里那个讲「为什么是他」的 `note` 字段，**只给人看，不进 agent 文件**。渲染器只消费 `name` / `profession` / `catchphrase` 三项。
+The `note` field in `personas/*.yml` — the "why this person" paragraph — is **documentation only**. The renderer consumes `name`, `profession` and `catchphrase`, nothing else.
 
-所以：想让模型改变行为，改 `roles/`（方法论）或 `catchphrase`（语气）；改 `note` 只影响读文档的人。
+So to change how the model behaves, edit `roles/` (methodology) or `catchphrase` (tone). Editing `note` only changes what a human reader learns.
 
-### 人设的副作用
+### Personas have side effects
 
-人物越鲜明，模型越容易连**缺点**一起学走。已知的三个：
+The more vivid the character, the more likely the model also absorbs the **flaws**:
 
-| 人物 | 岗位 | 风险 | 现有约束 |
+| Person | Role | Risk | Existing guard |
 |---|---|---|---|
-| 乔布斯 | 产品 | 刻薄、否定需求、轻视调研 | 口头禅块后写死「判断需求时还是用你自己的分析」；PRD 必须交代每个需求为什么存在 |
-| 林纳斯 | 工程 | 说话冲、看不起「只会开会的人」 | 「代码里不许出现口头禅式的注释」；验收只认能跑的东西 |
-| 鲁智深 / 孙悟空 | QA / 工程 | 粗鲁、不服管、越界替人做主 | `collab.md` 开头就写明「不要替主理人编排其他成员」 |
+| Steve Jobs | PM | Blunt, dismissive of requests, hostile to research | "Judge requirements with your own analysis" sits right under the catchphrase; every requirement must justify its existence |
+| Linus | Engineer | Abrasive, contemptuous of meetings | "No catchphrase-style comments in code"; only what runs counts |
+| Lu Zhishen / Sun Wukong | QA / Engineer | Rude, unruly, takes over other people's work | `collab.md` opens with "do not schedule other members for the lead" |
 
-真正兜底的不是提示词里那句「不要靠气势」，而是 **SOP 本身**：每个角色都有明确的落盘产物和验收条件，模型耍个性也交不出假的 `docs/test-report.md`。人设改的是语气，改不了流程。
+What actually holds the line is not the prompt sentence about tone — it is **the SOP**: every role has a named artifact and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing `docs/test-report.md`. Personas change the voice, not the process.
 
-实际跑下来如果发现某个角色跑偏，先看它的 `catchphrase`——那句话是模型唯一能直接感受到的「态度」入口。
+## Five platforms
 
-## 五个平台
+| Platform | Agent directory | Orchestration model | Why the lead can't code it itself |
+|----------|-----------------|---------------------|-----------------------------------|
+| CodeBuddy | `~/.codebuddy/agents/` | Team primitives (TeamCreate / Agent / SendMessage / TaskList) | prompt discipline |
+| Claude Code | `~/.claude/agents/` | Team primitives (experimental, needs `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`) | prompt discipline |
+| opencode | `~/.config/opencode/agents/` | primary + subagent | hard `permissions` limit |
+| Codex | `~/.codex/agents/` (TOML) + `~/.codex/amazing-dev-lead.md` | injected main session + named subagents | prompt discipline |
+| WorkBuddy | expert package (`marketplaces/my-experts/plugins/amazing-dev-team/`) | Team primitives (same core as CodeBuddy) | prompt discipline |
 
-| 平台 | agent 目录 | 编排范式 | 主理人为什么不会自己写代码 |
-|------|-----------|----------|--------------------------|
-| CodeBuddy | `~/.codebuddy/agents/` | Team 原语（TeamCreate / Agent / SendMessage / TaskList） | 提示词约束 |
-| Claude Code | `~/.claude/agents/` | Team 原语（实验，需 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`） | 提示词约束 |
-| opencode | `~/.config/opencode/agents/` | primary + subagent | `permissions` 硬限制 |
-| Codex | `~/.codex/agents/`（TOML）+ `~/.codex/amazing-dev-lead.md` | 主会话注入 + 具名子智能体 | 提示词约束 |
-| WorkBuddy | 专家包（`marketplaces/my-experts/plugins/amazing-dev-team/`） | Team 原语（与 CodeBuddy 同内核） | 提示词约束 |
-
-## 安装
+## Install
 
 ```bash
 git clone https://github.com/Jayvinz/amazing-dev-agent-team.git
 cd amazing-dev-agent-team
 
-./bin/install.sh -p all -P legend        # 装到所有检测到的平台
+./bin/install.sh -p all -P legend
 ```
 
-Windows：
+Windows:
 
 ```powershell
 .\bin\install.ps1 -Platform all -Persona legend
 ```
 
-`-p all` 会**跳过没装过的平台**（用户级看配置目录是否存在，项目级看项目里有没有对应的平台目录），所以默认值安全。
+`-p all` **skips platforms you don't have** (it checks for the config directory), so the default is safe.
 
-### 参数
+### Options
 
-| 参数 | 含义 | 取值 | 默认 |
-|------|------|------|------|
-| `-p, --platform` | 目标平台 | `codebuddy` `claude` `opencode` `codex` `workbuddy` `all` | `all` |
-| `-P, --persona` | 命名体系 | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
-| `-s, --scope` | 装到用户级还是项目级 | `user` `project` | `user` |
-| `-d, --dir` | 直接指定目标目录 | 任意路径 | — |
-| `-n, --dry-run` | 只打印不落盘 | — | — |
-| `-u, --uninstall` | 卸载 | — | — |
-| `-l, --list` | 列出体系与平台 | — | — |
+| Flag | Meaning | Values | Default |
+|------|---------|--------|---------|
+| `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `codex` `workbuddy` `all` | `all` |
+| `-P, --persona` | naming system | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
+| `-s, --scope` | user or project level | `user` `project` | `user` |
+| `-d, --dir` | explicit target directory | any path | — |
+| `-n, --dry-run` | print without writing | — | — |
+| `-u, --uninstall` | remove installed files | — | — |
+| `-l, --list` | list systems and platforms | — | — |
 
-PowerShell 版对应 `-Platform` `-Persona` `-Scope` `-Dir` `-DryRun` `-Uninstall` `-List`。
+PowerShell equivalents: `-Platform` `-Persona` `-Scope` `-Dir` `-DryRun` `-Uninstall` `-List`.
 
-### 环境变量
-
-三个同名环境变量可以替代参数，适合写进 CI 或 dotfiles：
+### Environment variables
 
 ```bash
 export AST_PERSONA=wuxia
@@ -144,287 +133,276 @@ export AST_PLATFORM=claude
 ./bin/install.sh
 ```
 
-### 换一套名字
+### Switching names
 
-再跑一次就行，会原地覆盖：
+Run it again — it overwrites in place:
 
 ```bash
 ./bin/install.sh -p all -P xiyou
 ```
 
-### 只装到当前项目
+### Project scope
 
 ```bash
 cd your-project
 /path/to/amazing-dev-agent-team/bin/install.sh -p opencode -s project -P shuihu
 ```
 
-产物落在 `./.opencode/agents/`，跟着仓库走，队内共享，不影响全局。
+Files land in `./.opencode/agents/` and travel with the repo.
 
-`-s project` 配 `-p all` 时，**只装当前项目里已经存在的平台目录**，不会把 `.opencode/` 这些塞进一个跟它们无关的仓库。想在全新项目里初始化某个平台，就显式点名：`-p opencode`。
+With `-s project`, `-p all` only writes to platforms whose directory already exists in the project — it will not scatter `.opencode/` into a repo that has nothing to do with them. To initialise a platform in a fresh project, name it: `-p opencode`.
 
-### 卸载
+### Uninstall
 
 ```bash
 ./bin/install.sh -p all -u
 ```
 
-WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉——只删 `agents/*.md` 会留下一个「点进去没有成员」的残破专家。索引每次改动前都留 `.bak.<时间戳>`。
+For WorkBuddy it also removes `plugin.json`, the now-empty directories and the marketplace index entry — deleting only `agents/*.md` would leave an expert you can open but that has no members. A `.bak.<timestamp>` copy is kept beside the index on every change.
 
-## 怎么用
+## Usage
 
-装完之后不是「一说话就自动组队」，得点名主理人。
+The team does not assemble itself on any message — point at the lead first.
 
-| 平台 | 怎么切到主理人 | 主理人的 ID |
-|------|---------------|------------|
-| CodeBuddy | `/agents` 选，或 `codebuddy --agent amazing-dev-lead` | `amazing-dev-lead` |
-| Claude Code | `claude --agent amazing-dev-lead`（整场会话化身主理人） | `amazing-dev-lead` |
-| opencode | 底部 agent 选择器，或 `/agents`、`Shift+Tab` | **花名＋职位简称**，如 `乔峰（Lead）` |
-| Codex | 启动时注入：`codex -s workspace-write -c 'model_instructions_file="<家目录>/.codex/amazing-dev-lead.md"'` | 没有 ID——主会话本身就是主理人 |
-| WorkBuddy | 左侧「专家」→「惊奇开发团队」，直接开聊（无需点名） | 卡片上的花名，如 `乔峰` |
+| Platform | How to switch to the lead | Lead's ID |
+|----------|--------------------------|-----------|
+| CodeBuddy | `/agents`, or `codebuddy --agent amazing-dev-lead` | `amazing-dev-lead` |
+| Claude Code | `claude --agent amazing-dev-lead` (the whole session becomes the lead) | `amazing-dev-lead` |
+| opencode | agent picker at the bottom, `/agents`, or `Shift+Tab` | **character name + role**, e.g. `乔峰（Lead）` |
+| Codex | inject at launch: `codex -s workspace-write -c 'model_instructions_file="<home>/.codex/amazing-dev-lead.md"'` | no ID — the main session *is* the lead |
+| WorkBuddy | sidebar "专家" → 惊奇开发团队, then just talk (no naming needed) | the character name on the card, e.g. `乔峰` |
 
-想固定成默认：
-- opencode：`opencode.json` 里加 `"default_agent": "乔峰（Lead）"`（写当前体系的主理人花名＋简称）
-- CodeBuddy：项目级 `.codebuddy/settings.json` 里 `{"agent": "amazing-dev-lead"}`
-- Claude Code：`~/.claude/settings.json` 里 `{"agent": "amazing-dev-lead"}`
+To pin it as the default:
+- opencode: `"default_agent": "乔峰（Lead）"` in `opencode.json` (lead's name + role in the active naming system)
+- CodeBuddy: `{"agent": "amazing-dev-lead"}` in project-level `.codebuddy/settings.json`
+- Claude Code: `{"agent": "amazing-dev-lead"}` in `~/.claude/settings.json`
 
-**推荐的 Claude Code 用法**（`/agents` 向导在 v2.1.197 之后已移除，敲它只会打印一段提示）：
+**Recommended Claude Code setup** (the `/agents` wizard was removed after v2.1.197 — typing it just prints a reminder):
 
 ```bash
 CLAUDE_CODE_FORK_SUBAGENT=0 claude --agent amazing-dev-lead
 ```
 
-PowerShell 没有 `VAR=x cmd` 这种前缀写法，改成先设环境变量再调用（用完 `Remove-Item Env:CLAUDE_CODE_FORK_SUBAGENT` 撤销，避免污染整个会话）：
+PowerShell has no `VAR=x cmd` prefix form, so set the variable first and call the command (undo with `Remove-Item Env:CLAUDE_CODE_FORK_SUBAGENT` so the whole session is not polluted):
 
 ```powershell
 $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-dev-lead
 ```
 
-三个要点：`--agent` 让整场会话化身主理人（系统提示被替换，不是把任务委派出去）；`CLAUDE_CODE_FORK_SUBAGENT=0` 让子代理前台同步返回，否则主理人派活拿到的是句柄，它会误以为在等回传而结束回合；**别用 `@agent-amazing-dev-lead` 把主理人派给默认会话**——那会多出一层监工，而且子代理没有向用户提问的通道，「要不要开持续自主运行」这一问永远到不了你手上。踩过的坑记在 [`docs/claude-code-notes.md`](docs/claude-code-notes.md)。
+Three points: `--agent` makes the whole session become the lead (system prompt replaced — it is not delegating a task); `CLAUDE_CODE_FORK_SUBAGENT=0` makes subagents return synchronously, otherwise the lead gets a handle, assumes it is waiting for a reply, and ends its turn; and **do not dispatch the lead into the default session with `@agent-amazing-dev-lead`** — it adds a supervising layer, and a subagent has no channel to the user, so "do you want autonomous mode?" never reaches you. The case is written up in [`docs/claude-code-notes.md`](docs/claude-code-notes.md).
 
-### 两种运行模式：常规 / 持续自主运行
+The other four members are never invoked by hand; the lead dispatches them.
 
-默认是**常规模式**：每完成一个阶段，主理人给出下一步建议，等你回话再往下走。适合需求还在变、你想介入每一步的场景。
+### Two run modes: normal / auto
 
-复杂或需要长时间连续推进的任务，可以开**持续自主运行**（`auto`）：非严重问题主理人自己拍板并记进 `docs/decisions.md`，阶段之间不停，一路推到约定的完成标准。
+The default is **normal mode**: after each stage the lead reports and suggests the next step, then waits for you. Good when the requirements are still moving and you want a say in every step.
 
-| | 常规 `normal` | 自主 `auto` |
+For complex or long-running work there is **auto mode**: the lead decides non-critical questions itself, logs them to `docs/decisions.md`, and keeps dispatching stage after stage until the agreed completion level is met.
+
+| | normal | auto |
 |---|---|---|
-| 阶段之间 | 停下等确认 | 一行进度后接着派下一棒 |
-| 技术细节 | 列选项让你选 | 自己定，写进决策日志 |
-| 删文件 / push / 发布 / 装全局依赖 / 缺凭据 | 问 | **照样问** |
-| 收工 | 你满意为止 | 达到约定档位才停 |
+| Between stages | stops and waits | one progress line, then dispatches the next stage |
+| Technical detail | offers options | decides, logs it |
+| Deleting files / push / release / global install / missing credentials | asks | **still asks** |
+| Finishing | when you are satisfied | when the agreed level is met |
 
-开的时候会把**完成标准**一起问掉，给三档建议，你也可以直接写自己的验收条目：
+Activating it asks for the **completion level** in the same breath, with three suggestions — or you can write your own acceptance criteria:
 
-- `L1 能跑`：只保证跑得起来、主流程能走通，最快
-- `L2 可交付`（默认）：再加主流程自动化测试全绿、已知问题分级写清
-- `L3 可上线`：再加异常边界、配置与密钥外置、README 与部署说明、回归脚本
+- `L1 runnable`: it builds, starts and the main flow works — nothing more
+- `L2 deliverable` (default): plus automated tests for the main flow all green, known issues graded
+- `L3 shippable`: plus edge and error handling, externalized config and secrets, README and deploy notes, regression script
 
-**主理人会主动问要不要开**，但不是每次都问 —— 只在判定为多阶段串行、需求够清楚、或者你之前为非关键问题被打断过好几次的时候提一次。快速模式和小改动它不会来烦你；你要是开口就说了「不用问我」，它会直接开，不再回头问一遍。
+**The lead offers auto mode on its own** — but only when the task is multi-stage, the requirements are clear enough, or you have already been interrupted several times for non-critical questions. It will not nag you on quick jobs, and if you said "don't ask me" up front it just turns it on.
 
-**小需求也一样可以开，不必等它来问**：直接说一句「开持续自主运行，推到 L2」就生效——话里带上档位，它不会再回头确认一遍。任务小的时候这是唯一入口，因为它按规则不会为小改动主动提议。
+**Small jobs can opt in too, without waiting to be asked**: say "turn on autonomous mode, take it to L2" and it is on — level included, no confirmation round. On small tasks this is the only way in, since the rules keep the lead from proposing it for quick jobs.
 
-说「停」或「回到常规」随时退回；说「推到可上线」随时改档位，已做的不用重来。
+Say "stop" or "back to normal" to drop out; say "take it to shippable" to raise the level without redoing finished work.
 
-### 并行：默认串行，要举证
+### Parallelism: serial by default, parallel must be justified
 
-并行是**花 token 买墙钟时间**，不是免费的效率。每个并行成员都要独立装载上下文、独立回传、独占一份工作区和端口，收工还要合并。所以默认串行，要并行得说清省下了什么。
+Parallelism buys wall-clock time with tokens; it is not free throughput. Every parallel member loads its own context, reports back separately, holds its own workspace and ports, and the results must be merged afterwards. So the default is serial, and going parallel means stating what it saves.
 
-**只有编码阶段能并行**，其余阶段（澄清、PRD、架构、QA、汇编）都是单点产出。准入三条全满足才并：
+**Only the coding stage can run in parallel** — clarification, PRD, architecture, QA and assembly are single-producer stages. Three conditions, all required:
 
-| 准入 | 门槛 |
+| Gate | Threshold |
 |---|---|
-| 至少两个任务同时够大 | 各 ≥ 8 个源文件或 ≥ 200 行改动（一大一小不算） |
-| 彼此零耦合 | 依赖图无箭头，且不改同一批共享文件（类型、路由表、`package.json`、全局样式） |
-| 边界已冻结 | 跨端要有 `docs/api-contract.md`；同端要有明确文件归属 |
+| At least two tasks that are both large | each ≥ 8 source files or ≥ 200 changed lines (one big + one small does not count) |
+| Zero coupling | no edge in the dependency graph, and no shared files to edit (types, router table, `package.json`, global styles) |
+| Boundary frozen | `docs/api-contract.md` for cross-stack work; explicit file ownership within one stack |
 
-并联度**上限 2**。真要三路得说明两路为什么不够。
+Concurrency is **capped at two**. Three needs a stated reason why two is not enough.
 
-**隔离不是必选项，分三档**，从便宜的开始试：
+**Isolation is optional, in three tiers** — start with the cheapest:
 
-| 档 | 前提 | 代价 |
+| Tier | Requires | Cost |
 |---|---|---|
-| **L0 共享目录，不起服务** | 准入已过；没人装依赖 / 跑全量格式化 / 写同一份构建产物；也不用起服务 | 0 |
-| **L1 共享目录 + 端口分段** | 同上，但两边都要把服务跑起来 | 分端口、可能各一份 db |
-| **L2 worktree** | 有人改 lockfile、跑代码生成或全量格式化、要各自提交历史、不敢赌执行力、任务够大 | 重装依赖 + 合并 + 冲突 |
+| **L0 shared dir, no services** | Admission passed; nobody installs deps, runs a repo-wide formatter or writes the same build output; no service needs to run | none |
+| **L1 shared dir + port ranges** | Same, but both sides need their service running | port ranges, maybe a db each |
+| **L2 worktree** | Someone touches the lockfile, runs codegen or a repo-wide format, needs its own commit history, doesn't want to bet on discipline, or the tasks are big | reinstall deps, merge, conflicts |
 
-准入管「能不能并」，隔离档管「并了之后兜不兜得住」——**隔离救不了边界不清**，worktree 隔的是文件系统，隔不开两个人对同一份文件的不同理解。
+Admission decides whether you *may* parallelise; the tier decides whether you can *contain* it. **Isolation cannot fix a blurry boundary** — a worktree separates file systems, not two people's readings of the same file.
 
-`node_modules` 不共享是 L2 最贵的一环，通常比建树本身贵得多；依赖没变可以复用主工作区那份：Unix 用 `ln -s`，Windows 用 junction（`mklink /J`，不用提权；Git Bash 的 `ln -s` 会报 `Operation not permitted`），都建不了就走 `npm ci --prefer-offline` 吃包缓存。复用有两个坑：成员在树里跑 `npm install` 会直接写进主工作区；清理时 `rm -rf node_modules/`（结尾带斜杠）会跟进链接把主工作区的依赖删空，只能 `rm node_modules`。
+An unshared `node_modules` is the expensive part of L2 — usually far more than creating the worktree; reuse the main workspace's copy when the lockfile is unchanged: `ln -s` on Unix, a junction on Windows (`mklink /J`, no elevation — Git Bash's `ln -s` fails with `Operation not permitted`), and `npm ci --prefer-offline` against the package cache when neither works. Two traps come with reuse: a member running `npm install` inside the worktree writes straight into the main workspace, and `rm -rf node_modules/` (trailing slash) follows the link and empties the main workspace's dependencies — only ever `rm node_modules`.
 
-**脏工作区分两种处理**：L2 建树前必须收住——worktree 从 commit 建，未提交改动不会跟过去，所以先问用户收成一个提交（推荐，`reset --soft HEAD~1` 可还原）还是 `stash -u`；绝不用 `checkout .` / `reset --hard` 清理。L0 / L1 不用收住，但派活前要存一份 `git status --porcelain` 基线，否则用户原有的未提交改动会在对账时被当成越界。
+**Dirty trees are handled differently per tier**: L2 must settle it first — a worktree is created from a commit, so uncommitted changes do not travel into it; ask the user whether to fold them into a commit (recommended; `reset --soft HEAD~1` undoes it) or `stash -u`; never "clean up" with `checkout .` or `reset --hard`. L0 / L1 don't need settling, but save a `git status --porcelain` baseline before dispatching, or the user's pre-existing uncommitted work gets misread as an out-of-bounds edit.
 
-**收口**：先按成员回报的文件清单对账（共享目录下 `git status` 看不出是谁改的，所以每人必须报「我改了哪些文件」）；L2 再按任务号逐个 `git merge --no-ff`，**每合一棵跑一次构建** → 契约对账 → 看清 `node_modules` 是链接还是目录再删。注意 L2 的分支上**必须有提交**——`merge` 只搬提交，成员只改工作区不 commit 的话会返回 `Already up to date`，改动是静默丢失的。冲突退给提交方，同一任务冲突两次就放弃并行产物、串行重做。
+**Hand-off**: reconcile against the file list each member reports (in a shared directory `git status` cannot tell you who added what, so every member must report "files I touched"); L2 then merges one branch at a time in task order (`git merge --no-ff`), **building after each merge** → contract reconciliation → check whether `node_modules` is a link or a directory before deleting. Note that an L2 branch **must carry commits**: `merge` only moves commits, so a member who edited the tree without committing gets `Already up to date` and the work is silently lost. Conflicts go back to whoever introduced them; two conflicts on the same task means abandoning the parallel branch and redoing it serially.
 
-**平台差异**：opencode 的 shell 是 `ask`，建树会弹一次确认，属预期。
+**Platform notes**: on opencode `shell` is `ask`, so creating a worktree prompts once — expected.
 
-最典型也最值钱的一次并行是前后端：契约冻结后各写一端。为此架构师会多产出一份 `docs/api-contract.md`（端点、字段、错误码、鉴权、数据模型 + 版本），冻结后双方只读，改要经主理人升版。
+The classic and most valuable case is front end plus back end once the contract is frozen. That is why the architect also produces `docs/api-contract.md` (endpoints, fields, error codes, auth, data models, version), read-only after freezing, changed only through the lead with a version bump.
 
-### Codex 走注入，成员靠 TOML 点名
+### Codex injects the lead; TOML defines the members
 
-其余平台的「主理人」是一个 agent 文件；Codex 没有这个位置，所以主理人是**一段注入主会话的指令**：
+On every other platform the lead is an agent file. Codex has no such slot, so the lead is **a block of instructions injected into the main session**:
 
 ```
-~/.codex/amazing-dev-lead.md           主理人规则（orchestration + roles/lead）
-~/.codex/agents/amazing-dev-*.toml     四个成员，name / description / developer_instructions
+~/.codex/amazing-dev-lead.md           lead rules (orchestration + roles/lead)
+~/.codex/agents/amazing-dev-*.toml     the four members: name / description / developer_instructions
 ```
 
-用法是一次性注入，不改你的全局配置：
+Use it per-invocation, without touching your global config:
 
 ```bash
 codex -s workspace-write -c 'model_instructions_file="$HOME/.codex/amazing-dev-lead.md"'
 ```
 
-五个和别的平台不一样的地方：
+Five differences worth knowing:
 
-1. **成员是 TOML，不是 md**。Codex 的子智能体定义是 TOML，正文放在 `developer_instructions = '''...'''` 里（安装器负责包这一层，`roles/` 里不写 TOML 语法）。
-2. **子智能体不能再派子智能体**（实测嵌套派生直接失败）。所以四个成员只能由主会话派，成员之间不存在互相委派——正好和「顺序流转、单一中转」一致。
-3. **点名要带 `fork_context: false`**。`spawn_agent` 默认按全历史 fork，子线程会继承主会话的 agent_type，这时再指定 `agent_type` 直接报错 `Full-history forked agents inherit the parent agent type`。
-4. **默认沙箱是 read-only**，不加 `-s workspace-write` 的话成员也写不了文件，最后 `docs/` 会是空的。
-5. **项目级 `.codex/agents/` 在非 git 目录下不生效**。实测空目录里放 TOML，主会话点不到那些名字，只能派到匿名子线程。默认装用户级；要用项目级，先在那个目录 `git init`。
+1. **Members are TOML, not Markdown.** Codex subagents are TOML, with the body inside `developer_instructions = '''...'''` (the installer wraps that layer; `roles/` stays free of TOML syntax).
+2. **A subagent cannot spawn another subagent** (nested spawning fails in practice). So only the main session dispatches, and members never delegate to each other — which matches "sequential hand-off, single relay" exactly.
+3. **Naming an agent requires `fork_context: false`.** `spawn_agent` forks full history by default, and the child inherits the parent's agent_type; passing `agent_type` then fails with `Full-history forked agents inherit the parent agent type`.
+4. **The default sandbox is read-only**, so without `-s workspace-write` even the members cannot write files and `docs/` ends up empty.
+5. **Project-level `.codex/agents/` does not take effect outside a git repo.** Tested: drop the TOMLs into an empty directory and the main session cannot resolve those names, only anonymous child threads. The installer defaults to user level; for project level, `git init` that directory first.
 
-### WorkBuddy 是专家包，而且必须在指定目录
+### WorkBuddy needs an expert package, in one specific place
 
-其余平台装完是一堆 `.md` 落在 `agents/` 里。WorkBuddy 只认**专家包**，而且**必须**放在 `marketplaces/my-experts/plugins/` 下——放别处它扫不到，市场索引里写了也没用（这是 app 的硬规则，不是我们的选择）。
+On the other platforms the install is a handful of `.md` files in `agents/`. WorkBuddy only understands **expert packages**, and they **must** live under `marketplaces/my-experts/plugins/` — anywhere else is invisible to the scanner, even with a marketplace entry (that is the app's rule, not our choice).
 
-`-p workbuddy` 生成完整包：
+`-p workbuddy` produces a complete package:
 
 ```
 ~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/
-├── .codebuddy-plugin/plugin.json   团队清单
-├── settings.json                   指定默认 agent（team 类型必需）
-├── agents/*.md                     五份角色定义
-├── avatars/*.png                   团队 + 五个职位的图标（体系无关）
-└── README.md                       专家详情里展示
+├── .codebuddy-plugin/plugin.json   team manifest
+├── settings.json                   default agent (required for team type)
+├── agents/*.md                     the five role definitions
+├── avatars/*.png                   team + five role icons (persona-agnostic)
+└── README.md                       shown on the expert detail page
 ```
 
-展示分两层，这也是花名体系的落点：
+Display works on two levels, which is where the naming systems land:
 
-| 层 | 字段 | 显示成 |
+| Level | Fields | Shows |
 |---|---|---|
-| 团队卡片 | `displayName` + `profession` | 惊奇开发团队 |
-| 成员卡片 | `members[].displayName` | 乔峰 |
-| 成员卡片 | `members[].profession` | 交付总监（Lead）/ 产品经理（PM）/ … |
+| Team card | `displayName` + `profession` | 惊奇开发团队 |
+| Member card | `members[].displayName` | 乔峰 |
+| Member card | `members[].profession` | 交付总监（Lead）/ 产品经理（PM）/ … |
 
-注意团队的 `profession` 必须等于 `displayName`（都是团队名），这是 team 类型的校验规则；岗位只出现在成员上。
+Note the team's `profession` must equal `displayName` (both are the team name) — that is a validation rule for `team` type. Roles only appear on members.
 
-### 头像：图标打底，主理人按体系换人像
+### Avatars: icons underneath, a portrait for the lead
 
-专家团规范建议 Team 型配 N+1 张头像（团队 + 每个成员），但它不是硬校验——`validate_expert.py` 只查顶层 `avatar`，成员缺图不报错，app 会回落默认图。也就是说"不配也能用，配了才像个团队"。
+The expert-pack spec suggests N+1 avatars for a team (one for the team, one per member), but it is not a hard check — `validate_expert.py` only inspects the top-level `avatar`, so a missing member image is not an error and the app falls back to a default. In other words: you can ship without them, you just look less like a team.
 
-七套体系 × 六张图 = 42 张肖像，维护不起，所以这里分两层：
+Seven personas × six images = 42 portraits, which nobody will maintain, so this repo splits it in two:
 
-| 层 | 文件 | 是否随体系变 |
+| Layer | File | Varies by persona |
 |---|---|---|
-| 团队卡 + 五个职位 | `adapters/workbuddy/avatars/*.png` | 不变。六个图标：团队枢纽、编排树、PRD 文档、分层架构、齿轮、放大镜验收 |
-| 主理人 | `adapters/workbuddy/avatars/<persona>/amazing-dev-lead.png` | 变。武侠乔峰、传奇盖茨、三国刘备、水浒宋江、西游唐僧、红楼贾母 |
+| Team card + five roles | `adapters/workbuddy/avatars/*.png` | No. Six icons: hub, org tree, PRD sheet, layered architecture, gear, magnifier |
+| Lead | `adapters/workbuddy/avatars/<persona>/amazing-dev-lead.png` | Yes. Qiao Feng, Bill Gates, Liu Bei, Song Jiang, Tang Sanzang, Grandmother Jia |
 
-安装时先拷六个图标，再看有没有 `avatars/<persona>/`，有就**按文件名覆盖**。`plain` 那套本来就没有人物，直接用「交付总监」图标——这也证明了覆盖是可选的。
+At install time the six icons are copied first, then `avatars/<persona>/` is overlaid **by filename**. The `plain` persona has no characters at all and simply keeps the "Delivery Director" icon — which also proves the overlay is optional.
 
-想给某套体系补齐剩下四张（往后大概会做）：把 `<agent-id>.png` 丢进 `avatars/<persona>/` 就行，**不用改代码**，没补的那几张自动落回图标。图标本身可重画：`python bin/make-avatar-icons.py`（PIL 4 倍超采样，不需要 SVG 工具链）。尺寸一律 512×512、单张 ≤500KB。
+To fill in the remaining four members for a persona later (likely): drop `<agent-id>.png` into `avatars/<persona>/` — **no code change**, and any image you leave out falls back to the icon. The icons themselves are regenerable: `python bin/make-avatar-icons.py` (PIL at 4× supersampling, no SVG toolchain needed). Always 512×512, ≤500KB each.
 
-主理人肖像是 AI 生成的插画，生成器会在右下角叠角标、偶尔在背景留下装饰杂线；`bin/fix-avatar-artifacts.py` 用扩散修补清掉这些（幂等，可重复运行，不依赖 OpenCV）。换成自己的照片或插图时不用跑这一步。
+The lead portraits are AI-generated illustrations, and the generator leaves a corner stamp plus the occasional stray line in the backdrop; `bin/fix-avatar-artifacts.py` patches those out with a diffusion solve (idempotent, no OpenCV). Skip this step when you swap in your own photo or artwork.
 
-头像不参与模板渲染（不是 `{{...}}` 占位符），所以七套体系共用同一份 `plugin.json`。
+**The lead's title carries the persona name**, e.g. "Qiao Feng · Delivery Director (Lead)". The chat header resolves `profession ?? displayName` (one label only), while member task rows render name and profession separately, so both surfaces cannot be clean at once. The default favours the header; the cost is the persona name appearing twice in member rows. Set `LEAD_TITLE_WITH_NAME=0` in `adapters/workbuddy/meta.env` to prefer the rows instead. For `plain`, where the name *is* the role, the installer checks the prefix and skips it. Only **new conversations** pick this up.
 
-**主理人的头衔里带花名**，比如「乔峰 · 交付总监（Lead）」。对话头部取的是 `profession ?? displayName`（只有一个标签），花名只在 `displayName` 里就显示不出来；而成员任务行是两个标签独立渲染，本来就都有。两个界面没法同时干净，所以这里默认「头部能看到人」，代价是成员行会重复一次花名。不想要就在 `adapters/workbuddy/meta.env` 里把 `LEAD_TITLE_WITH_NAME` 改成 `0`。`plain` 那套花名本身就是职位，脚本判前缀，不会拼成「交付总监 · 交付总监（Lead）」。改完只对**新会话**生效。
+Avatars are not part of template rendering (they are not `{{...}}` placeholders), so all seven personas share one `plugin.json`.
 
-装完**重启 WorkBuddy**——它只在启动时扫描专家市场。重启后左侧「专家」里就是「惊奇开发团队」，点进去直接派活，不用像其他平台那样点名主理人。
+**Restart WorkBuddy after installing** — it scans the expert marketplace on startup only. Afterwards the team appears under 专家 in the left sidebar; open it and work, no need to name the lead.
 
-安装脚本会同时注册 `marketplace.json`（文件不存在时按 app 的格式新建），改动前留 `.bak.<时间戳>`。
+The installer also registers `marketplace.json` (creating it in the app's own format when absent) and keeps a `.bak.<timestamp>` copy before changing it.
 
-这一块踩过的坑单独记了一份：[WorkBuddy 专家包踩坑记录](docs/workbuddy-pitfalls.md)。核心一句：**包必须放 `my-experts` 而不是 `experts`，而且索引里必须有条目——app 只按索引枚举，不遍历目录。** 界面空白时先看 `daemon.log` 里 `[CustomExpertRepo] scanCustomExperts` 那行的三个数字，比乱改快得多。
+The traps in this area are written up in [WorkBuddy package pitfalls](docs/workbuddy-pitfalls.md) (Chinese). One-line summary: **the package belongs in `my-experts`, not `experts`, and the index must list it — the app enumerates the index, it does not walk the directory.** When the Expert Center is blank, read the three numbers on the `[CustomExpertRepo] scanCustomExperts` line in `daemon.log` before changing anything.
 
-四条边界：
+Four boundaries:
 
-- **只有用户级**，没有项目级。`-s project` 直接报错，`-p all -s project` 跳过它，不会把文件撒进项目根。
-- **包必须自洽**：`plugin.json` 的 `agents[]`、`settings.json` 的 `agent`、主理人 MD 的 `name` 三者必须一致，否则 app 加载不出来。脚本生成时天然一致，手改时别只改一处。
-- **重启才生效**，没有热加载。
-- **脚本不写 `installed_plugins.json`**。那个文件一旦写坏会影响**所有**插件的加载；自定义专家走的是市场扫描这条路径，不需要它。
+- **User scope only.** `-s project` fails loudly and `-p all -s project` skips it — files never land in the project root.
+- **The package must be self-consistent**: `agents[]` in `plugin.json`, `agent` in `settings.json`, and the lead MD's `name` must all agree, or nothing loads. Generated files always agree; if you hand-edit, change all three.
+- **Restart required**, no hot reload.
+- **The script does not touch `installed_plugins.json`.** A bad write there breaks loading for *every* plugin; custom experts are discovered through the marketplace scan and do not need it.
 
-### opencode 上五个角色都用「花名＋职位简称」
+### On opencode all five roles use "character name + role"
 
-其余三个平台，五个角色都是 `amazing-dev-*` 这样的英文 ID。**opencode 例外**：它没有独立的显示名字段，界面上显示的就是 agent 名，而 agent 名同时就是 ID。
+On the other three platforms all five roles use `amazing-dev-*` IDs. **opencode is the exception**: it has no separate display-name field — what you see in the UI *is* the agent ID.
 
-英文 ID 在图形界面里很难看——底部选择器显示 `amazing-dev-lead`，Subagents 面板显示 `amazing-dev-engineer: 修复首页无数据`，既不像人名也看不出是谁。
+English IDs look bad in a GUI: the picker at the bottom says `amazing-dev-lead`, the Subagents panel says `amazing-dev-engineer: fix empty homepage`. Neither reads like a person.
 
-只写花名也不够：`乔峰` 是谁、干什么的，第一次用的人不知道。所以 opencode 适配层把 `name` 写成「花名＋职位简称」：
+A bare character name is not enough either — nobody knows what `乔峰` does. So the opencode adapter writes "character name + role" into `name`:
 
 ```
-底部 agent 选择器：乔峰（Lead）
-Subagents 面板：郭靖（Eng）: 修复首页无数据
+agent picker:    乔峰（Lead）
+Subagents panel: 郭靖（Eng）: fix empty homepage
 ```
 
-五个简称：`Lead` 主理人 / `PM` 产品经理 / `Arch` 架构师 / `Eng` 工程师 / `QA` 测试。
+The five role tags: `Lead` / `PM` / `Arch` / `Eng` / `QA`.
 
-代价是命令也得用完整字符串（全角括号，bash 里不需要引号）：
+The price is that commands need the whole string (full-width parens, no quoting needed in bash):
 
 ```bash
-opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent amazing-dev-lead
+opencode run --agent 乔峰（Lead） "write me a snake game"   # not --agent amazing-dev-lead
 ```
 
-三个后果，知道一下：
-- 换体系后 ID 跟着变（`乔峰` → `林纳斯`），旧命令失效，重装即可
-- `default_agent` 也要写花名，且换体系后要同步改
-- 只有 opencode 是这样，另外三个平台仍是 `amazing-dev-*`
+Three consequences:
+- IDs change when you switch naming systems (`乔峰` → `Linus`), so old commands stop working — just reinstall
+- `default_agent` must also hold the character name, and needs updating after a switch
+- Only opencode works this way; the other three keep `amazing-dev-*`
 
-其余四个成员（`amazing-dev-product-manager` / `-architect` / `-engineer` / `-qa-engineer`）不用手动点名，主理人会派。
-
-四个成员的显示名是「**岗位 + 人名 + 身份**」，所以 `/agents` 列表里一眼能看出谁干什么，不用记 ID：
+Then just describe the work. The lead routes it:
 
 ```
-惊奇开发团队 · 主理人（比尔·盖茨｜微软创始人）
-惊奇开发团队 · 产品经理（史蒂夫·乔布斯｜苹果的产品定义者）
-惊奇开发团队 · 架构师（约翰·冯·诺依曼｜冯·诺依曼体系结构）
-惊奇开发团队 · 工程师（林纳斯·托瓦兹｜Linux 与 Git 的作者）
-惊奇开发团队 · 测试工程师（艾伦·图灵｜图灵测试的提出者）
+"write me a snake game"        → fast mode: engineer + QA
+"login is broken"              → bugfix: engineer fixes, QA regresses
+"a task manager with login"    → full SOP: PRD → architecture → code → test
+"just review the architecture" → partial: architect only
 ```
 
-换一套体系，岗位名不变，括号里的人变。
+**Preferring fast mode** is written into the prompt: most requests should never run the full SOP.
 
-然后正常提需求。主理人会先判断走哪条路径：
+### Installed but not taking effect?
 
-```
-「写个贪吃蛇」          → 快速模式：工程师 + QA，两步
-「这个登录有问题」       → BugFix：工程师修 + QA 回归
-「做个带登录的任务管理」 → 标准 SOP：PRD → 架构 → 编码 → 测试
-「只要架构评审」         → 部分工作流：只派架构师
-```
+Get the paths right first — this is the easiest thing to get wrong:
 
-**宁选快速模式**是写进提示词的：大多数需求都不该走完整 SOP。
-
-### 装完不生效？
-
-先分清各平台的路径，这是最容易出错的地方：
-
-| 平台 | 用户级 | 项目级 |
+| Platform | User level | Project level |
 |---|---|---|
 | CodeBuddy | `~/.codebuddy/agents/` | `.codebuddy/agents/` |
 | Claude Code | `~/.claude/agents/` | `.claude/agents/` |
 | opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
-| WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/`（专家包，必须在 my-experts 下） | 不支持 |
+| Codex | `~/.codex/agents/` (TOML) + `~/.codex/amazing-dev-lead.md` | `.codex/agents/` (needs `git init`) |
+| WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/` (package must sit under my-experts) | not supported |
 
-opencode 有两个坑，都遇到过：
+opencode has two traps, both hit in practice:
 
-**1. 后台服务缓存了 agent 定义。** opencode 把 agent 读进常驻服务，改完文件不重启不生效，表现为「文件里是武侠，跑起来还是三国」。改完体系或换人后执行一次：
+**1. The background service caches agent definitions.** opencode loads agents into a long-running service, so editing files does nothing until you restart it. Symptom: the file says wuxia, the agent still answers as sanguo.
 
 ```bash
 opencode service restart
 ```
 
-**2. `~/.opencode/agents/` 会覆盖 `~/.config/opencode/agents/`。** 前者是项目级路径 `.opencode/agents` 落在 home 下的形态，优先级更高。如果里面还有同名文件，你改的 `~/.config/opencode/agents/` 就白改了。检查一下：
+**2. `~/.opencode/agents/` overrides `~/.config/opencode/agents/`.** The former is what the project-level path `.opencode/agents` looks like under your home directory, and it wins. Leftover files there silently shadow the ones you just installed:
 
 ```bash
-ls ~/.opencode/agents/ 2>/dev/null    # 应该为空或不存在
+ls ~/.opencode/agents/ 2>/dev/null    # should be empty or absent
 ```
 
-有同名 `amazing-dev-*.md` 就移走，再 `opencode service restart`。
+Move any `amazing-dev-*.md` out of it, then `opencode service restart`.
 
-## 仓库结构
+## Layout
 
 ```
-personas/          七套命名体系，只定义名字与职责，不含方法论
+personas/          seven naming systems: names and titles only, no methodology
   plain.yml
   wuxia.yml
   legend.yml
@@ -432,51 +410,40 @@ personas/          七套命名体系，只定义名字与职责，不含方法�
   shuihu.yml
   xiyou.yml
   honglou.yml
-roles/             五份角色方法论，与平台、名字无关
-  amazing-dev-lead.md
-  amazing-dev-product-manager.md
-  amazing-dev-architect.md
-  amazing-dev-engineer.md
-  amazing-dev-qa-engineer.md
-adapters/          五平台适配层
-  codebuddy/  claude/  opencode/  codex/  workbuddy/
-    meta.env         目标目录（user / project）
-    frontmatter.txt  五个角色的 frontmatter，### 分节
-    orchestration.md 主理人的平台机制段
-    collab.md        成员的回传约定
-    plugin.json      仅 workbuddy：专家包清单，含成员花名与岗位
+roles/             five role methodologies: platform- and name-agnostic
+adapters/          five platform adapters
+  <platform>/
+    meta.env         target directory (user / project)
+    frontmatter.txt  per-role frontmatter, split by ###
+    orchestration.md lead's platform mechanism section
+    collab.md        members' reporting contract
+    plugin.json      workbuddy only: expert package manifest with names and roles
 bin/
-  install.sh       bash 渲染器
-  install.ps1      PowerShell 渲染器
+  install.sh       bash renderer
+  install.ps1      PowerShell renderer
 ```
 
-渲染规则：**主理人 = frontmatter + orchestration + roles/lead**，**成员 = frontmatter + roles/x + collab**。人名占位符 `{{lead.name}}` 这类在渲染时替换。
+Render rule: **lead = frontmatter + orchestration + roles/lead**, **member = frontmatter + roles/x + collab**. Placeholders like `{{lead.name}}` are substituted at render time.
 
-## 加一套命名体系
+## Adding a naming system
 
-复制 `personas/plain.yml`，改 `id` 和五个成员的 `name` / `profession` / `note` / `catchphrase`，保存为 `personas/<新id>.yml`，然后 `./bin/install.sh -P <新id>`。不用碰 roles 和 adapters。
+Copy `personas/plain.yml`, change `id` and the five members' `name` / `profession` / `note` / `catchphrase`, save as `personas/<id>.yml`, then `./bin/install.sh -P <id>`. No need to touch `roles/` or `adapters/`.
 
-`catchphrase` 是必填的——安装脚本渲染前会检查五个成员是否都有，缺一个就报错退出。
+`catchphrase` is required — the installer checks all five members before rendering and exits with an error if any is missing.
 
-## 为什么不是 4 × 7 × 5 = 140 份文件
+## Why not 4 × 7 × 5 = 140 files
 
-因为那样第二天就没人敢改了。这里三层各自单一职责：
+Because nobody would dare edit it the next day. Each layer has one job: change methodology in `roles/`, add names in a `personas/*.yml`, add a platform under `adapters/`. Combinations come from rendering, not copying.
 
-- 改方法论 → 只动 `roles/`
-- 加名字体系 → 只加一个 `personas/*.yml`
-- 加平台 → 只加一个 `adapters/<平台>/`
+## Docs
 
-组合靠渲染，不靠复制。
+- [Claude Code: known cases and recommended usage](docs/claude-code-notes.en.md): the difference between `--agent` and `@agent-` dispatch, two real failures (a reply that never arrives, a run mode authorized on the user's behalf), and a four-step triage list.
+- [WorkBuddy package pitfalls](docs/workbuddy-pitfalls.en.md): triage tree for an empty Expert Center, the hard constraints between manifest fields, and the two-layer avatar scheme. Every entry ships a runnable check.
+- [2026-12-12 implementation review](docs/REVIEW-2026-12-12.html): six defects fixed, every naming system scored. Single-page HTML, prints to A4.
 
-## 文档
+## Disclaimer
 
-- [Claude Code 已知案例与推荐用法](docs/claude-code-notes.md)：`--agent` 与 `@agent-` 两种派法的差别、两个真实失败案例（等不到的回传、被代授权的运行模式），以及四条排查清单（[English](docs/claude-code-notes.en.md)）
-- [WorkBuddy 专家包踩坑记录](docs/workbuddy-pitfalls.md)：专家中心空白的排查决策树、清单字段的强约束、头像的两层结构。每条都带可直接跑的判据（[English](docs/workbuddy-pitfalls.en.md)）
-- [2026-12-12 实现审查](docs/REVIEW-2026-12-12.html)：修掉 6 个实现缺陷，七套体系逐套打分。单页 HTML，A4 可直接打印
-
-## 免责声明
-
-命名体系里的历史人物与虚构角色，仅作为角色标签使用，不代表其本人、家属、原著作者或任何权利方与本项目存在关联、授权或背书。`wuxia` 体系人物出自金庸先生作品，此处仅用于个人工作场景的类比称呼。
+Historical figures and fictional characters are used purely as role labels. No affiliation, authorization or endorsement by those individuals, their estates, or any rights holder is implied. `wuxia` names originate from Mr. Jin Yong's novels and are used only as workplace analogies.
 
 ## License
 

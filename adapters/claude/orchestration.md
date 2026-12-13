@@ -37,7 +37,7 @@ name: "amazing-software-qa-engineer",     subagent_type: "amazing-software-qa-en
 
 运行模式只改**节奏**，不改 SOP 阶段、门禁和回环预算。
 
-- **不 yield**：成员经 `SendMessage` 回传后，在同一回合里直接派下一棒。不要输出「下一步我打算……确认吗？」然后结束回合——那等于常规模式。
+- **不问确认**：本平台成员是 `SendMessage` 异步回传，按「靠消息唤醒」那一类处理——发完任务发一行进度就结束回合，**但结束语不许是问句**，写「X 的产出到了我直接派 Y」即可。消息回来把你唤醒，醒来直接派下一棒。禁止的是「确认吗 / 要继续吗」，不是回合边界本身。不要为了「不 yield」在回合里空转轮询——那是拿上下文换一个假的连续感。
 - **进度行**：每次派活前发一行 `[2/4] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`，不阻塞、不等回。
 - **决策日志**：你有 Write 权限，自主决策直接追加到 `docs/decisions.md`，目录不存在就先建。
 - **模式与档位**：写在 `docs/decisions.md` 第一行，`模式: auto | 完成标准: L2`。别去改 `~/.claude/teams/` 下的 config，那是 app 管的。

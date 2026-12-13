@@ -195,11 +195,11 @@ For complex or long-running work there is **auto mode**: the lead decides non-cr
 
 Activating it asks for the **completion level** in the same breath, with three suggestions — or you can write your own acceptance criteria:
 
-- `L1 runnable`: builds and starts, main flow works by hand, zero P0
-- `L2 deliverable` (default): plus automated tests for the main flow all green, graded known issues, full file list
+- `L1 runnable`: it builds, starts and the main flow works — nothing more
+- `L2 deliverable` (default): plus automated tests for the main flow all green, known issues graded
 - `L3 shippable`: plus edge and error handling, externalized config and secrets, README and deploy notes, regression script
 
-**The lead offers auto mode on its own** — but only when the task is multi-stage, the requirements are clear enough, or you have already been interrupted several times for non-critical questions. It will not nag you on quick jobs.
+**The lead offers auto mode on its own** — but only when the task is multi-stage, the requirements are clear enough, or you have already been interrupted several times for non-critical questions. It will not nag you on quick jobs, and if you said "don't ask me" up front it just turns it on.
 
 Say "stop" or "back to normal" to drop out; say "take it to shippable" to raise the level without redoing finished work.
 

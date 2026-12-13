@@ -7,6 +7,7 @@
 *.yaml  text eol=lf
 *.txt   text eol=lf
 *.env   text eol=lf
+*.json  text eol=lf
 meta.env text eol=lf
 
 # PowerShell scripts keep CRLF so 5.1 on Windows parses them without surprises.

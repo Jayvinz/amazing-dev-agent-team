@@ -228,6 +228,8 @@ Avatars are not part of template rendering (they are not `{{...}}` placeholders)
 
 The installer also registers `marketplace.json` (creating it in the app's own format when absent) and keeps a `.bak.<timestamp>` copy before changing it.
 
+The traps in this area are written up in [WorkBuddy package pitfalls](docs/workbuddy-pitfalls.md) (Chinese). One-line summary: **the package belongs in `my-experts`, not `experts`, and the index must list it — the app enumerates the index, it does not walk the directory.** When the Expert Center is blank, read the three numbers on the `[CustomExpertRepo] scanCustomExperts` line in `daemon.log` before changing anything.
+
 Four boundaries:
 
 - **User scope only.** `-s project` fails loudly and `-p all -s project` skips it — files never land in the project root.
@@ -340,8 +342,9 @@ Copy `personas/plain.yml`, change `id` and the five members' `name` / `professio
 
 Because nobody would dare edit it the next day. Each layer has one job: change methodology in `roles/`, add names in a `personas/*.yml`, add a platform under `adapters/`. Combinations come from rendering, not copying.
 
-## Review records
+## Docs
 
+- [WorkBuddy package pitfalls](docs/workbuddy-pitfalls.md) (Chinese): triage tree for an empty Expert Center, the hard constraints between manifest fields, and the two-layer avatar scheme. Every entry ships a runnable check.
 - [2026-12-12 implementation review](docs/REVIEW-2026-12-12.html): six defects fixed, every naming system scored. Single-page HTML, prints to A4.
 
 ## Disclaimer

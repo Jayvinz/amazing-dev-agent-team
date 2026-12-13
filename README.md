@@ -237,6 +237,8 @@ WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉—�
 
 安装脚本会同时注册 `marketplace.json`（文件不存在时按 app 的格式新建），改动前留 `.bak.<时间戳>`。
 
+这一块踩过的坑单独记了一份：[WorkBuddy 专家包踩坑记录](docs/workbuddy-pitfalls.md)。核心一句：**包必须放 `my-experts` 而不是 `experts`，而且索引里必须有条目——app 只按索引枚举，不遍历目录。** 界面空白时先看 `daemon.log` 里 `[CustomExpertRepo] scanCustomExperts` 那行的三个数字，比乱改快得多。
+
 四条边界：
 
 - **只有用户级**，没有项目级。`-s project` 直接报错，`-p all -s project` 跳过它，不会把文件撒进项目根。
@@ -374,8 +376,9 @@ bin/
 
 组合靠渲染，不靠复制。
 
-## 审查记录
+## 文档
 
+- [WorkBuddy 专家包踩坑记录](docs/workbuddy-pitfalls.md)：专家中心空白的排查决策树、清单字段的强约束、头像的两层结构。每条都带可直接跑的判据
 - [2026-12-12 实现审查](docs/REVIEW-2026-12-12.html)：修掉 6 个实现缺陷，七套体系逐套打分。单页 HTML，A4 可直接打印
 
 ## 免责声明

@@ -81,19 +81,27 @@ QA→工程师: 0/2 | 工程师自审: 0/2 | 架构→PRD: 0/1
 
 ### 并行作业（先定档，再动手）
 
-- **先定隔离档，别默认建树**：L0 共享目录、只分文件；L1 再分端口；L2 才开 worktree。
-  要 L2 的是这几种：有人改 lockfile / 装依赖、跑全量格式化或代码生成、要各自的提交历史、
-  边界做不到完全不相交、任务够大值得买这份保险
-- **脏工作区先收住**：`git status --porcelain` 有输出时，建树前先问用户一次——收成一个提交
-  （推荐，`git reset --soft HEAD~1` 可还原）或 `git stash -u`。禁止 `checkout .` /
-  `reset --hard` / `clean -fd`，那是删用户的东西
-- **建树**（仅 L2）：`git worktree add ../wt-<项目>-T03 -b task/T03`，一任务一棵一分支。
-  你的 `shell` 是 `ask`，这条命令会弹一次确认——**这是预期，不是被拦**，确认后继续
+- **先定隔离档**：L0 共享目录不起服务；L1 再分端口；L2 才开 worktree。要 L2 的是有人改
+  lockfile / 装依赖、跑全量格式化或代码生成、要各自提交历史、不敢赌执行力的保险需求
+- **脏工作区**：L2 建树前看 `git status --porcelain`，有输出就先问用户——收成一个提交
+  （推荐，`git reset --soft HEAD~1` 可还原）或 `git stash -u`。L0 / L1 不用收住，
+  但派活前先 `git status --porcelain > .team/baseline-status.txt`，而且**先**把 `.team/`
+  写进 `.git/info/exclude`（否则基线文件自己会出现在 status 里）——不然用户原有改动
+  会在对账时被当成越界。禁止 `checkout .` / `reset --hard` / `clean -fd` 清理
+- **建树**（仅 L2）：`git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>`，
+  显式写死基线，一任务一棵一分支。你的 `shell` 是 `ask`，这条会弹一次确认——
+  **这是预期，不是被拦**，确认后继续
+- **成员必须提交**：任务说明写死「完工 `git add -A && git commit`，回报 commit hash」。
+  merge 只搬提交，没 commit 时合并返回 `Already up to date`——**不报错，改动静默丢失**
+- **复用 node_modules 的红线**：Unix 用 `ln -s`；Windows 上用 junction（`mklink /J`，不需要提权），
+  Git Bash 的 `ln -s` 会直接报 `Operation not permitted`。复用后跑 `npm install` 会直接写进
+  主工作区；清理只能 `rm node_modules`（不带斜杠），`rm -rf node_modules/` 会跟进链接删掉
+  主工作区的依赖（实测会让它变空）
 - **资源**：写进 tasks.md 的资源表（任务 / 隔离档 / 工作区 / 端口 / 独占文件），
   端口禁止 3000 / 5173 / 8000
-- **收口**：L0 / L1 做越界对账（`git status --short` 只剩清单内文件）；
-  L2 再逐个 `git merge --no-ff task/T03` → 全量构建 → 契约对账 → 先删 `node_modules`
-  再 `git worktree remove`
+- **收口**：先按成员回报的文件清单对账（共享目录下 `git status` 看不出是谁改的），
+  L2 再按任务号逐个 `git merge --no-ff`，**每合一棵跑一次构建** → 契约对账 →
+  看清 `node_modules` 是链接还是目录再删 → `git worktree remove`
 - **冲突**：退给提交冲突的一方；同一任务冲突两次就串行重做，别在合并上磨
 
 并行派活靠一条消息里发多个 `subagent` 调用，但**并之前先算账**：准入三条不满足就串行。

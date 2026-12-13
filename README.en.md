@@ -221,15 +221,17 @@ Concurrency is **capped at two**. Three needs a stated reason why two is not eno
 
 | Tier | Requires | Cost |
 |---|---|---|
-| **L0 files only** | The two file sets don't intersect, and nobody installs deps, runs a repo-wide formatter, writes the same build output or grabs the same port | none |
-| **L1 split services** | Files are separate, but both sides need their service running | port ranges, maybe a db each |
-| **L2 worktree** | Someone touches the lockfile, runs codegen or a repo-wide format, needs its own commit history, boundaries don't fully separate, or the tasks are big enough to justify insurance | reinstall deps, merge, conflicts |
+| **L0 shared dir, no services** | Admission passed; nobody installs deps, runs a repo-wide formatter or writes the same build output; no service needs to run | none |
+| **L1 shared dir + port ranges** | Same, but both sides need their service running | port ranges, maybe a db each |
+| **L2 worktree** | Someone touches the lockfile, runs codegen or a repo-wide format, needs its own commit history, doesn't want to bet on discipline, or the tasks are big | reinstall deps, merge, conflicts |
 
-An unshared `node_modules` is the expensive part of L2 — usually far more than creating the worktree; symlink the main workspace's copy when the lockfile is unchanged. L0 / L1 are not backed by trust: at hand-off `git status --short` may only list files inside each task's manifest, and anything extra is a incident.
+Admission decides whether you *may* parallelise; the tier decides whether you can *contain* it. **Isolation cannot fix a blurry boundary** — a worktree separates file systems, not two people's readings of the same file.
 
-**Dirty tree must be settled first**: a worktree is created from a commit, so uncommitted changes do not travel into it. When `git status --porcelain` is non-empty, ask the user before creating one — fold it into a commit (recommended; `git reset --soft HEAD~1` undoes it) or `git stash -u`; never "clean up" with `checkout .` or `reset --hard`. If the dirty files are the very files the parallel task will rewrite, the boundary isn't frozen yet — don't parallelise.
+An unshared `node_modules` is the expensive part of L2 — usually far more than creating the worktree; reuse the main workspace's copy when the lockfile is unchanged: `ln -s` on Unix, a junction on Windows (`mklink /J`, no elevation — Git Bash's `ln -s` fails with `Operation not permitted`), and `npm ci --prefer-offline` against the package cache when neither works. Two traps come with reuse: a member running `npm install` inside the worktree writes straight into the main workspace, and `rm -rf node_modules/` (trailing slash) follows the link and empties the main workspace's dependencies — only ever `rm node_modules`.
 
-**Hand-off**: L0 / L1 run the manifest check; L2 merges one branch at a time (`git merge --no-ff`), then full build, contract reconciliation, delete `node_modules`, remove the worktree. Conflicts go back to whoever introduced them; two conflicts on the same task means abandoning the parallel branch and redoing it serially.
+**Dirty trees are handled differently per tier**: L2 must settle it first — a worktree is created from a commit, so uncommitted changes do not travel into it; ask the user whether to fold them into a commit (recommended; `reset --soft HEAD~1` undoes it) or `stash -u`; never "clean up" with `checkout .` or `reset --hard`. L0 / L1 don't need settling, but save a `git status --porcelain` baseline before dispatching, or the user's pre-existing uncommitted work gets misread as an out-of-bounds edit.
+
+**Hand-off**: reconcile against the file list each member reports (in a shared directory `git status` cannot tell you who added what, so every member must report "files I touched"); L2 then merges one branch at a time in task order (`git merge --no-ff`), **building after each merge** → contract reconciliation → check whether `node_modules` is a link or a directory before deleting. Note that an L2 branch **must carry commits**: `merge` only moves commits, so a member who edited the tree without committing gets `Already up to date` and the work is silently lost. Conflicts go back to whoever introduced them; two conflicts on the same task means abandoning the parallel branch and redoing it serially.
 
 **Platform notes**: on omp the lead has no bash — not even `git status` — so inspection, worktree creation and merging are all delegated, which makes L0 the natural default there; on opencode `shell` is `ask`, so creating a worktree prompts once — expected.
 

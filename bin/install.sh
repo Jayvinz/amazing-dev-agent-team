@@ -5,7 +5,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROLES="amazing-software-lead amazing-software-product-manager amazing-software-architect amazing-software-engineer amazing-software-qa-engineer"
-ALL_PLATFORMS="codebuddy claude opencode omp"
+ALL_PLATFORMS="codebuddy claude opencode omp workbuddy"
 
 PLATFORM="${AST_PLATFORM:-all}"
 PERSONA="${AST_PERSONA:-plain}"
@@ -34,7 +34,7 @@ amazing-software-team installer
 
 Usage: bin/install.sh [options]
 
-  -p, --platform <name>   codebuddy | claude | opencode | omp | all   (default: all)
+  -p, --platform <name>   codebuddy | claude | opencode | omp | workbuddy | all   (default: all)
   -P, --persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
   -s, --scope <scope>     user | project                              (default: user)
   -d, --dir <path>        explicit target directory (overrides scope)
@@ -103,10 +103,15 @@ field() {
 }
 
 LEAD_NAME="$(field lead name)";           LEAD_PROF="$(field lead profession)"
+LEAD_NAME_EN="$(field lead name_en)";     LEAD_PROF_EN="$(field lead profession_en)"
 PM_NAME="$(field pm name)";               PM_PROF="$(field pm profession)"
+PM_NAME_EN="$(field pm name_en)";         PM_PROF_EN="$(field pm profession_en)"
 ARCH_NAME="$(field architect name)";      ARCH_PROF="$(field architect profession)"
+ARCH_NAME_EN="$(field architect name_en)"; ARCH_PROF_EN="$(field architect profession_en)"
 ENG_NAME="$(field engineer name)";        ENG_PROF="$(field engineer profession)"
+ENG_NAME_EN="$(field engineer name_en)";  ENG_PROF_EN="$(field engineer profession_en)"
 QA_NAME="$(field qa name)";               QA_PROF="$(field qa profession)"
+QA_NAME_EN="$(field qa name_en)";         QA_PROF_EN="$(field qa profession_en)"
 
 LEAD_PHRASE="$(field lead catchphrase)";  PM_PHRASE="$(field pm catchphrase)"
 ARCH_PHRASE="$(field architect catchphrase)"
@@ -133,6 +138,16 @@ render() {
   s="${s//\{\{engineer.profession\}\}/$ENG_PROF}"
   s="${s//\{\{qa.name\}\}/$QA_NAME}"
   s="${s//\{\{qa.profession\}\}/$QA_PROF}"
+  s="${s//\{\{lead.name_en\}\}/$LEAD_NAME_EN}"
+  s="${s//\{\{lead.profession_en\}\}/$LEAD_PROF_EN}"
+  s="${s//\{\{pm.name_en\}\}/$PM_NAME_EN}"
+  s="${s//\{\{pm.profession_en\}\}/$PM_PROF_EN}"
+  s="${s//\{\{architect.name_en\}\}/$ARCH_NAME_EN}"
+  s="${s//\{\{architect.profession_en\}\}/$ARCH_PROF_EN}"
+  s="${s//\{\{engineer.name_en\}\}/$ENG_NAME_EN}"
+  s="${s//\{\{engineer.profession_en\}\}/$ENG_PROF_EN}"
+  s="${s//\{\{qa.name_en\}\}/$QA_NAME_EN}"
+  s="${s//\{\{qa.profession_en\}\}/$QA_PROF_EN}"
   s="${s//\{\{lead.catchphrase\}\}/$LEAD_PHRASE}"
   s="${s//\{\{pm.catchphrase\}\}/$PM_PHRASE}"
   s="${s//\{\{architect.catchphrase\}\}/$ARCH_PHRASE}"
@@ -148,6 +163,32 @@ frontmatter_for() {
     /^### / { cur=substr($0,5); sub(/[ \t]+$/,"",cur); next }
     cur==want { print }
   ' "$file"
+}
+
+# WorkBuddy discovers experts through the marketplace index. The app may rebuild
+# that index on scan, but not necessarily when we drop a package in, so add the
+# entry ourselves. Back up first; never touch an existing entry.
+register_workbuddy_marketplace() {
+  local dir="$HOME/.workbuddy/plugins/marketplaces/experts"
+  local mf="$dir/.codebuddy-plugin/marketplace.json"
+  [ -f "$mf" ] || { say "  note: marketplace index not found, skip registration"; return 0; }
+  if grep -q '"amazing-software-team"' "$mf"; then
+    say "  marketplace: already registered"
+    return 0
+  fi
+  cp "$mf" "$mf.bak.$(date +%Y%m%d%H%M%S)"
+  awk 'BEGIN{done=0}
+    { print }
+    !done && /"plugins"[[:space:]]*:[[:space:]]*\[/ {
+      print "  {"
+      print "   \"name\": \"amazing-software-team\","
+      print "   \"source\": \"./plugins/amazing-software-team\","
+      print "   \"description\": \"Multi-role software team SOP: PRD, architecture, code, tests. Lead orchestrates only.\","
+      print "   \"version\": \"1.0.0\""
+      print "  },"
+      done=1
+    }' "$mf" > "$mf.tmp" && mv "$mf.tmp" "$mf"
+  say "  marketplace: registered amazing-software-team (backup kept beside the index)"
 }
 
 resolve_dir() {
@@ -191,6 +232,7 @@ platform_available() {
     claude)    [ -d "$HOME/.claude" ] ;;
     opencode)  [ -d "$HOME/.config/opencode" ] ;;
     omp)       [ -d "$HOME/.omp" ] ;;
+    workbuddy) [ -d "$HOME/.workbuddy" ] ;;
     *)         return 1 ;;
   esac
 }
@@ -267,6 +309,23 @@ for p in $targets; do
     done
     cleanup_staged
     staged=""
+  fi
+
+  # WorkBuddy does not read a plain agents/ directory: it loads expert packages,
+  # so the package root needs a manifest. The marketplace index is regenerated
+  # by the app on scan, so we only place the files and let it discover them.
+  if [ "$p" = "workbuddy" ]; then
+    pkg="$(dirname "$outdir")"
+    if [ "$DRY_RUN" = "1" ]; then
+      say "  would write $pkg/.codebuddy-plugin/plugin.json"
+      say "  would register amazing-software-team in the experts marketplace index"
+    else
+      mkdir -p "$pkg/.codebuddy-plugin"
+      render "$(cat "$REPO_ROOT/adapters/workbuddy/plugin.json")" > "$pkg/.codebuddy-plugin/plugin.json"
+      say "  wrote $pkg/.codebuddy-plugin/plugin.json"
+      # A -d run is a preview/scratch install; never touch the real index.
+      [ -n "$CUSTOM_DIR" ] || register_workbuddy_marketplace
+    fi
   fi
 done
 

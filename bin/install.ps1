@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $Roles = @('amazing-software-lead','amazing-software-product-manager','amazing-software-architect','amazing-software-engineer','amazing-software-qa-engineer')
-$AllPlatforms = @('codebuddy','claude','opencode','omp')
+$AllPlatforms = @('codebuddy','claude','opencode','omp','workbuddy')
 
 function Write-Say([string]$msg) { Write-Host $msg }
 
@@ -25,7 +25,7 @@ amazing-software-team installer
 
 Usage: bin\install.ps1 [options]
 
-  -Platform <name>   codebuddy | claude | opencode | omp | all   (default: all)
+  -Platform <name>   codebuddy | claude | opencode | omp | workbuddy | all   (default: all)
   -Persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
   -Scope <scope>     user | project                              (default: user)
   -Dir <path>        explicit target directory (overrides scope)
@@ -90,7 +90,17 @@ $map = @(
   @{ k='{{pm.catchphrase}}';       v=(Get-Field $PersonaFile 'pm' 'catchphrase') },
   @{ k='{{architect.catchphrase}}'; v=(Get-Field $PersonaFile 'architect' 'catchphrase') },
   @{ k='{{engineer.catchphrase}}'; v=(Get-Field $PersonaFile 'engineer' 'catchphrase') },
-  @{ k='{{qa.catchphrase}}';       v=(Get-Field $PersonaFile 'qa' 'catchphrase') }
+  @{ k='{{qa.catchphrase}}';       v=(Get-Field $PersonaFile 'qa' 'catchphrase') },
+  @{ k='{{lead.name_en}}';          v=(Get-Field $PersonaFile 'lead' 'name_en') },
+  @{ k='{{lead.profession_en}}';    v=(Get-Field $PersonaFile 'lead' 'profession_en') },
+  @{ k='{{pm.name_en}}';            v=(Get-Field $PersonaFile 'pm' 'name_en') },
+  @{ k='{{pm.profession_en}}';      v=(Get-Field $PersonaFile 'pm' 'profession_en') },
+  @{ k='{{architect.name_en}}';     v=(Get-Field $PersonaFile 'architect' 'name_en') },
+  @{ k='{{architect.profession_en}}'; v=(Get-Field $PersonaFile 'architect' 'profession_en') },
+  @{ k='{{engineer.name_en}}';      v=(Get-Field $PersonaFile 'engineer' 'name_en') },
+  @{ k='{{engineer.profession_en}}'; v=(Get-Field $PersonaFile 'engineer' 'profession_en') },
+  @{ k='{{qa.name_en}}';            v=(Get-Field $PersonaFile 'qa' 'name_en') },
+  @{ k='{{qa.profession_en}}';      v=(Get-Field $PersonaFile 'qa' 'profession_en') }
 )
 
 if (-not ($map | Where-Object { $_.k -eq '{{lead.name}}' }).v) {
@@ -146,6 +156,7 @@ function Test-PlatformAvailable([string]$p) {
     'claude'    { return (Test-Path (Join-Path $env:USERPROFILE '.claude')) }
     'opencode'  { return (Test-Path (Join-Path $env:USERPROFILE '.config/opencode')) }
     'omp'       { return (Test-Path (Join-Path $env:USERPROFILE '.omp')) }
+    'workbuddy' { return (Test-Path (Join-Path $env:USERPROFILE '.workbuddy')) }
     default     { return $false }
   }
 }
@@ -161,6 +172,36 @@ if ($Platform -eq 'all') {
 }
 
 if ($script:targets.Count -eq 0) { throw 'no target platform available' }
+
+# WorkBuddy discovers experts through the marketplace index. The app may rebuild
+# it on scan, but not necessarily when we drop a package in, so add the entry
+# ourselves. Back up first; never touch an existing entry.
+function Register-WorkBuddyMarketplace {
+  $mf = Join-Path $env:USERPROFILE '.workbuddy\plugins\marketplaces\experts\.codebuddy-plugin\marketplace.json'
+  if (-not (Test-Path $mf)) { Write-Say '  note: marketplace index not found, skip registration'; return }
+  $raw = [IO.File]::ReadAllText($mf)
+  if ($raw -match '"amazing-software-team"') { Write-Say '  marketplace: already registered'; return }
+  Copy-Item $mf "$mf.bak.$(Get-Date -Format yyyyMMddHHmmss)"
+  $entry = @(
+    '  {',
+    '   "name": "amazing-software-team",',
+    '   "source": "./plugins/amazing-software-team",',
+    '   "description": "Multi-role software team SOP: PRD, architecture, code, tests. Lead orchestrates only.",',
+    '   "version": "1.0.0"',
+    '  },'
+  )
+  $out = New-Object System.Text.StringBuilder
+  $done = $false
+  foreach ($line in ($raw -split "`r?`n")) {
+    [void]$out.AppendLine($line)
+    if (-not $done -and $line -match '"plugins"\s*:\s*\[') {
+      foreach ($e in $entry) { [void]$out.AppendLine($e) }
+      $done = $true
+    }
+  }
+  [IO.File]::WriteAllText($mf, $out.ToString(), (New-Object Text.UTF8Encoding($false)))
+  Write-Say '  marketplace: registered amazing-software-team (backup kept beside the index)'
+}
 
 foreach ($p in $script:targets) {
   $outdir = Resolve-Target $p
@@ -220,6 +261,27 @@ foreach ($p in $script:targets) {
     foreach ($item in $pending) {
       [IO.File]::WriteAllText($item.Path, $item.Content, (New-Object Text.UTF8Encoding($false)))
       Write-Say "  wrote $($item.Path)"
+    }
+  }
+
+  # WorkBuddy loads expert packages, not a plain agents/ directory, so the
+  # package root needs a manifest and the marketplace needs an index entry.
+  if ($p -eq 'workbuddy') {
+    $pkg = Split-Path $outdir -Parent
+    $manifest = Join-Path $pkg '.codebuddy-plugin\plugin.json'
+    if ($DryRun) {
+      Write-Say "  would write $manifest"
+      Write-Say '  would register amazing-software-team in the experts marketplace index'
+    } else {
+      $dir = Split-Path $manifest -Parent
+      if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+      $tpl = [IO.File]::ReadAllText((Join-Path $RepoRoot 'adapters/workbuddy/plugin.json'))
+      $rendered = Render $tpl
+      if ($rendered -match '\{\{') { throw 'plugin.json rendered with an unresolved {{...}} placeholder' }
+      [IO.File]::WriteAllText($manifest, $rendered, (New-Object Text.UTF8Encoding($false)))
+      Write-Say "  wrote $manifest"
+      # A -Dir run is a preview/scratch install; never touch the real index.
+      if (-not $Dir) { Register-WorkBuddyMarketplace }
     }
   }
 }

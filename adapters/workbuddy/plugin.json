@@ -1,0 +1,48 @@
+{
+  "name": "amazing-software-team",
+  "version": "1.0.0",
+  "description": "惊奇软件团队 - 一套多角色协作的软件开发 SOP：需求 → PRD → 架构 → 编码 → 测试。主理人只做编排，不代写任何成员的专业产出。",
+  "expertType": "team",
+  "agentName": "amazing-software-lead",
+  "teamInfo": {
+    "leadAgent": "amazing-software-lead",
+    "memberAgents": [
+      "amazing-software-product-manager",
+      "amazing-software-architect",
+      "amazing-software-engineer",
+      "amazing-software-qa-engineer"
+    ]
+  },
+  "members": [
+    {
+      "id": "amazing-software-lead",
+      "name": { "zh": "{{lead.name}}", "en": "{{lead.name_en}}" },
+      "profession": { "zh": "主理人（{{lead.profession}}）", "en": "Lead ({{lead.profession_en}})" },
+      "role": "lead"
+    },
+    {
+      "id": "amazing-software-product-manager",
+      "name": { "zh": "{{pm.name}}", "en": "{{pm.name_en}}" },
+      "profession": { "zh": "产品经理（{{pm.profession}}）", "en": "Product Manager ({{pm.profession_en}})" },
+      "role": "member"
+    },
+    {
+      "id": "amazing-software-architect",
+      "name": { "zh": "{{architect.name}}", "en": "{{architect.name_en}}" },
+      "profession": { "zh": "架构师（{{architect.profession}}）", "en": "Architect ({{architect.profession_en}})" },
+      "role": "member"
+    },
+    {
+      "id": "amazing-software-engineer",
+      "name": { "zh": "{{engineer.name}}", "en": "{{engineer.name_en}}" },
+      "profession": { "zh": "工程师（{{engineer.profession}}）", "en": "Engineer ({{engineer.profession_en}})" },
+      "role": "member"
+    },
+    {
+      "id": "amazing-software-qa-engineer",
+      "name": { "zh": "{{qa.name}}", "en": "{{qa.name_en}}" },
+      "profession": { "zh": "测试工程师（{{qa.profession}}）", "en": "QA Engineer ({{qa.profession_en}})" },
+      "role": "member"
+    }
+  ]
+}

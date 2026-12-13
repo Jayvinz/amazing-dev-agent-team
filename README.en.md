@@ -1,6 +1,6 @@
 # Amazing Software Team
 
-> One team definition, seven naming systems, four coding agents.
+> One team definition, seven naming systems, five coding agents.
 
 The same delivery SOP — **requirement → PRD → architecture → code → test** — packaged for CodeBuddy, Claude Code, opencode and omp, with the team's names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
 
@@ -84,7 +84,7 @@ The more vivid the character, the more likely the model also absorbs the **flaws
 
 What actually holds the line is not the prompt sentence about tone — it is **the SOP**: every role has a named artifact and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing `docs/test-report.md`. Personas change the voice, not the process.
 
-## Four platforms
+## Five platforms
 
 | Platform | Agent directory | Orchestration model | Why the lead can't code it itself |
 |----------|-----------------|---------------------|-----------------------------------|
@@ -92,6 +92,7 @@ What actually holds the line is not the prompt sentence about tone — it is **t
 | Claude Code | `~/.claude/agents/` | Team primitives (experimental, needs `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`) | prompt discipline |
 | opencode | `~/.config/opencode/agents/` | primary + subagent | hard `permissions` limit |
 | omp | `~/.omp/agent/agents/` | task + `spawns` allowlist | no write/edit in its `tools` |
+| WorkBuddy | expert package (`marketplaces/experts/plugins/amazing-software-team/`) | Team primitives (same core as CodeBuddy) | prompt discipline |
 
 ## Install
 
@@ -114,7 +115,7 @@ Windows:
 
 | Flag | Meaning | Values | Default |
 |------|---------|--------|---------|
-| `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `omp` `all` | `all` |
+| `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `omp` `workbuddy` `all` | `all` |
 | `-P, --persona` | naming system | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
 | `-s, --scope` | user or project level | `user` `project` | `user` |
 | `-d, --dir` | explicit target directory | any path | — |
@@ -167,6 +168,7 @@ The team does not assemble itself on any message — point at the lead first.
 | Claude Code | `/agents`, or `claude --agent amazing-software-lead` | `amazing-software-lead` |
 | opencode | agent picker at the bottom, `/agents`, or `Shift+Tab` | **character name + role**, e.g. `乔峰（Lead）` |
 | omp | ask for `amazing-software-lead`; the main agent dispatches it via `task` | `amazing-software-lead` |
+| WorkBuddy | sidebar "专家" → 惊奇软件团队, then just talk (no naming needed) | the character name on the card, e.g. `乔峰` |
 
 To pin it as the default:
 - opencode: `"default_agent": "乔峰（Lead）"` in `opencode.json` (lead's name + role in the active naming system)
@@ -175,6 +177,30 @@ To pin it as the default:
 - omp: add one line to `AGENTS.md` — "hand multi-role dev work to amazing-software-lead"
 
 The other four members are never invoked by hand; the lead dispatches them.
+
+### WorkBuddy uses expert packages, not an agent directory
+
+On the other platforms the install is a handful of `.md` files in `agents/`. WorkBuddy only understands **expert packages**, so `-p workbuddy` produces a full package:
+
+```
+~/.workbuddy/plugins/marketplaces/experts/plugins/amazing-software-team/
+├── .codebuddy-plugin/plugin.json     <- team manifest: lead, and each member's name + role
+└── agents/*.md                       <- the five role definitions
+```
+
+Members in `plugin.json` carry both a character name and a role:
+
+```
+乔峰      Lead (Chief of the Beggars' Sect)
+黄蓉      Product Manager (Heir of Peach Blossom Island)
+张三丰    Architect (Founder of Wudang)
+郭靖      Engineer (Hero)
+扫地僧    QA Engineer (Sweeper of the Scripture Library)
+```
+
+**Restart WorkBuddy after installing** — it scans the expert marketplace on startup only. After the restart, "惊奇软件团队" appears under the 专家 entry in the left sidebar; open it and start working, no need to name the lead.
+
+The installer also adds the entry to the marketplace index (`marketplace.json`) and keeps a `.bak.<timestamp>` copy before touching it. WorkBuddy is user-level only; there is no project scope.
 
 ### On opencode all five roles use "character name + role"
 
@@ -215,12 +241,15 @@ Then just describe the work. The lead routes it:
 
 ### Installed but not taking effect?
 
-Get the paths right first — this is the easiest thing to get wrong:/n/n| Platform | User level | Project level |
+Get the paths right first — this is the easiest thing to get wrong:
+
+| Platform | User level | Project level |
 |---|---|---|
 | CodeBuddy | `~/.codebuddy/agents/` | `.codebuddy/agents/` |
 | Claude Code | `~/.claude/agents/` | `.claude/agents/` |
 | opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
 | omp | `~/.omp/agent/agents/` (note `agent` singular wrapping `agents`) | `.omp/agents/` |
+| WorkBuddy | expert package, not an agent dir: `~/.workbuddy/plugins/marketplaces/experts/plugins/amazing-software-team/` | not supported |
 
 opencode and omp have two traps each, all hit in practice:
 
@@ -254,12 +283,13 @@ personas/          seven naming systems: names and titles only, no methodology
   xiyou.yml
   honglou.yml
 roles/             five role methodologies: platform- and name-agnostic
-adapters/          four platform adapters
+adapters/          five platform adapters
   <platform>/
     meta.env         target directory (user / project)
     frontmatter.txt  per-role frontmatter, split by ###
     orchestration.md lead's platform mechanism section
     collab.md        members' reporting contract
+    plugin.json      workbuddy only: expert package manifest with names and roles
 bin/
   install.sh       bash renderer
   install.ps1      PowerShell renderer
@@ -273,7 +303,7 @@ Copy `personas/plain.yml`, change `id` and the five members' `name` / `professio
 
 `catchphrase` is required — the installer checks all five members before rendering and exits with an error if any is missing.
 
-## Why not 4 × 7 × 5 = 140 files
+## Why not 5 × 7 × 5 = 175 files
 
 Because nobody would dare edit it the next day. Each layer has one job: change methodology in `roles/`, add names in a `personas/*.yml`, add a platform under `adapters/`. Combinations come from rendering, not copying.
 

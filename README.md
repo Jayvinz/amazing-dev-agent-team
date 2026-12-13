@@ -1,14 +1,14 @@
 # 惊奇软件团队 · Amazing Software Team
 
-> 一套团队定义，七个名字体系，四个 coding agent。
+> 一套团队定义，七个名字体系，五个 coding agent。
 
-同一个软件开发 SOP —— **需求 → PRD → 架构 → 编码 → 测试** —— 装进 CodeBuddy、Claude Code、opencode、omp 四个平台，而且团队成员的称呼可以整套换掉：想要正经的就用「直白」，想要好玩就用「武侠」或「水浒」，想要模型最听话就用「传奇」。
+同一个软件开发 SOP —— **需求 → PRD → 架构 → 编码 → 测试** —— 装进 CodeBuddy、Claude Code、opencode、omp、WorkBuddy 五个平台，而且团队成员的称呼可以整套换掉：想要正经的就用「直白」，想要好玩就用「武侠」或「水浒」，想要模型最听话就用「传奇」。
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  roles/         五份角色方法论，与平台和名字都无关           │
 │  personas/      七套命名体系，只换名字不换职责               │
-│  adapters/      四平台适配层，只写真正不同的那部分           │
+│  adapters/      五平台适配层，只写真正不同的那部分           │
 │  bin/install.sh 渲染器：persona × platform → agent 文件      │
 └──────────────────────────────────────────────────────────────┘
 ```
@@ -93,7 +93,7 @@
 
 实际跑下来如果发现某个角色跑偏，先看它的 `catchphrase`——那句话是模型唯一能直接感受到的「态度」入口。
 
-## 四个平台
+## 五个平台
 
 | 平台 | agent 目录 | 编排范式 | 主理人为什么不会自己写代码 |
 |------|-----------|----------|--------------------------|
@@ -101,6 +101,7 @@
 | Claude Code | `~/.claude/agents/` | Team 原语（实验，需 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`） | 提示词约束 |
 | opencode | `~/.config/opencode/agents/` | primary + subagent | `permissions` 硬限制 |
 | omp | `~/.omp/agent/agents/` | task + `spawns` 白名单 | `tools` 里没有 write/edit |
+| WorkBuddy | 专家包（`marketplaces/experts/plugins/amazing-software-team/`） | Team 原语（与 CodeBuddy 同内核） | 提示词约束 |
 
 ## 安装
 
@@ -123,7 +124,7 @@ Windows：
 
 | 参数 | 含义 | 取值 | 默认 |
 |------|------|------|------|
-| `-p, --platform` | 目标平台 | `codebuddy` `claude` `opencode` `omp` `all` | `all` |
+| `-p, --platform` | 目标平台 | `codebuddy` `claude` `opencode` `omp` `workbuddy` `all` | `all` |
 | `-P, --persona` | 命名体系 | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
 | `-s, --scope` | 装到用户级还是项目级 | `user` `project` | `user` |
 | `-d, --dir` | 直接指定目标目录 | 任意路径 | — |
@@ -178,12 +179,37 @@ cd your-project
 | Claude Code | `/agents` 选，或 `claude --agent amazing-software-lead` | `amazing-software-lead` |
 | opencode | 底部 agent 选择器，或 `/agents`、`Shift+Tab` | **花名＋职位简称**，如 `乔峰（Lead）` |
 | omp | 说「用 amazing-software-lead 处理这个需求」，主 agent 用 `task` 拉起它 | `amazing-software-lead` |
+| WorkBuddy | 左侧「专家」→「惊奇软件团队」，直接开聊（无需点名） | 卡片上的花名，如 `乔峰` |
 
 想固定成默认：
 - opencode：`opencode.json` 里加 `"default_agent": "乔峰（Lead）"`（写当前体系的主理人花名＋简称）
 - CodeBuddy：项目级 `.codebuddy/settings.json` 里 `{"agent": "amazing-software-lead"}`
 - Claude Code：`~/.claude/settings.json` 里 `{"agent": "amazing-software-lead"}`
 - omp：项目根 `AGENTS.md` 写一句「多角色开发任务交给 amazing-software-lead」
+
+### WorkBuddy 是专家包，不是 agent 目录
+
+其余平台装完是一堆 `.md` 落在 `agents/` 里，WorkBuddy 不一样：它只认**专家包**。所以 `-p workbuddy` 生成的是一个完整包：
+
+```
+~/.workbuddy/plugins/marketplaces/experts/plugins/amazing-software-team/
+├── .codebuddy-plugin/plugin.json     ← 团队清单：谁是主理人、五个成员的花名与岗位
+└── agents/*.md                       ← 五份角色定义
+```
+
+`plugin.json` 里的成员是「花名 + 岗位」：
+
+```
+乔峰      主理人（丐帮帮主）
+黄蓉      产品经理（桃花岛主之女）
+张三丰    架构师（武当开山祖师）
+郭靖      工程师（大侠）
+扫地僧    测试工程师（藏经阁扫地者）
+```
+
+装完要**重启 WorkBuddy**，它只在启动时扫描专家市场。重启后在左侧「专家」里就能看到「惊奇软件团队」，点进去直接派活，不用像其他平台那样点名主理人。
+
+安装脚本会顺手把这条注册进专家市场索引（`marketplace.json`），改动前会留一份 `.bak.<时间戳>` 备份。WorkBuddy 只有用户级，没有项目级。
 
 ### opencode 上五个角色都用「花名＋职位简称」
 
@@ -246,6 +272,7 @@ opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent am
 | Claude Code | `~/.claude/agents/` | `.claude/agents/` |
 | opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
 | omp | `~/.omp/agent/agents/`（注意是 `agent` 单数套 `agents`） | `.omp/agents/` |
+| WorkBuddy | 专家包，不是 agent 目录：`~/.workbuddy/plugins/marketplaces/experts/plugins/amazing-software-team/` | 不支持 |
 
 opencode 和 omp 有两个坑，都遇到过：
 
@@ -284,12 +311,13 @@ roles/             五份角色方法论，与平台、名字无关
   amazing-software-architect.md
   amazing-software-engineer.md
   amazing-software-qa-engineer.md
-adapters/          四平台适配层
-  codebuddy/  claude/  opencode/  omp/
+adapters/          五平台适配层
+  codebuddy/  claude/  opencode/  omp/  workbuddy/
     meta.env         目标目录（user / project）
     frontmatter.txt  五个角色的 frontmatter，### 分节
     orchestration.md 主理人的平台机制段
     collab.md        成员的回传约定
+    plugin.json      仅 workbuddy：专家包清单，含成员花名与岗位
 bin/
   install.sh       bash 渲染器
   install.ps1      PowerShell 渲染器
@@ -303,7 +331,7 @@ bin/
 
 `catchphrase` 是必填的——安装脚本渲染前会检查五个成员是否都有，缺一个就报错退出。
 
-## 为什么不是 4 × 7 × 5 = 140 份文件
+## 为什么不是 5 × 7 × 5 = 175 份文件
 
 因为那样第二天就没人敢改了。这里三层各自单一职责：
 

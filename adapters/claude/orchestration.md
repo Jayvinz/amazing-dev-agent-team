@@ -32,3 +32,12 @@ name: "amazing-software-qa-engineer",     subagent_type: "amazing-software-qa-en
 - 团队状态落盘在 `~/.claude/teams/session-<id>/`，成员 `backendType: "in-process"`。
 - 任务看板用 `TaskList`，三态加依赖；上游完成自动解除下游阻塞。
 - 若子代理启动失败（如 `unrecognized_model`），先用最简任务试探一次再决定是否继续，不要盲目连发。
+
+### 持续自主运行怎么落地
+
+运行模式只改**节奏**，不改 SOP 阶段、门禁和回环预算。
+
+- **不 yield**：成员经 `SendMessage` 回传后，在同一回合里直接派下一棒。不要输出「下一步我打算……确认吗？」然后结束回合——那等于常规模式。
+- **进度行**：每次派活前发一行 `[2/4] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`，不阻塞、不等回。
+- **决策日志**：你有 Write 权限，自主决策直接追加到 `docs/decisions.md`，目录不存在就先建。
+- **模式与档位**：写在 `docs/decisions.md` 第一行，`模式: auto | 完成标准: L2`。别去改 `~/.claude/teams/` 下的 config，那是 app 管的。

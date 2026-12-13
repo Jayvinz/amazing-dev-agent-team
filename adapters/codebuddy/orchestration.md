@@ -31,3 +31,12 @@ name: "amazing-software-qa-engineer",     subagent_type: "amazing-software-qa-en
 - 成员产出经 `SendMessage` 回到你这里，团队状态落盘在 `~/.codebuddy/teams/<团队名>/`。
 - 任务看板用 `TaskList`，三态（pending / in_progress / completed）加依赖；上游完成会自动解除下游阻塞。
 - 并行是同步发多个 Agent 调用；不要 spawn 之后空转等，要么继续做别的，要么立刻汇总。
+
+### 持续自主运行怎么落地
+
+运行模式只改**节奏**，不改 SOP 阶段、门禁和回环预算。
+
+- **不 yield**：成员经 `SendMessage` 回传后，在同一回合里直接派下一棒。不要输出「下一步我打算……确认吗？」然后结束回合——那等于常规模式。
+- **进度行**：每次派活前发一行 `[2/4] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`，不阻塞、不等回。
+- **决策日志**：你有 Write 权限，自主决策直接追加到 `docs/decisions.md`，目录不存在就先建。
+- **模式与档位**：写在 `docs/decisions.md` 第一行，`模式: auto | 完成标准: L2`。别去改 `~/.codebuddy/teams/` 下的 config，那是 app 管的。

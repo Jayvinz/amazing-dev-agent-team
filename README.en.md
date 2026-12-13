@@ -180,6 +180,29 @@ To pin it as the default:
 
 The other four members are never invoked by hand; the lead dispatches them.
 
+### Two run modes: normal / auto
+
+The default is **normal mode**: after each stage the lead reports and suggests the next step, then waits for you. Good when the requirements are still moving and you want a say in every step.
+
+For complex or long-running work there is **auto mode**: the lead decides non-critical questions itself, logs them to `docs/decisions.md`, and keeps dispatching stage after stage until the agreed completion level is met.
+
+| | normal | auto |
+|---|---|---|
+| Between stages | stops and waits | one progress line, then dispatches the next stage |
+| Technical detail | offers options | decides, logs it |
+| Deleting files / push / release / global install / missing credentials | asks | **still asks** |
+| Finishing | when you are satisfied | when the agreed level is met |
+
+Activating it asks for the **completion level** in the same breath, with three suggestions — or you can write your own acceptance criteria:
+
+- `L1 runnable`: builds and starts, main flow works by hand, zero P0
+- `L2 deliverable` (default): plus automated tests for the main flow all green, graded known issues, full file list
+- `L3 shippable`: plus edge and error handling, externalized config and secrets, README and deploy notes, regression script
+
+**The lead offers auto mode on its own** — but only when the task is multi-stage, the requirements are clear enough, or you have already been interrupted several times for non-critical questions. It will not nag you on quick jobs.
+
+Say "stop" or "back to normal" to drop out; say "take it to shippable" to raise the level without redoing finished work.
+
 ### WorkBuddy needs an expert package, in one specific place
 
 On the other platforms the install is a handful of `.md` files in `agents/`. WorkBuddy only understands **expert packages**, and they **must** live under `marketplaces/my-experts/plugins/` — anywhere else is invisible to the scanner, even with a marketplace entry (that is the app's rule, not our choice).

@@ -165,9 +165,14 @@ frontmatter_for() {
   ' "$file"
 }
 
-# WorkBuddy only detects experts placed under marketplaces/my-experts/plugins —
-# a package dropped anywhere else is invisible to the Expert Center, even with a
-# marketplace entry. The app builds this index itself, so create it when absent.
+# Custom experts live in marketplaces/my-experts and are scanned through a
+# dedicated channel, not through known_marketplaces.json: the app's
+# CustomExpertRepo reads that directory's marketplace.json plugins[] directly
+# (`[CustomExpertRepo] scanCustomExperts: done experts=N hits=N` in
+# ~/.workbuddy/logs/daemon.log). marketplaces/experts is the *other* market —
+# builtin/official experts — so a custom package dropped there is ignored.
+# If the index is missing the app reports experts=0 and the Expert Center looks
+# empty, which is why this function creates it on a clean machine.
 register_workbuddy_marketplace() {
   local dir="$HOME/.workbuddy/plugins/marketplaces/my-experts"
   local mf="$dir/.codebuddy-plugin/marketplace.json"
@@ -409,7 +414,7 @@ for p in $targets; do
     staged=""
   fi
 
-  # WorkBuddy only detects experts under marketplaces/my-experts/plugins, and a
+  # Custom experts are scanned from marketplaces/my-experts, and a
   # team package needs more than agents: manifest, settings.json, avatars, README.
   if [ "$p" = "workbuddy" ]; then
     case "$outdir" in

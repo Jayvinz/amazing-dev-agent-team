@@ -187,9 +187,12 @@ if ($Platform -eq 'all') {
 
 if ($script:targets.Count -eq 0) { throw 'no target platform available' }
 
-# WorkBuddy only detects experts under marketplaces/my-experts/plugins - a
-# package anywhere else is invisible to the Expert Center. The app builds this
-# index itself, so create it when absent.
+# Custom experts live in marketplaces\my-experts and are scanned through a
+# dedicated channel, not through known_marketplaces.json: the app's
+# CustomExpertRepo reads that directory's marketplace.json plugins[] directly.
+# marketplaces\experts is the other market - builtin/official experts - so a
+# custom package dropped there is ignored. Creating the index when missing
+# matters: without it the app reports experts=0 and the Expert Center is empty.
 function Register-WorkBuddyMarketplace {
   $mf = Join-Path $env:USERPROFILE '.workbuddy\plugins\marketplaces\my-experts\.codebuddy-plugin\marketplace.json'
   $desc = 'A multi-role software delivery team: PRD, architecture, code, tests. Lead orchestrates only.'
@@ -360,7 +363,7 @@ foreach ($p in $script:targets) {
     }
   }
 
-  # WorkBuddy only detects experts under marketplaces/my-experts/plugins, and a
+  # WorkBuddy only scans marketplaces registered in known_marketplaces.json, and a
   # team package needs more than agents: manifest, settings.json, avatars, README.
   if ($p -eq 'workbuddy') {
     $trimmed = $outdir.TrimEnd('\', '/')

@@ -8,7 +8,9 @@ ROLES="amazing-dev-lead amazing-dev-product-manager amazing-dev-architect amazin
 ALL_PLATFORMS="codebuddy claude opencode codex workbuddy omp"
 
 PLATFORM="${AST_PLATFORM:-all}"
-PERSONA="${AST_PERSONA:-plain}"
+# The shipped default; --list marks this one, not whatever the env happens to say.
+DEFAULT_PERSONA=wuxia
+PERSONA="${AST_PERSONA:-$DEFAULT_PERSONA}"
 SCOPE="user"
 DRY_RUN=0
 UNINSTALL=0
@@ -35,7 +37,7 @@ amazing-dev-team installer
 Usage: bin/install.sh [options]
 
   -p, --platform <name>   codebuddy | claude | opencode | codex | workbuddy | omp | all   (default: all)
-  -P, --persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
+  -P, --persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: wuxia)
   -s, --scope <scope>     user | project                              (default: user)
   -d, --dir <path>        explicit target directory (overrides scope)
   -n, --dry-run           print what would be written, write nothing
@@ -73,7 +75,9 @@ if [ "${LIST:-0}" = "1" ]; then
   for f in "$REPO_ROOT"/personas/*.yml; do
     id="$(basename "$f" .yml)"
     zh="$(awk -F'"' '/^  zh:/{print $2; exit}' "$f")"
-    say "  $(printf '%-10s' "$id") $zh"
+    mark=""
+    [ "$id" = "$DEFAULT_PERSONA" ] && mark="  (default)"
+    say "  $(printf '%-10s' "$id") $zh$mark"
   done
   say ""
   say "platforms:"

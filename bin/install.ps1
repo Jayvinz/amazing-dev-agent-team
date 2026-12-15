@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
   [string]$Platform = $(if ($env:AST_PLATFORM) { $env:AST_PLATFORM } else { 'all' }),
-  [string]$Persona  = $(if ($env:AST_PERSONA)  { $env:AST_PERSONA }  else { 'plain' }),
+  [string]$Persona  = $(if ($env:AST_PERSONA)  { $env:AST_PERSONA }  else { '' }),
   [string]$Scope    = $(if ($env:AST_SCOPE)    { $env:AST_SCOPE }    else { 'user' }),
   [string]$Dir      = '',
   [switch]$DryRun,
@@ -13,6 +13,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# The shipped default: used when neither -Persona nor AST_PERSONA says otherwise,
+# and the only entry --list marks as "(default)".
+$DefaultPersona = 'wuxia'
+if (-not $Persona) { $Persona = $DefaultPersona }
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $Roles = @('amazing-dev-lead','amazing-dev-product-manager','amazing-dev-architect','amazing-dev-engineer','amazing-dev-qa-engineer')
 $AllPlatforms = @('codebuddy','claude','opencode','codex','workbuddy','omp')
@@ -26,7 +30,7 @@ amazing-dev-team installer
 Usage: bin\install.ps1 [options]
 
   -Platform <name>   codebuddy | claude | opencode | codex | workbuddy | omp | all   (default: all)
-  -Persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
+  -Persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: wuxia)
   -Scope <scope>     user | project                              (default: user)
   -Dir <path>        explicit target directory (overrides scope)
   -DryRun            print what would be written, write nothing
@@ -51,7 +55,8 @@ if ($List) {
   Get-ChildItem (Join-Path $RepoRoot 'personas') -Filter *.yml | Sort-Object Name | ForEach-Object {
     $id = $_.BaseName
     $zh = (Select-String -Path $_.FullName -Pattern '^  zh: "(.*)"' | Select-Object -First 1).Matches[0].Groups[1].Value
-    Write-Say ("  {0,-10} {1}" -f $id, $zh)
+    $mark = if ($id -eq $DefaultPersona) { '  (default)' } else { '' }
+    Write-Say ("  {0,-10} {1}{2}" -f $id, $zh, $mark)
   }
   Write-Say ''
   Write-Say 'platforms:'
@@ -457,6 +462,9 @@ foreach ($p in $script:targets) {
   if ($p -eq 'workbuddy') {
     $trimmed = $outdir.TrimEnd('\', '/')
     $pkg = if ($trimmed -match '\\agents$') { Split-Path $trimmed -Parent } else { $trimmed }
+    # Defined before the dry-run branch: it previews the avatar overlay, and
+    # leaving the assignment in the write branch only made -DryRun throw.
+    $adapter = Join-Path $RepoRoot 'adapters/workbuddy'
     $manifest = Join-Path $pkg '.codebuddy-plugin\plugin.json'
     if ($DryRun) {
       Write-Say "  would write $manifest"
@@ -475,7 +483,6 @@ foreach ($p in $script:targets) {
       [IO.File]::WriteAllText($manifest, $rendered, (New-Object Text.UTF8Encoding($false)))
       Write-Say "  wrote $manifest"
 
-      $adapter = Join-Path $RepoRoot 'adapters/workbuddy'
       Copy-Item (Join-Path $adapter 'settings.json') (Join-Path $pkg 'settings.json') -Force
       Write-Say "  wrote $pkg\settings.json"
       $avatars = Join-Path $pkg 'avatars'

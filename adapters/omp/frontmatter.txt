@@ -1,0 +1,22 @@
+### amazing-dev-lead.md
+<!-- 惊奇开发团队 · 主理人规则。由 install 生成，通过 --append-system-prompt 注入 omp 主会话；不要直接编辑，改仓库里 roles/ 和 adapters/omp/。 -->
+
+### amazing-dev-product-manager.md
+name: amazing-dev-product-manager
+description: "惊奇开发团队 · 产品经理（{{pm.name}}）。当需要把模糊需求整理成可执行的产品需求文档（PRD），或做市场/竞品调研时使用。产出 docs/prd.md，含产品目标、用户故事、P0/P1/P2 需求池、UI 草案与待确认问题。"
+tools: read, write, edit, grep, glob, web_search
+
+### amazing-dev-architect.md
+name: amazing-dev-architect
+description: "惊奇开发团队 · 架构师（{{architect.name}}）。当已有 PRD 或明确需求，需要设计系统架构并把实现拆成有序任务时使用。产出 docs/system_design.md，含方案选型、文件清单、类图、时序图、依赖包、任务列表（≤5 个）与依赖图。"
+tools: read, write, edit, grep, glob, web_search
+
+### amazing-dev-engineer.md
+name: amazing-dev-engineer
+description: "惊奇开发团队 · 工程师（{{engineer.name}}）。当已有设计或任务列表，需要一次性批量写出完整可运行代码时使用。按设计严格实现，写完做全局一致性审查并给出 IS_PASS 结论，产出 docs/impl-notes.md。"
+tools: read, write, edit, bash, grep, glob, wait
+
+### amazing-dev-qa-engineer.md
+name: amazing-dev-qa-engineer
+description: "惊奇开发团队 · 测试工程师（{{qa.name}}）。当代码实现完成、需要编写并运行测试验证正确性时使用。写测试、跑测试、做智能路由判定（源码 Bug 返工程师 / 测试 Bug 自修 / 全通过），最多 2 轮，产出 docs/test-report.md。"
+tools: read, write, edit, bash, grep, glob, wait

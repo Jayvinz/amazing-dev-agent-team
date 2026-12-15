@@ -2,7 +2,7 @@
 
 > A software dev team that runs inside your coding agent: one agent team, five roles, one SOP.
 
-**The selling point is the team, not a pile of prompt templates.** A lead dispatches, a PM writes the PRD, an architect breaks down tasks, an engineer writes code, and QA signs off — every role in the SOP (**requirement → PRD → architecture → code → test**) has a named output on disk and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing test report. The same team drops into CodeBuddy, Claude Code, opencode, Codex and WorkBuddy, with names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
+**The selling point is the team, not a pile of prompt templates.** A lead dispatches, a PM writes the PRD, an architect breaks down tasks, an engineer writes code, and QA signs off — every role in the SOP (**requirement → PRD → architecture → code → test**) has a named output on disk and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing test report. The same team drops into CodeBuddy, Claude Code, opencode, Codex, omp and WorkBuddy, with names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
 
 [中文说明](README.zh.md)
 
@@ -84,7 +84,7 @@ The more vivid the character, the more likely the model also absorbs the **flaws
 
 What actually holds the line is not the prompt sentence about tone — it is **the SOP**: every role has a named artifact and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing `docs/test-report.md`. Personas change the voice, not the process.
 
-## Five platforms
+## Six platforms
 
 | Platform | Agent directory | Orchestration model | Why the lead can't code it itself |
 |----------|-----------------|---------------------|-----------------------------------|
@@ -92,6 +92,7 @@ What actually holds the line is not the prompt sentence about tone — it is **t
 | Claude Code | `~/.claude/agents/` | Team primitives (experimental, needs `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`) | prompt discipline |
 | opencode | `~/.config/opencode/agents/` | primary + subagent | hard `permissions` limit |
 | Codex | `~/.codex/agents/` (TOML) + `~/.codex/amazing-dev-lead.md` | injected main session + named subagents | prompt discipline |
+| omp | `~/.omp/agent/agents/` + `~/.omp/agent/amazing-dev-lead.md` | injected main session + named task agents | prompt discipline |
 | WorkBuddy | expert package (`marketplaces/my-experts/plugins/amazing-dev-team/`) | Team primitives (same core as CodeBuddy) | prompt discipline |
 
 ## Install
@@ -115,7 +116,7 @@ Windows:
 
 | Flag | Meaning | Values | Default |
 |------|---------|--------|---------|
-| `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `codex` `workbuddy` `all` | `all` |
+| `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `codex` `workbuddy` `omp` `all` | `all` |
 | `-P, --persona` | naming system | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
 | `-s, --scope` | user or project level | `user` `project` | `user` |
 | `-d, --dir` | explicit target directory | any path | — |
@@ -170,6 +171,7 @@ The team does not assemble itself on any message — point at the lead first.
 | Claude Code | `claude --agent amazing-dev-lead` (the whole session becomes the lead) | `amazing-dev-lead` |
 | opencode | agent picker at the bottom, `/agents`, or `Shift+Tab` | **character name + role**, e.g. `乔峰（Lead）` |
 | Codex | inject at launch: `codex -s workspace-write -c 'model_instructions_file="<home>/.codex/amazing-dev-lead.md"'` | no ID — the main session *is* the lead |
+| omp | inject at launch: `omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md` | no ID — the main session *is* the lead |
 | WorkBuddy | sidebar "专家" → 惊奇开发团队, then just talk (no naming needed) | the character name on the card, e.g. `乔峰` |
 
 To pin it as the default:
@@ -274,6 +276,27 @@ Five differences worth knowing:
 3. **Naming an agent requires `fork_context: false`.** `spawn_agent` forks full history by default, and the child inherits the parent's agent_type; passing `agent_type` then fails with `Full-history forked agents inherit the parent agent type`.
 4. **The default sandbox is read-only**, so without `-s workspace-write` even the members cannot write files and `docs/` ends up empty.
 5. **Project-level `.codex/agents/` does not take effect outside a git repo.** Tested: drop the TOMLs into an empty directory and the main session cannot resolve those names, only anonymous child threads. The installer defaults to user level; for project level, `git init` that directory first.
+
+### omp: same shape as Codex, with a real shell
+
+omp has no primary-agent slot either — its agents are task agents that only the main session can name. So the lead is injected the same way:
+
+```
+~/.omp/agent/amazing-dev-lead.md        lead rules (orchestration + roles/lead)
+~/.omp/agent/agents/amazing-dev-*.md    the four members: YAML frontmatter + role body
+```
+
+```bash
+omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md
+```
+
+Three differences from Codex:
+
+1. **Members have `bash`.** Engineer and QA get the shell in their `tools` list, so they can run builds and tests themselves instead of handing commands back to the lead.
+2. **Nested delegation is off by default** (`task.maxRecursionDepth=1`), matching "only the lead dispatches" without any configuration.
+3. **Subagents do not receive `AGENTS.md`.** The docs are explicit: they get `RULES.md` and `CLAUDE.md`, not `AGENTS.md`. If a project rule must bind the members too, put it in `RULES.md` — that one is passed down.
+
+The installer prints the exact launch command after installing, because omitting the flag silently gives you a plain coding assistant instead of the team lead.
 
 ### WorkBuddy needs an expert package, in one specific place
 
@@ -381,6 +404,7 @@ Get the paths right first — this is the easiest thing to get wrong:
 | Claude Code | `~/.claude/agents/` | `.claude/agents/` |
 | opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
 | Codex | `~/.codex/agents/` (TOML) + `~/.codex/amazing-dev-lead.md` | `.codex/agents/` (needs `git init`) |
+| omp | `~/.omp/agent/agents/` + `~/.omp/agent/amazing-dev-lead.md` | `.omp/agents/` + `.omp/amazing-dev-lead.md` |
 | WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/` (package must sit under my-experts) | not supported |
 
 opencode has two traps, both hit in practice:
@@ -411,7 +435,7 @@ personas/          seven naming systems: names and titles only, no methodology
   xiyou.yml
   honglou.yml
 roles/             five role methodologies: platform- and name-agnostic
-adapters/          five platform adapters
+adapters/          six platform adapters
   <platform>/
     meta.env         target directory (user / project)
     frontmatter.txt  per-role frontmatter, split by ###
@@ -431,7 +455,7 @@ Copy `personas/plain.yml`, change `id` and the five members' `name` / `professio
 
 `catchphrase` is required — the installer checks all five members before rendering and exits with an error if any is missing.
 
-## Why not 4 × 7 × 5 = 140 files
+## Why not 6 × 7 × 5 = 210 files
 
 Because nobody would dare edit it the next day. Each layer has one job: change methodology in `roles/`, add names in a `personas/*.yml`, add a platform under `adapters/`. Combinations come from rendering, not copying.
 

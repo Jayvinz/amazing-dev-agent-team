@@ -5,7 +5,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ROLES="amazing-dev-lead amazing-dev-product-manager amazing-dev-architect amazing-dev-engineer amazing-dev-qa-engineer"
-ALL_PLATFORMS="codebuddy claude opencode codex workbuddy"
+ALL_PLATFORMS="codebuddy claude opencode codex workbuddy omp"
 
 PLATFORM="${AST_PLATFORM:-all}"
 PERSONA="${AST_PERSONA:-plain}"
@@ -34,7 +34,7 @@ amazing-dev-team installer
 
 Usage: bin/install.sh [options]
 
-  -p, --platform <name>   codebuddy | claude | opencode | codex | workbuddy | all   (default: all)
+  -p, --platform <name>   codebuddy | claude | opencode | codex | workbuddy | omp | all   (default: all)
   -P, --persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
   -s, --scope <scope>     user | project                              (default: user)
   -d, --dir <path>        explicit target directory (overrides scope)
@@ -279,11 +279,26 @@ unregister_workbuddy_marketplace() {
   say "  marketplace: removed amazing-dev-team (backup kept beside the index)"
 }
 
+# Where the lead's prompt file lives. Platforms with LEAD_ROOT (codex, omp) read
+# it one level above their agents directory, so that is where we write it. A
+# multi-platform preview with -d already gives each platform its own
+# subdirectory, and the lead has to stay inside it: both LEAD_ROOT platforms
+# resolve to the same parent otherwise, and the second one silently overwrites
+# the first one's rules.
+lead_path_dir() {
+  local outdir="$1"
+  if [ -n "$CUSTOM_DIR" ] && [ "$(printf '%s' "$targets" | wc -w | tr -d ' ')" -gt 1 ]; then
+    printf '%s' "$outdir"
+  else
+    printf '%s' "$(dirname "$outdir")"
+  fi
+}
+
 resolve_dir() {
   local platform="$1" meta="$REPO_ROOT/adapters/$1/meta.env"
   if [ -n "$CUSTOM_DIR" ]; then
     # With more than one target, give each platform its own subdirectory —
-    # otherwise four adapters would overwrite each other in the same place.
+    # otherwise six adapters would overwrite each other in the same place.
     local base
     if [ "$(printf '%s' "$targets" | wc -w | tr -d ' ')" -gt 1 ]; then
       base="$CUSTOM_DIR/$platform"
@@ -334,6 +349,7 @@ platform_available() {
     opencode)  [ -d "$HOME/.config/opencode" ] ;;
     codex)     [ -d "$HOME/.codex" ] ;;
     workbuddy) [ -d "$HOME/.workbuddy" ] ;;
+    omp)       [ -d "$HOME/.omp" ] ;;
     *)         return 1 ;;
   esac
 }
@@ -381,7 +397,7 @@ for p in $targets; do
     for role in $ROLES; do
       u_file="$outdir/$role.$u_ext"
       if [ "$role" = "amazing-dev-lead" ] && [ -n "$u_lead_root" ]; then
-        u_file="$(dirname "$outdir")/$role.$u_lead_ext"
+        u_file="$(lead_path_dir "$outdir")/$role.$u_lead_ext"
       fi
       if [ -f "$u_file" ]; then
         if [ "$DRY_RUN" = "1" ]; then say "  would remove $u_file"
@@ -426,6 +442,7 @@ for p in $targets; do
   ext="$(meta_get EXT md)"
   lead_ext="$(meta_get LEAD_EXT "$ext")"
   fmt="$(meta_get FORMAT yaml)"
+  lead_fmt="$(meta_get LEAD_FORMAT "$fmt")"
   footer_file="$(meta_get FOOTER "")"
   footer_ext="$(meta_get FOOTER_EXT "$ext")"
   lead_root="$(meta_get LEAD_ROOT "")"
@@ -433,9 +450,12 @@ for p in $targets; do
   staged=""
   [ "$DRY_RUN" = "1" ] || staged="$(mktemp -d)"
   for role in $ROLES; do
-    role_ext="$ext"; role_dir="$outdir"
+    role_ext="$ext"; role_dir="$outdir"; role_fmt="$fmt"
     if [ "$role" = "amazing-dev-lead" ] && [ -n "$lead_root" ]; then
-      role_ext="$lead_ext"; role_dir="$(dirname "$outdir")"
+      # omp puts the lead's prompt file one level up (it is injected with
+      # --append-system-prompt), and that file must be plain Markdown rather
+      # than a YAML-frontmatter agent definition.
+      role_ext="$lead_ext"; role_dir="$(lead_path_dir "$outdir")"; role_fmt="$lead_fmt"
     fi
     fm="$(frontmatter_for "$fm_file" "$role.$role_ext")"
     [ -n "$fm" ] || die "no frontmatter for $role.$role_ext in $p adapter"
@@ -447,7 +467,7 @@ for p in $targets; do
       body="$body"$'\n\n'"$(cat "$REPO_ROOT/adapters/$p/collab.md")"
     fi
 
-    if [ "$fmt" = "raw" ]; then
+    if [ "$role_fmt" = "raw" ]; then
       content="$fm"$'\n\n'"$body"$'\n'
       if [ -n "$footer_file" ] && [ "$role_ext" = "$footer_ext" ] &&
          [ -f "$REPO_ROOT/adapters/$p/$footer_file" ]; then
@@ -475,7 +495,7 @@ for p in $targets; do
     for role in $ROLES; do
       role_ext="$ext"; role_dir="$outdir"
       if [ "$role" = "amazing-dev-lead" ] && [ -n "$lead_root" ]; then
-        role_ext="$lead_ext"; role_dir="$(dirname "$outdir")"
+        role_ext="$lead_ext"; role_dir="$(lead_path_dir "$outdir")"
       fi
       mv "$staged/$role.$role_ext" "$role_dir/$role.$role_ext"
       say "  wrote $role_dir/$role.$role_ext"
@@ -534,6 +554,24 @@ done
 
 say ""
 if [ "$DRY_RUN" = "1" ]; then say "dry run: nothing written"; else say "done. persona=$PERSONA"; fi
+
+# omp has no primary-agent concept: the lead is a prompt file injected at
+# launch. Print the command so "installed but not in character" cannot happen.
+if [ "$DRY_RUN" != "1" ] && [ "$UNINSTALL" != "1" ]; then
+  for p in $targets; do
+    if [ "$p" = "omp" ]; then
+      omp_dir="$(resolve_dir omp)"
+      omp_lead="$(lead_path_dir "$omp_dir")"
+      # Git Bash hands out /c/Users/... paths, which mean nothing to omp when
+      # the command is pasted into PowerShell. omp expands ~ itself, so a
+      # home-relative path is the one form that works in both shells.
+      if [ "${omp_lead#"$HOME"/}" != "$omp_lead" ]; then
+        omp_lead="~/${omp_lead#"$HOME"/}"
+      fi
+      printf '\nomp: start the team lead with\n  omp --append-system-prompt %s/amazing-dev-lead.md\n' "$omp_lead"
+    fi
+  done
+fi
 
 # Two platforms have a second directory that silently shadows the real one.
 # A leftover there makes the install look like a no-op, so warn instead of

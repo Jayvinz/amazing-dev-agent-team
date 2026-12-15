@@ -5,7 +5,7 @@
 > 2026-12-13。这份文档只记一件事：**包明明写对了，WorkBuddy 的专家中心为什么不显示它。**
 > 每条都标了「现象 → 根因 → 判据 → 修法」，判据都是能直接跑的命令，不是猜。
 
-WorkBuddy 和 CodeBuddy 同内核（`TeamCreate` / `Agent` / `SendMessage` / `TaskList`），但在装包这一步它比另外四个平台都挑剔：**别人只认文件，它认一套带索引的市场结构。** 前面四个平台装错了顶多某个 agent 不出现，WorkBuddy 装错了是整个专家中心空白。
+WorkBuddy 和 CodeBuddy 同内核（`TeamCreate` / `Agent` / `SendMessage` / `TaskList`），但在装包这一步它比另外五个平台都挑剔：**别人只认文件，它认一套带索引的市场结构。** 前面五个平台装错了顶多某个 agent 不出现，WorkBuddy 装错了是整个专家中心空白。
 
 ---
 

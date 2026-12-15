@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $Roles = @('amazing-dev-lead','amazing-dev-product-manager','amazing-dev-architect','amazing-dev-engineer','amazing-dev-qa-engineer')
-$AllPlatforms = @('codebuddy','claude','opencode','codex','workbuddy')
+$AllPlatforms = @('codebuddy','claude','opencode','codex','workbuddy','omp')
 
 function Write-Say([string]$msg) { Write-Host $msg }
 
@@ -25,7 +25,7 @@ amazing-dev-team installer
 
 Usage: bin\install.ps1 [options]
 
-  -Platform <name>   codebuddy | claude | opencode | codex | workbuddy | all   (default: all)
+  -Platform <name>   codebuddy | claude | opencode | codex | workbuddy | omp | all   (default: all)
   -Persona <name>    plain | wuxia | legend | sanguo | shuihu | xiyou | honglou  (default: plain)
   -Scope <scope>     user | project                              (default: user)
   -Dir <path>        explicit target directory (overrides scope)
@@ -172,6 +172,16 @@ function Get-MetaValue([string]$file, [string]$key) {
   return ''
 }
 
+function Get-LeadDir([string]$outdir) {
+  # Platforms with LEAD_ROOT (codex, omp) keep the lead one level above their
+  # agents directory. In a multi-platform preview each platform already has its
+  # own subdirectory, and the lead must stay inside it - otherwise both
+  # LEAD_ROOT platforms resolve to the same parent and the second silently
+  # overwrites the first one's rules.
+  if ($Dir -and $script:targets.Count -gt 1) { return $outdir }
+  return (Split-Path -Parent $outdir)
+}
+
 function Resolve-Target([string]$platform) {
   if ($Dir) {
     # With more than one target, give each platform its own subdirectory.
@@ -209,6 +219,7 @@ function Test-PlatformAvailable([string]$p) {
     'opencode'  { return (Test-Path (Join-Path $env:USERPROFILE '.config/opencode')) }
     'codex'     { return (Test-Path (Join-Path $env:USERPROFILE '.codex')) }
     'workbuddy' { return (Test-Path (Join-Path $env:USERPROFILE '.workbuddy')) }
+    'omp'       { return (Test-Path (Join-Path $env:USERPROFILE '.omp')) }
     default     { return $false }
   }
 }
@@ -236,8 +247,10 @@ function Register-WorkBuddyMarketplace {
   $desc = 'A multi-role software delivery team: PRD, architecture, code, tests. Lead orchestrates only.'
 
   if (-not (Test-Path $mf)) {
-    $dir = Split-Path $mf -Parent
-    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+    # Not $dir: PowerShell is case-insensitive, so that would clobber the -Dir
+    # parameter and send every later platform into this marketplace folder.
+    $mfDir = Split-Path $mf -Parent
+    if (-not (Test-Path $mfDir)) { New-Item -ItemType Directory -Path $mfDir -Force | Out-Null }
     $initial = @(
       '{',
       '  "name": "my-experts",',
@@ -329,6 +342,7 @@ foreach ($p in $script:targets) {
   $ext      = Get-Meta 'EXT' 'md'
   $leadExt  = Get-Meta 'LEAD_EXT' $ext
   $fmt      = Get-Meta 'FORMAT' 'yaml'
+  $leadFmt  = Get-Meta 'LEAD_FORMAT' $fmt
   $footerF  = Get-Meta 'FOOTER' ''
   $footerEx = Get-Meta 'FOOTER_EXT' $ext
   $leadRoot = Get-Meta 'LEAD_ROOT' ''
@@ -340,7 +354,7 @@ foreach ($p in $script:targets) {
     foreach ($role in $Roles) {
       $uExt = $ext; $uDir = $outdir
       if ($role -eq 'amazing-dev-lead' -and $leadRoot) {
-        $uExt = $leadExt; $uDir = Split-Path -Parent $outdir
+        $uExt = $leadExt; $uDir = Get-LeadDir $outdir
       }
       $f = Join-Path $uDir "$role.$uExt"
       if (Test-Path $f) {
@@ -383,9 +397,11 @@ foreach ($p in $script:targets) {
   $pending = @()
 
   foreach ($role in $Roles) {
-    $roleExt = $ext; $roleDir = $outdir
+    $roleExt = $ext; $roleDir = $outdir; $roleFmt = $fmt
     if ($role -eq 'amazing-dev-lead' -and $leadRoot) {
-      $roleExt = $leadExt; $roleDir = Split-Path -Parent $outdir
+      # omp keeps the lead one level up as a plain-Markdown prompt file,
+      # injected with --append-system-prompt rather than registered as an agent.
+      $roleExt = $leadExt; $roleDir = Get-LeadDir $outdir; $roleFmt = $leadFmt
     }
     $fm = Get-Frontmatter $fmFile "$role.$roleExt"
     if (-not $fm) { throw "no frontmatter for $role.$roleExt in $p adapter" }
@@ -399,7 +415,7 @@ foreach ($p in $script:targets) {
       $body = $body.TrimEnd() + "`n`n" + $collab.TrimEnd()
     }
 
-    if ($fmt -eq 'raw') {
+    if ($roleFmt -eq 'raw') {
       $content = $fm.TrimEnd() + "`n`n" + $body + "`n"
       if ($footerF -and $roleExt -eq $footerEx) {
         $footPath = Join-Path $RepoRoot "adapters/$p/$footerF"
@@ -450,8 +466,9 @@ foreach ($p in $script:targets) {
       }
       Write-Say '  would register amazing-dev-team in the my-experts marketplace index'
     } else {
-      $dir = Split-Path $manifest -Parent
-      if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+      # Not $dir: see Register-WorkBuddyMarketplace - it would clobber -Dir.
+      $manifestDir = Split-Path $manifest -Parent
+      if (-not (Test-Path $manifestDir)) { New-Item -ItemType Directory -Path $manifestDir -Force | Out-Null }
       $tpl = [IO.File]::ReadAllText((Join-Path $RepoRoot 'adapters/workbuddy/plugin.json'))
       $rendered = Render $tpl
       if ($rendered -match '\{\{') { throw 'plugin.json rendered with an unresolved {{...}} placeholder' }
@@ -488,6 +505,16 @@ foreach ($p in $script:targets) {
 
 Write-Say ''
 if ($DryRun) { Write-Say 'dry run: nothing written' } else { Write-Say "done. persona=$Persona" }
+
+# omp has no primary-agent concept: the lead is a prompt file injected at
+# launch. Print the command so "installed but not in character" cannot happen.
+if (-not $DryRun -and -not $Uninstall -and $script:targets -contains 'omp') {
+  $ompDir = Resolve-Target 'omp'
+  $ompLead = Join-Path (Get-LeadDir $ompDir) 'amazing-dev-lead.md'
+  Write-Host ''
+  Write-Host 'omp: start the team lead with'
+  Write-Host "  omp --append-system-prompt `"$ompLead`""
+}
 
 # Two platforms have a second directory that silently shadows the real one.
 # A leftover there makes the install look like a no-op, so warn instead of

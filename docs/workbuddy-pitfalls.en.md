@@ -5,7 +5,7 @@
 > 2026-12-13. This document is about one thing only: **the package is obviously correct, so why doesn't WorkBuddy's Expert Center show it?**
 > Every entry is written as symptom → root cause → check → fix, and every check is a command you can actually run, not a guess.
 
-WorkBuddy and CodeBuddy share a kernel (`TeamCreate` / `Agent` / `SendMessage` / `TaskList`), but WorkBuddy is pickier than the other four platforms when it comes to installing a package: **the others only look at files, WorkBuddy looks at a market structure with an index.** On the other four, a bad install at worst means one agent is missing. On WorkBuddy, a bad install means the entire Expert Center is blank.
+WorkBuddy and CodeBuddy share a kernel (`TeamCreate` / `Agent` / `SendMessage` / `TaskList`), but WorkBuddy is pickier than the other five platforms when it comes to installing a package: **the others only look at files, WorkBuddy looks at a market structure with an index.** On the other five, a bad install at worst means one agent is missing. On WorkBuddy, a bad install means the entire Expert Center is blank.
 
 ---
 

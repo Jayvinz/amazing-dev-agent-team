@@ -4,13 +4,13 @@
 
 > 一支装进 coding agent 的软件开发团队：一个 agent team，五个角色，一条 SOP。
 
-**卖点是「团队」，不是一堆提示词模板。** 主理人负责调度，产品经理写 PRD，架构师拆解任务，工程师写码，QA 做验收——整条 SOP（**需求 → PRD → 架构 → 编码 → 测试**）里每个角色都有明确的落盘产物和验收条件，模型再会演也交不出假的测试报告。同一支团队可以装进 CodeBuddy、Claude Code、opencode、Codex、WorkBuddy 五个平台，成员称呼还能整套换掉：想要正经的就用「直白」，想要好玩的就用「武侠」或「水浒」，想要模型最听话的就用「传奇」。
+**卖点是「团队」，不是一堆提示词模板。** 主理人负责调度，产品经理写 PRD，架构师拆解任务，工程师写码，QA 做验收——整条 SOP（**需求 → PRD → 架构 → 编码 → 测试**）里每个角色都有明确的落盘产物和验收条件，模型再会演也交不出假的测试报告。同一支团队可以装进 CodeBuddy、Claude Code、opencode、Codex、omp、WorkBuddy 六个平台，成员称呼还能整套换掉：想要正经的就用「直白」，想要好玩的就用「武侠」或「水浒」，想要模型最听话的就用「传奇」。
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │  roles/         五份角色方法论，与平台和名字都无关           │
 │  personas/      七套命名体系，只换名字不换职责               │
-│  adapters/      五平台适配层，只写真正不同的那部分           │
+│  adapters/      六平台适配层，只写真正不同的那部分           │
 │  bin/install.sh 渲染器：persona × platform → agent 文件      │
 └──────────────────────────────────────────────────────────────┘
 ```
@@ -95,7 +95,7 @@
 
 实际跑下来如果发现某个角色跑偏，先看它的 `catchphrase`——那句话是模型唯一能直接感受到的「态度」入口。
 
-## 五个平台
+## 六个平台
 
 | 平台 | agent 目录 | 编排范式 | 主理人为什么不会自己写代码 |
 |------|-----------|----------|--------------------------|
@@ -103,6 +103,7 @@
 | Claude Code | `~/.claude/agents/` | Team 原语（实验，需 `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`） | 提示词约束 |
 | opencode | `~/.config/opencode/agents/` | primary + subagent | `permissions` 硬限制 |
 | Codex | `~/.codex/agents/`（TOML）+ `~/.codex/amazing-dev-lead.md` | 主会话注入 + 具名子智能体 | 提示词约束 |
+| omp | `~/.omp/agent/agents/` + `~/.omp/agent/amazing-dev-lead.md` | 主会话注入 + 具名 task agent | 提示词约束 |
 | WorkBuddy | 专家包（`marketplaces/my-experts/plugins/amazing-dev-team/`） | Team 原语（与 CodeBuddy 同内核） | 提示词约束 |
 
 ## 安装
@@ -126,7 +127,7 @@ Windows：
 
 | 参数 | 含义 | 取值 | 默认 |
 |------|------|------|------|
-| `-p, --platform` | 目标平台 | `codebuddy` `claude` `opencode` `codex` `workbuddy` `all` | `all` |
+| `-p, --platform` | 目标平台 | `codebuddy` `claude` `opencode` `codex` `workbuddy` `omp` `all` | `all` |
 | `-P, --persona` | 命名体系 | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
 | `-s, --scope` | 装到用户级还是项目级 | `user` `project` | `user` |
 | `-d, --dir` | 直接指定目标目录 | 任意路径 | — |
@@ -183,6 +184,7 @@ WorkBuddy 会连 `plugin.json`、空目录和市场索引条目一起清掉—�
 | Claude Code | `claude --agent amazing-dev-lead`（整场会话化身主理人） | `amazing-dev-lead` |
 | opencode | 底部 agent 选择器，或 `/agents`、`Shift+Tab` | **花名＋职位简称**，如 `乔峰（Lead）` |
 | Codex | 启动时注入：`codex -s workspace-write -c 'model_instructions_file="<家目录>/.codex/amazing-dev-lead.md"'` | 没有 ID——主会话本身就是主理人 |
+| omp | 启动时注入：`omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md` | 没有 ID——主会话本身就是主理人 |
 | WorkBuddy | 左侧「专家」→「惊奇开发团队」，直接开聊（无需点名） | 卡片上的花名，如 `乔峰` |
 
 想固定成默认：
@@ -285,6 +287,27 @@ codex -s workspace-write -c 'model_instructions_file="$HOME/.codex/amazing-dev-l
 3. **点名要带 `fork_context: false`**。`spawn_agent` 默认按全历史 fork，子线程会继承主会话的 agent_type，这时再指定 `agent_type` 直接报错 `Full-history forked agents inherit the parent agent type`。
 4. **默认沙箱是 read-only**，不加 `-s workspace-write` 的话成员也写不了文件，最后 `docs/` 会是空的。
 5. **项目级 `.codex/agents/` 在非 git 目录下不生效**。实测空目录里放 TOML，主会话点不到那些名字，只能派到匿名子线程。默认装用户级；要用项目级，先在那个目录 `git init`。
+
+### omp 和 Codex 同构，但成员自己有 shell
+
+omp 也没有「主理人」这个位置——它的 agent 全是 task agent，只能被主会话按名字拉起。所以主理人同样靠注入：
+
+```
+~/.omp/agent/amazing-dev-lead.md        主理人规则（orchestration + roles/lead）
+~/.omp/agent/agents/amazing-dev-*.md    四个成员，YAML frontmatter + 角色正文
+```
+
+```bash
+omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md
+```
+
+三处和 Codex 不一样：
+
+1. **成员有 `bash`**。工程师和 QA 的 `tools` 里带 shell，构建和测试自己跑，不用把命令交回给主理人代执行。
+2. **嵌套派生默认关闭**（`task.maxRecursionDepth=1`），「只有主理人能派活」这条不需要额外配置就成立。
+3. **子代理收不到 `AGENTS.md`**。官方文档写得很直白：子代理拿到 `RULES.md` 和 `CLAUDE.md`，不拿 `AGENTS.md`。项目约定要约束成员，就写进 `RULES.md`。
+
+装完安装脚本会打印确切的启动命令：漏掉 `--append-system-prompt`，你得到的是一个普通 coding assistant，不是主理人，而且它不会报错。
 
 ### WorkBuddy 是专家包，而且必须在指定目录
 
@@ -405,6 +428,8 @@ opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent am
 | CodeBuddy | `~/.codebuddy/agents/` | `.codebuddy/agents/` |
 | Claude Code | `~/.claude/agents/` | `.claude/agents/` |
 | opencode | `~/.config/opencode/agents/` | `.opencode/agents/` |
+| Codex | `~/.codex/agents/`（TOML）+ `~/.codex/amazing-dev-lead.md` | `.codex/agents/`（需 `git init`） |
+| omp | `~/.omp/agent/agents/` + `~/.omp/agent/amazing-dev-lead.md` | `.omp/agents/` + `.omp/amazing-dev-lead.md` |
 | WorkBuddy | `~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/`（专家包，必须在 my-experts 下） | 不支持 |
 
 opencode 有两个坑，都遇到过：
@@ -440,8 +465,8 @@ roles/             五份角色方法论，与平台、名字无关
   amazing-dev-architect.md
   amazing-dev-engineer.md
   amazing-dev-qa-engineer.md
-adapters/          五平台适配层
-  codebuddy/  claude/  opencode/  codex/  workbuddy/
+adapters/          六平台适配层
+  codebuddy/  claude/  opencode/  codex/  workbuddy/  omp/
     meta.env         目标目录（user / project）
     frontmatter.txt  五个角色的 frontmatter，### 分节
     orchestration.md 主理人的平台机制段
@@ -460,7 +485,7 @@ bin/
 
 `catchphrase` 是必填的——安装脚本渲染前会检查五个成员是否都有，缺一个就报错退出。
 
-## 为什么不是 4 × 7 × 5 = 140 份文件
+## 为什么不是 6 × 7 × 5 = 210 份文件
 
 因为那样第二天就没人敢改了。这里三层各自单一职责：
 

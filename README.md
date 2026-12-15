@@ -11,7 +11,7 @@
 | System | Lead | PM | Architect | Engineer | QA |
 |--------|------|----|-----------|----------|-----|
 | `plain` | Delivery Director | Product Manager | Architect | Engineer | QA Engineer |
-| `wuxia` | Qiao Feng | Huang Rong | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
+| `wuxia` **(default)** | Qiao Feng | Huang Rong | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
 | `legend` | Bill Gates | Steve Jobs | John von Neumann | Linus Torvalds | Alan Turing |
 | `sanguo` | Liu Bei | Zhuge Liang | Zhou Yu | Zhao Yun | Hua Tuo |
 | `shuihu` | Song Jiang | Yan Qing | Wu Yong | Lin Chong | Lu Zhishen |
@@ -30,7 +30,7 @@ Names are not assigned at random — each `personas/*.yml` explains the match:
 - **Bao Yu** refused the proper books yet was first to spot a ghostwritten poem or a line delivered for show — so he can own QA too.
 - **Diting** lies down, listens, and knows which monkey is real — telling a code bug from a test bug.
 
-**`legend` is recommended**: all five are names people in the Chinese-speaking tech world actually know, and each one earned their seat by doing the exact job the role needs — strong priors, stable behaviour. `plain` is the safest; the literary systems are the most fun.
+**`legend` is recommended**: all five are names people in the Chinese-speaking tech world actually know, and each one earned their seat by doing the exact job the role needs — strong priors, stable behaviour. `plain` is the safest; the literary systems are the most fun. The installer defaults to **`wuxia`**; pass `-P plain` if you want literal role names.
 
 ## Catchphrases
 
@@ -117,7 +117,7 @@ Windows:
 | Flag | Meaning | Values | Default |
 |------|---------|--------|---------|
 | `-p, --platform` | target platform | `codebuddy` `claude` `opencode` `codex` `workbuddy` `omp` `all` | `all` |
-| `-P, --persona` | naming system | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
+| `-P, --persona` | naming system | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `wuxia` |
 | `-s, --scope` | user or project level | `user` `project` | `user` |
 | `-d, --dir` | explicit target directory | any path | — |
 | `-n, --dry-run` | print without writing | — | — |
@@ -298,6 +298,8 @@ Three differences from Codex:
 
 The installer prints the exact launch command after installing, because omitting the flag silently gives you a plain coding assistant instead of the team lead.
 
+Full usage notes, the reason we skip the global `APPEND_SYSTEM.md`, a real first run that skipped the PRD, and a triage list: [omp: usage and known cases](docs/omp-notes.en.md).
+
 ### WorkBuddy needs an expert package, in one specific place
 
 On the other platforms the install is a handful of `.md` files in `agents/`. WorkBuddy only understands **expert packages**, and they **must** live under `marketplaces/my-experts/plugins/` — anywhere else is invisible to the scanner, even with a marketplace entry (that is the app's rule, not our choice).
@@ -312,6 +314,8 @@ On the other platforms the install is a handful of `.md` files in `agents/`. Wor
 ├── avatars/*.png                   team + five role icons (persona-agnostic)
 └── README.md                       shown on the expert detail page
 ```
+
+Step-by-step install, the three-command self-check, when the app rescans (and how to force it), and how to open the first conversation: [WorkBuddy expert team: install and initialize](docs/workbuddy-setup.en.md).
 
 Display works on two levels, which is where the naming systems land:
 
@@ -462,6 +466,8 @@ Because nobody would dare edit it the next day. Each layer has one job: change m
 ## Docs
 
 - [Claude Code: known cases and recommended usage](docs/claude-code-notes.en.md): the difference between `--agent` and `@agent-` dispatch, two real failures (a reply that never arrives, a run mode authorized on the user's behalf), and a four-step triage list.
+- [omp: usage and known cases](docs/omp-notes.en.md): the lead injected with `--append-system-prompt`, the four named task agents, why the global `APPEND_SYSTEM.md` is not used, a first run that skipped the PRD, and a triage list.
+- [WorkBuddy expert team: install and initialize](docs/workbuddy-setup.en.md): install command and package layout, a three-command self-check, when the app rescans, how to open the first conversation, switching personas, and uninstalling.
 - [WorkBuddy package pitfalls](docs/workbuddy-pitfalls.en.md): triage tree for an empty Expert Center, the hard constraints between manifest fields, and the two-layer avatar scheme. Every entry ships a runnable check.
 - [2026-12-12 implementation review](docs/REVIEW-2026-12-12.html): six defects fixed, every naming system scored. Single-page HTML, prints to A4.
 

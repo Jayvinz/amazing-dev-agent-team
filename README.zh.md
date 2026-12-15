@@ -20,7 +20,7 @@
 | 体系 | 主理人 | 产品经理 | 架构师 | 工程师 | QA |
 |------|--------|----------|--------|--------|-----|
 | `plain` 直白 | 交付总监 | 产品经理 | 架构师 | 工程师 | 测试工程师 |
-| `wuxia` 武侠 | 乔峰 | 黄蓉 | 张三丰 | 郭靖 | 扫地僧 |
+| `wuxia` 武侠 **(默认)** | 乔峰 | 黄蓉 | 张三丰 | 郭靖 | 扫地僧 |
 | `legend` 传奇 | 比尔·盖茨 | 史蒂夫·乔布斯 | 约翰·冯·诺依曼 | 林纳斯·托瓦兹 | 艾伦·图灵 |
 | `sanguo` 三国 | 刘备 | 诸葛亮 | 周瑜 | 赵云 | 华佗 |
 | `shuihu` 水浒 | 宋江 | 燕青 | 吴用 | 林冲 | 鲁智深 |
@@ -39,7 +39,7 @@
 - **宝玉** 不读正经书，却第一个察觉谁的诗是代笔、谁在说场面话，所以也管得了 QA
 - **谛听** 伏地一听就知道谁是真悟空，所以负责分辨「代码错」还是「测试错」
 
-**推荐 `legend`**：这五个人在中文技术圈都是听说过名字的，而且每人的成名事由天然对应岗位，模型对这些人物有先验，角色行为最稳。`plain` 最保险，`wuxia` / `sanguo` / `shuihu` / `xiyou` / `honglou` 最好玩。
+**推荐 `legend`**：这五个人在中文技术圈都是听说过名字的，而且每人的成名事由天然对应岗位，模型对这些人物有先验，角色行为最稳。`plain` 最保险，`wuxia` / `sanguo` / `shuihu` / `xiyou` / `honglou` 最好玩。安装器默认用 **`wuxia`**；想要职位原名就加 `-P plain`。
 
 ## 口头禅
 
@@ -128,7 +128,7 @@ Windows：
 | 参数 | 含义 | 取值 | 默认 |
 |------|------|------|------|
 | `-p, --platform` | 目标平台 | `codebuddy` `claude` `opencode` `codex` `workbuddy` `omp` `all` | `all` |
-| `-P, --persona` | 命名体系 | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `plain` |
+| `-P, --persona` | 命名体系 | `plain` `wuxia` `legend` `sanguo` `shuihu` `xiyou` `honglou` | `wuxia` |
 | `-s, --scope` | 装到用户级还是项目级 | `user` `project` | `user` |
 | `-d, --dir` | 直接指定目标目录 | 任意路径 | — |
 | `-n, --dry-run` | 只打印不落盘 | — | — |
@@ -309,6 +309,8 @@ omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md
 
 装完安装脚本会打印确切的启动命令：漏掉 `--append-system-prompt`，你得到的是一个普通 coding assistant，不是主理人，而且它不会报错。
 
+完整用法、为什么不用全局 `APPEND_SYSTEM.md`、首跑跳过 PRD 的真实案例与排查清单：[omp 用法与已知案例](docs/omp-notes.md)。
+
 ### WorkBuddy 是专家包，而且必须在指定目录
 
 其余平台装完是一堆 `.md` 落在 `agents/` 里。WorkBuddy 只认**专家包**，而且**必须**放在 `marketplaces/my-experts/plugins/` 下——放别处它扫不到，市场索引里写了也没用（这是 app 的硬规则，不是我们的选择）。
@@ -323,6 +325,8 @@ omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md
 ├── avatars/*.png                   团队 + 五个职位的图标（体系无关）
 └── README.md                       专家详情里展示
 ```
+
+安装步骤、三条自检命令、app 什么时候重扫（以及怎么强制）、第一次对话怎么开：[WorkBuddy 专家团：安装与初始化](docs/workbuddy-setup.md)。
 
 展示分两层，这也是花名体系的落点：
 
@@ -498,6 +502,8 @@ bin/
 ## 文档
 
 - [Claude Code 已知案例与推荐用法](docs/claude-code-notes.md)：`--agent` 与 `@agent-` 两种派法的差别、两个真实失败案例（等不到的回传、被代授权的运行模式），以及四条排查清单（[English](docs/claude-code-notes.en.md)）
+- [omp 用法与已知案例](docs/omp-notes.md)：主理人靠 `--append-system-prompt` 注入、四个可点名的 task agent、为什么不用全局 `APPEND_SYSTEM.md`，以及首跑跳过 PRD 的真实案例与排查清单（[English](docs/omp-notes.en.md)）
+- [WorkBuddy 专家团：安装与初始化](docs/workbuddy-setup.md)：安装命令与包内结构、三条自检命令、app 重扫时机、第一次对话怎么开、换命名体系与卸载（[English](docs/workbuddy-setup.en.md)）
 - [WorkBuddy 专家包踩坑记录](docs/workbuddy-pitfalls.md)：专家中心空白的排查决策树、清单字段的强约束、头像的两层结构。每条都带可直接跑的判据（[English](docs/workbuddy-pitfalls.en.md)）
 - [2026-12-12 实现审查](docs/REVIEW-2026-12-12.html)：修掉 6 个实现缺陷，七套体系逐套打分。单页 HTML，A4 可直接打印
 

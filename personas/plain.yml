@@ -26,6 +26,16 @@ members:
     note:
       zh: "负责把需求说清楚的那个人。"
       en: "The one who makes the requirement legible."
+  designer:
+    name: "UI 设计师"
+    name_en: "UI Designer"
+    profession: "UI 设计师"
+    profession_en: "UI Designer"
+    catchphrase: "好看是底线，好用才是本事。"
+    catchphrase_en: "Looking good is the baseline; working well is the craft."
+    note:
+      zh: "负责把低保真原型做成高保真设计稿，并按产品经理的审核意见改到通过。"
+      en: "Turns the low-fidelity prototype into a high-fidelity design and revises it until the PM's review passes."
   architect:
     name: "架构师"
     name_en: "Architect"

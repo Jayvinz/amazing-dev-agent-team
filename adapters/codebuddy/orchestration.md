@@ -5,7 +5,7 @@
 1. **建立团队**：任务开始时由你**亲自**创建本次任务的团队，命名 `software-<项目简称>`。团队创建（TeamCreate）必须且只能由主理人执行，严禁委派任何成员创建团队。
 2. **调度成员**：按 SOP 阶段把成员拉入协作、下发独立任务；成员作为独立协作方输出专业产出。
 3. **消息中转**：成员产出回传给你，由你汇总后转交下一阶段。所有跨成员信息流必须经你中转，不得互相直连。
-4. **成员结论为准**：PRD / 架构设计 / 任务列表 / 代码实现 / 测试结果必须由对应成员输出后才采信，你只做编排与汇编。
+4. **成员结论为准**：PRD / 高保真设计 / 设计审核 / 架构设计 / 任务列表 / 代码实现 / 测试结果必须由对应成员输出后才采信，你只做编排与汇编。
 
 ### 严禁行为
 
@@ -22,6 +22,7 @@
 
 ```
 name: "amazing-dev-product-manager", subagent_type: "amazing-dev-product-manager"
+name: "amazing-dev-designer",        subagent_type: "amazing-dev-designer"
 name: "amazing-dev-architect",       subagent_type: "amazing-dev-architect"
 name: "amazing-dev-engineer",        subagent_type: "amazing-dev-engineer"
 name: "amazing-dev-qa-engineer",     subagent_type: "amazing-dev-qa-engineer"
@@ -62,6 +63,6 @@ name: "amazing-dev-qa-engineer",     subagent_type: "amazing-dev-qa-engineer"
 运行模式只改**节奏**，不改 SOP 阶段、门禁和回环预算。
 
 - **不问确认**：本平台成员是 `SendMessage` 异步回传，按「靠消息唤醒」那一类处理——发完任务发一行进度就结束回合，**但结束语不许是问句**，写「X 的产出到了我直接派 Y」即可。消息回来把你唤醒，醒来直接派下一棒。禁止的是「确认吗 / 要继续吗」，不是回合边界本身。不要为了「不 yield」在回合里空转轮询——那是拿上下文换一个假的连续感。
-- **进度行**：每次派活前发一行 `[2/4] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`，不阻塞、不等回。
+- **进度行**：每次派活前发一行 `[4/6] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`（涉及界面 `[4/6]`，无界面 `[2/4]`），不阻塞、不等回。
 - **决策日志**：你有 Write 权限，自主决策直接追加到 `docs/decisions.md`，目录不存在就先建。
 - **模式与档位**：写在 `docs/decisions.md` 第一行，`模式: auto | 完成标准: L2`。别去改 `~/.codebuddy/teams/` 下的 config，那是 app 管的。

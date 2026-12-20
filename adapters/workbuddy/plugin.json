@@ -1,7 +1,7 @@
 {
   "name": "amazing-dev-team",
-  "version": "1.0.0",
-  "description": "A multi-role software delivery team: requirements to PRD, architecture, implementation and tests, with the lead orchestrating only.",
+  "version": "1.1.0",
+  "description": "A multi-role software delivery team: requirements to PRD, high-fidelity design, architecture, implementation and tests, with the lead orchestrating only.",
   "author": {
     "name": "Jayvinz",
     "email": "Jayvinz@users.noreply.github.com"
@@ -11,6 +11,7 @@
   "agents": [
     "./agents/amazing-dev-lead.md",
     "./agents/amazing-dev-product-manager.md",
+    "./agents/amazing-dev-designer.md",
     "./agents/amazing-dev-architect.md",
     "./agents/amazing-dev-engineer.md",
     "./agents/amazing-dev-qa-engineer.md"
@@ -22,6 +23,7 @@
     "leadAgent": "amazing-dev-lead",
     "memberAgents": [
       "amazing-dev-product-manager",
+      "amazing-dev-designer",
       "amazing-dev-architect",
       "amazing-dev-engineer",
       "amazing-dev-qa-engineer"
@@ -37,8 +39,8 @@
     "zh": "惊奇开发团队"
   },
   "displayDescription": {
-    "en": "Five roles that take a request from PRD through architecture and code to tested delivery. The lead only routes and assembles; it never writes a member's deliverable itself.",
-    "zh": "五个角色把需求做成可交付软件：PRD、架构、编码、测试逐段落盘。主理人只做编排，不代写成员产出。"
+    "en": "Six roles that take a request from PRD through high-fidelity design, review, architecture and code to tested delivery. The lead only routes and assembles; it never writes a member's deliverable itself.",
+    "zh": "六个角色把需求做成可交付软件：PRD、高保真设计、架构、编码、测试逐段落盘。主理人只做编排。"
   },
   "avatar": "avatars/team.png",
   "categoryId": "02-Engineering",
@@ -70,6 +72,13 @@
       "displayName": { "en": "{{pm.name_en}}", "zh": "{{pm.name}}" },
       "profession": { "en": "Product Manager (PM)", "zh": "产品经理（PM）" },
       "avatar": "avatars/amazing-dev-product-manager.png",
+      "role": "member"
+    },
+    {
+      "id": "amazing-dev-designer",
+      "displayName": { "en": "{{designer.name_en}}", "zh": "{{designer.name}}" },
+      "profession": { "en": "UI Designer (UI)", "zh": "UI 设计师（UI）" },
+      "avatar": "avatars/amazing-dev-designer.png",
       "role": "member"
     },
     {

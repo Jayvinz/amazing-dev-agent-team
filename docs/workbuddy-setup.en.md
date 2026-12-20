@@ -4,7 +4,7 @@ English · [中文](workbuddy-setup.md)
 
 This page covers getting it installed and getting it open. When it installs but never appears, or appears but does nothing, read [WorkBuddy package pitfalls](workbuddy-pitfalls.en.md) instead.
 
-WorkBuddy is not like the other platforms: dropping a few `.md` files into `agents/` is not enough. It wants an **expert package** — manifest, settings, avatars, five agent files, plus one entry in a marketplace index. Miss any of those and the Expert Center stays empty.
+WorkBuddy is not like the other platforms: dropping a few `.md` files into `agents/` is not enough. It wants an **expert package** — manifest, settings, avatars, six agent files, plus one entry in a marketplace index. Miss any of those and the Expert Center stays empty.
 
 ## Prerequisites
 
@@ -35,7 +35,7 @@ It prints where it wrote (paths are expanded by your shell; `~` below stands for
   ...
   wrote .../.codebuddy-plugin/plugin.json
   wrote .../settings.json
-  wrote .../avatars/ (6 icons + 1 persona override(s))
+  wrote .../avatars/ (7 icons + 1 persona override(s))
   wrote .../README.md
   marketplace: already registered      # first install says "created my-experts index with amazing-dev-team"
 ```
@@ -46,10 +46,10 @@ It prints where it wrote (paths are expanded by your shell; `~` below stands for
 ~/.workbuddy/plugins/marketplaces/my-experts/
 ├── .codebuddy-plugin/marketplace.json          ← the index; needs an amazing-dev-team entry
 └── plugins/amazing-dev-team/
-    ├── .codebuddy-plugin/plugin.json           ← manifest: five agents, team info, display names, prompts
+    ├── .codebuddy-plugin/plugin.json           ← manifest: six agents, team info, display names, prompts
     ├── settings.json                           ← {"agent": "amazing-dev-lead"}
-    ├── agents/                                 ← the lead plus four members, fully rendered
-    ├── avatars/                                ← team image + five role icons, lead overridable per persona
+    ├── agents/                                 ← the lead plus five members, fully rendered
+    ├── avatars/                                ← team image + six role icons, lead overridable per persona
     └── README.md                               ← shipped into the package, shown on the detail page
 ```
 
@@ -109,7 +109,7 @@ Then open it:
 
 1. **Experts** in the left sidebar
 2. Under the **Engineering** category, find **Amazing Dev Team**
-3. The card should show the lead's character name and the four members
+3. The card should show the lead's character name and the five members
 4. **Enter from the card.** An already-running conversation will not switch personas; start a new one.
 
 ### How to start the first conversation
@@ -126,9 +126,9 @@ Three habits decide whether the first run goes well:
 
 ### What happens in round one
 
-- **Standard SOP** (multi-module / cross-platform / front-end plus back-end): the lead classifies the workflow, asks for the run mode and completion level (`L1 runs` / `L2 deliverable` / `L3 shippable`), then dispatches PM, architect, engineer and QA in order.
+- **Standard SOP** (multi-module / cross-platform / front-end plus back-end): the lead classifies the workflow, asks for the run mode and completion level (`L1 runs` / `L2 deliverable` / `L3 shippable`), then dispatches PM (for UI work: UI designer produces the high-fidelity design, PM reviews it to `REVIEW: PASS`), architect, engineer and QA in order.
 - **Quick mode** (single page, small tool): no mandatory mode question; engineer plus QA directly.
-- Every member writes to disk: `docs/prd.md`, `docs/system_design.md`, `docs/impl-notes.md`, `docs/test-report.md` (UI work also gets `docs/prd-prototype.html`), with orchestration state in `docs/team/<project>/tasks.md`.
+- Every member writes to disk: `docs/prd.md`, `docs/system_design.md`, `docs/impl-notes.md`, `docs/test-report.md` (UI work also gets `docs/prd-prototype.html`, `docs/ui-design.html` and `docs/ui-design-review.md`), with orchestration state in `docs/team/<project>/tasks.md`.
 
 **Judge by the files, not by what it says.** "Done" with an empty `docs/` is not done.
 
@@ -146,7 +146,7 @@ That is the "partial workflow" path: architect only, producing `docs/system_desi
 ./bin/install.sh -p workbuddy -P legend
 ```
 
-Reinstalling overwrites same-named files; avatars are overlaid by filename. The team image and the five role icons are naming-agnostic; the lead becomes the persona portrait in systems that have characters (`avatars/legend/amazing-dev-lead.png` and friends). `plain` has no characters and keeps the icon.
+Reinstalling overwrites same-named files; avatars are overlaid by filename. The team image and the six role icons are naming-agnostic; the lead becomes the persona portrait in systems that have characters (`avatars/legend/amazing-dev-lead.png` and friends). `plain` has no characters and keeps the icon.
 
 Wait for the next scan (or restart), then **open a new conversation** for it to apply. An existing conversation already has the old prompt in context; rewriting the file does not change it.
 
@@ -166,7 +166,7 @@ Then wait for the next scan (or restart) and open a new conversation. The packag
 ./bin/install.sh -p workbuddy -u
 ```
 
-It removes the five agents, `plugin.json`, `settings.json`, `README.md`, `avatars/*.png`, then `rmdir`s the directories it emptied, **and drops the `amazing-dev-team` entry from the marketplace index** (after backing the index up beside it as `marketplace.json.bak.<timestamp>`).
+It removes the six agents, `plugin.json`, `settings.json`, `README.md`, `avatars/*.png`, then `rmdir`s the directories it emptied, **and drops the `amazing-dev-team` entry from the marketplace index** (after backing the index up beside it as `marketplace.json.bak.<timestamp>`).
 
 Two notes:
 

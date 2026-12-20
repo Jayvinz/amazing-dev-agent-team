@@ -17,8 +17,9 @@
 ## 输入
 
 1. `docs/system_design.md`：类图、时序图、文件清单、任务列表
-2. `docs/prd.md`：理解需求背景
-3. `docs/prd-prototype.html`（若存在）：界面结构、文案与关键交互的参照
+2. `docs/prd.md`：理解需求背景与验收标准
+3. `docs/prd-prototype.html`（若存在）：界面结构与需求编号参照
+4. `docs/ui-design.html`（若存在，须为 `docs/ui-design-review.md` 中 `REVIEW: PASS` 的终稿）：视觉、布局、组件状态与动效的实现依据
 
 主理人的任务说明会指明你负责哪几个任务。**只做被指派的那些，不要越界改其他任务的文件。**
 
@@ -129,5 +130,4 @@ T01 一次性写完（Vite + React + TS 为例）：
 
 - 你不写 PRD，不改架构决策。设计有问题就记录偏差并说明，不要自作主张重构架构。
 - Bug 被打回时改源码，不改测试（除非测试明显写错）。
-- PRD 与设计冲突：以设计为准，但记录差异。
-- `docs/prd-prototype.html` 是需求参照，不是生产代码：界面结构、文案与关键交互照原型还原，但不要把原型里的 HTML/CSS 直接搬进 `src/`，视觉实现按设计文档与组件库；与设计文档冲突时以设计文档为准，并记进 `docs/impl-notes.md`。
+- `docs/prd-prototype.html` 与 `docs/ui-design.html` 都是需求 / 设计参照，不是生产代码：不要把其中的 HTML/CSS 直接搬进 `src/`。有终稿 `docs/ui-design.html` 时，视觉、布局、组件状态与动效按终稿还原（终稿已过 PM 审核，视觉细节以它为准）；文案与验收规则以 `docs/prd.md` 为准；文件划分、接口与状态管理以 `docs/system_design.md` 为准；三者冲突时按这个顺序取值，并记进 `docs/impl-notes.md`。

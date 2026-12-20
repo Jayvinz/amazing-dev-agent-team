@@ -18,7 +18,7 @@ $ErrorActionPreference = 'Stop'
 $DefaultPersona = 'wuxia'
 if (-not $Persona) { $Persona = $DefaultPersona }
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$Roles = @('amazing-dev-lead','amazing-dev-product-manager','amazing-dev-architect','amazing-dev-engineer','amazing-dev-qa-engineer')
+$Roles = @('amazing-dev-lead','amazing-dev-product-manager','amazing-dev-designer','amazing-dev-architect','amazing-dev-engineer','amazing-dev-qa-engineer')
 $AllPlatforms = @('codebuddy','claude','opencode','codex','workbuddy','omp')
 
 function Write-Say([string]$msg) { Write-Host $msg }
@@ -85,6 +85,8 @@ $map = @(
   @{ k='{{lead.profession}}';  v=(Get-Field $PersonaFile 'lead' 'profession') },
   @{ k='{{pm.name}}';          v=(Get-Field $PersonaFile 'pm' 'name') },
   @{ k='{{pm.profession}}';    v=(Get-Field $PersonaFile 'pm' 'profession') },
+  @{ k='{{designer.name}}';    v=(Get-Field $PersonaFile 'designer' 'name') },
+  @{ k='{{designer.profession}}'; v=(Get-Field $PersonaFile 'designer' 'profession') },
   @{ k='{{architect.name}}';   v=(Get-Field $PersonaFile 'architect' 'name') },
   @{ k='{{architect.profession}}'; v=(Get-Field $PersonaFile 'architect' 'profession') },
   @{ k='{{engineer.name}}';    v=(Get-Field $PersonaFile 'engineer' 'name') },
@@ -93,6 +95,7 @@ $map = @(
   @{ k='{{qa.profession}}';    v=(Get-Field $PersonaFile 'qa' 'profession') },
   @{ k='{{lead.catchphrase}}';     v=(Get-Field $PersonaFile 'lead' 'catchphrase') },
   @{ k='{{pm.catchphrase}}';       v=(Get-Field $PersonaFile 'pm' 'catchphrase') },
+  @{ k='{{designer.catchphrase}}'; v=(Get-Field $PersonaFile 'designer' 'catchphrase') },
   @{ k='{{architect.catchphrase}}'; v=(Get-Field $PersonaFile 'architect' 'catchphrase') },
   @{ k='{{engineer.catchphrase}}'; v=(Get-Field $PersonaFile 'engineer' 'catchphrase') },
   @{ k='{{qa.catchphrase}}';       v=(Get-Field $PersonaFile 'qa' 'catchphrase') },
@@ -100,6 +103,8 @@ $map = @(
   @{ k='{{lead.profession_en}}';    v=(Get-Field $PersonaFile 'lead' 'profession_en') },
   @{ k='{{pm.name_en}}';            v=(Get-Field $PersonaFile 'pm' 'name_en') },
   @{ k='{{pm.profession_en}}';      v=(Get-Field $PersonaFile 'pm' 'profession_en') },
+  @{ k='{{designer.name_en}}';      v=(Get-Field $PersonaFile 'designer' 'name_en') },
+  @{ k='{{designer.profession_en}}'; v=(Get-Field $PersonaFile 'designer' 'profession_en') },
   @{ k='{{architect.name_en}}';     v=(Get-Field $PersonaFile 'architect' 'name_en') },
   @{ k='{{architect.profession_en}}'; v=(Get-Field $PersonaFile 'architect' 'profession_en') },
   @{ k='{{engineer.name_en}}';      v=(Get-Field $PersonaFile 'engineer' 'name_en') },
@@ -150,7 +155,7 @@ if (-not ($map | Where-Object { $_.k -eq '{{lead.name}}' }).v) {
   throw "persona $Persona is missing members.lead.name"
 }
 
-foreach ($role in 'lead','pm','architect','engineer','qa') {
+foreach ($role in 'lead','pm','designer','architect','engineer','qa') {
   $key = '{{' + $role + '.catchphrase}}'
   $val = ($map | Where-Object { $_.k -eq $key }).v
   if (-not $val) { throw "persona $Persona is missing members.$role.catchphrase" }
@@ -488,7 +493,7 @@ foreach ($p in $script:targets) {
       $avatars = Join-Path $pkg 'avatars'
       if (-not (Test-Path $avatars)) { New-Item -ItemType Directory -Path $avatars -Force | Out-Null }
       Copy-Item (Join-Path $adapter 'avatars\*.png') $avatars -Force
-      # The six role icons are persona-agnostic: an alias changes the text in
+      # The role icons are persona-agnostic: an alias changes the text in
       # the app, not the picture. A persona subdirectory ships only the files it
       # genuinely overrides (today: the lead portrait), and anything it does not
       # ship falls back to the icon — so partial packs stay valid.
@@ -500,7 +505,8 @@ foreach ($p in $script:targets) {
           $overrides++
         }
       }
-      Write-Say "  wrote $avatars (6 icons + $overrides persona override(s))"
+      $iconCount = @(Get-ChildItem -Path (Join-Path $adapter 'avatars') -Filter '*.png' -File).Count
+      Write-Say "  wrote $avatars ($iconCount icons + $overrides persona override(s))"
       Copy-Item (Join-Path $adapter 'README.md') (Join-Path $pkg 'README.md') -Force
       Write-Say "  wrote $pkg\README.md"
 

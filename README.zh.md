@@ -2,13 +2,13 @@
 
 [English](README.md) · 中文
 
-> 一支装进 coding agent 的软件开发团队：一个 agent team，五个角色，一条 SOP。
+> 一支装进 coding agent 的软件开发团队：一个 agent team，六个角色，一条 SOP。
 
-**卖点是「团队」，不是一堆提示词模板。** 主理人负责调度，产品经理写 PRD，架构师拆解任务，工程师写码，QA 做验收——整条 SOP（**需求 → PRD → 架构 → 编码 → 测试**）里每个角色都有明确的落盘产物和验收条件，模型再会演也交不出假的测试报告。同一支团队可以装进 CodeBuddy、Claude Code、opencode、Codex、omp、WorkBuddy 六个平台，成员称呼还能整套换掉：想要正经的就用「直白」，想要好玩的就用「武侠」或「水浒」，想要模型最听话的就用「传奇」。
+**卖点是「团队」，不是一堆提示词模板。** 主理人负责调度，产品经理写 PRD，UI 设计师把低保真原型做成高保真设计稿，产品经理审核通过后架构师拆解任务，工程师写码，QA 做验收——整条 SOP（**需求 → PRD → 高保真设计 → 设计审核 → 架构 → 编码 → 测试**，设计与审核只在涉及界面时介入）里每个角色都有明确的落盘产物和验收条件，模型再会演也交不出假的测试报告。同一支团队可以装进 CodeBuddy、Claude Code、opencode、Codex、omp、WorkBuddy 六个平台，成员称呼还能整套换掉：想要正经的就用「直白」，想要好玩的就用「武侠」或「水浒」，想要模型最听话的就用「传奇」。
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│  roles/         五份角色方法论，与平台和名字都无关           │
+│  roles/         六份角色方法论，与平台和名字都无关           │
 │  personas/      七套命名体系，只换名字不换职责               │
 │  adapters/      六平台适配层，只写真正不同的那部分           │
 │  bin/install.sh 渲染器：persona × platform → agent 文件      │
@@ -17,15 +17,15 @@
 
 ## 七套命名体系
 
-| 体系 | 主理人 | 产品经理 | 架构师 | 工程师 | QA |
-|------|--------|----------|--------|--------|-----|
-| `plain` 直白 | 交付总监 | 产品经理 | 架构师 | 工程师 | 测试工程师 |
-| `wuxia` 武侠 **(默认)** | 乔峰 | 黄蓉 | 张三丰 | 郭靖 | 扫地僧 |
-| `legend` 传奇 | 比尔·盖茨 | 史蒂夫·乔布斯 | 约翰·冯·诺依曼 | 林纳斯·托瓦兹 | 艾伦·图灵 |
-| `sanguo` 三国 | 刘备 | 诸葛亮 | 周瑜 | 赵云 | 华佗 |
-| `shuihu` 水浒 | 宋江 | 燕青 | 吴用 | 林冲 | 鲁智深 |
-| `xiyou` 西游 | 唐僧 | 观音菩萨 | 如来佛祖 | 孙悟空 | 谛听 |
-| `honglou` 红楼 | 贾母 | 王熙凤 | 探春 | 晴雯 | 宝玉 |
+| 体系 | 主理人 | 产品经理 | UI 设计师 | 架构师 | 工程师 | QA |
+|------|--------|----------|-----------|--------|--------|-----|
+| `plain` 直白 | 交付总监 | 产品经理 | UI 设计师 | 架构师 | 工程师 | 测试工程师 |
+| `wuxia` 武侠 **(默认)** | 乔峰 | 黄蓉 | 阿朱 | 张三丰 | 郭靖 | 扫地僧 |
+| `legend` 传奇 | 比尔·盖茨 | 史蒂夫·乔布斯 | 迪特·拉姆斯 | 约翰·冯·诺依曼 | 林纳斯·托瓦兹 | 艾伦·图灵 |
+| `sanguo` 三国 | 刘备 | 诸葛亮 | 貂蝉 | 周瑜 | 赵云 | 华佗 |
+| `shuihu` 水浒 | 宋江 | 燕青 | 金大坚 | 吴用 | 林冲 | 鲁智深 |
+| `xiyou` 西游 | 唐僧 | 观音菩萨 | 嫦娥 | 如来佛祖 | 孙悟空 | 谛听 |
+| `honglou` 红楼 | 贾母 | 王熙凤 | 薛宝钗 | 探春 | 晴雯 | 宝玉 |
 
 每个角色的花名都不是随手配的，`personas/*.yml` 里写了「为什么是他」：
 
@@ -38,8 +38,10 @@
 - **华佗** 先望闻问切再动刀，刮骨疗毒不伤手臂，所以管 QA——顺便，他的《青囊书》被烧了，这就是测试用例不落盘的下场
 - **宝玉** 不读正经书，却第一个察觉谁的诗是代笔、谁在说场面话，所以也管得了 QA
 - **谛听** 伏地一听就知道谁是真悟空，所以负责分辨「代码错」还是「测试错」
+- **阿朱** 易容术差一分都不像，所以管高保真设计：配色、间距、状态都要对得上 PRD 和原型
+- **迪特·拉姆斯** 说「少，却更好」，他的设计原则今天做界面的人还在抄，所以也管高保真设计
 
-**推荐 `legend`**：这五个人在中文技术圈都是听说过名字的，而且每人的成名事由天然对应岗位，模型对这些人物有先验，角色行为最稳。`plain` 最保险，`wuxia` / `sanguo` / `shuihu` / `xiyou` / `honglou` 最好玩。安装器默认用 **`wuxia`**；想要职位原名就加 `-P plain`。
+**推荐 `legend`**：这六个人在中文技术圈都是听说过名字的，而且每人的成名事由天然对应岗位，模型对这些人物有先验，角色行为最稳。`plain` 最保险，`wuxia` / `sanguo` / `shuihu` / `xiyou` / `honglou` 最好玩。安装器默认用 **`wuxia`**；想要职位原名就加 `-P plain`。
 
 ## 口头禅
 
@@ -64,6 +66,8 @@
 | 西游 | 唐僧（主理人） | 贫僧从东土大唐而来，去往西天取经。 |
 | 传奇 | 盖茨（主理人） | 人们总是高估两年能做成的事。 |
 | 传奇 | 乔布斯（产品） | 专注不是说要做什么，而是不做什么。 |
+| 武侠 | 阿朱（UI 设计师） | 易容之道，差一分都不像。 |
+| 传奇 | 迪特·拉姆斯（UI 设计师） | 少，却更好。 |
 | 传奇 | 林纳斯（工程师） | 说得好听没用，把代码拿来。 |
 | 红楼 | 贾母（主理人） | 不必细说，我自有道理。 |
 
@@ -271,7 +275,7 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-dev-lead
 
 ```
 ~/.codex/amazing-dev-lead.md           主理人规则（orchestration + roles/lead）
-~/.codex/agents/amazing-dev-*.toml     四个成员，name / description / developer_instructions
+~/.codex/agents/amazing-dev-*.toml     五个成员，name / description / developer_instructions
 ```
 
 用法是一次性注入，不改你的全局配置：
@@ -283,7 +287,7 @@ codex -s workspace-write -c 'model_instructions_file="$HOME/.codex/amazing-dev-l
 五个和别的平台不一样的地方：
 
 1. **成员是 TOML，不是 md**。Codex 的子智能体定义是 TOML，正文放在 `developer_instructions = '''...'''` 里（安装器负责包这一层，`roles/` 里不写 TOML 语法）。
-2. **子智能体不能再派子智能体**（实测嵌套派生直接失败）。所以四个成员只能由主会话派，成员之间不存在互相委派——正好和「顺序流转、单一中转」一致。
+2. **子智能体不能再派子智能体**（实测嵌套派生直接失败）。所以五个成员只能由主会话派，成员之间不存在互相委派——正好和「顺序流转、单一中转」一致。
 3. **点名要带 `fork_context: false`**。`spawn_agent` 默认按全历史 fork，子线程会继承主会话的 agent_type，这时再指定 `agent_type` 直接报错 `Full-history forked agents inherit the parent agent type`。
 4. **默认沙箱是 read-only**，不加 `-s workspace-write` 的话成员也写不了文件，最后 `docs/` 会是空的。
 5. **项目级 `.codex/agents/` 在非 git 目录下不生效**。实测空目录里放 TOML，主会话点不到那些名字，只能派到匿名子线程。默认装用户级；要用项目级，先在那个目录 `git init`。
@@ -294,7 +298,7 @@ omp 也没有「主理人」这个位置——它的 agent 全是 task agent，�
 
 ```
 ~/.omp/agent/amazing-dev-lead.md        主理人规则（orchestration + roles/lead）
-~/.omp/agent/agents/amazing-dev-*.md    四个成员，YAML frontmatter + 角色正文
+~/.omp/agent/agents/amazing-dev-*.md    五个成员，YAML frontmatter + 角色正文
 ```
 
 ```bash
@@ -321,8 +325,8 @@ omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md
 ~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/
 ├── .codebuddy-plugin/plugin.json   团队清单
 ├── settings.json                   指定默认 agent（team 类型必需）
-├── agents/*.md                     五份角色定义
-├── avatars/*.png                   团队 + 五个职位的图标（体系无关）
+├── agents/*.md                     六份角色定义
+├── avatars/*.png                   团队 + 六个职位的图标（体系无关）
 └── README.md                       专家详情里展示
 ```
 
@@ -342,16 +346,16 @@ omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md
 
 专家团规范建议 Team 型配 N+1 张头像（团队 + 每个成员），但它不是硬校验——`validate_expert.py` 只查顶层 `avatar`，成员缺图不报错，app 会回落默认图。也就是说"不配也能用，配了才像个团队"。
 
-七套体系 × 六张图 = 42 张肖像，维护不起，所以这里分两层：
+七套体系 × 七张图 = 49 张肖像，维护不起，所以这里分两层：
 
 | 层 | 文件 | 是否随体系变 |
 |---|---|---|
-| 团队卡 + 五个职位 | `adapters/workbuddy/avatars/*.png` | 不变。六个图标：团队枢纽、编排树、PRD 文档、分层架构、齿轮、放大镜验收 |
+| 团队卡 + 六个职位 | `adapters/workbuddy/avatars/*.png` | 不变。七个图标：团队枢纽、编排树、PRD 文档、设计笔尖、分层架构、齿轮、放大镜验收 |
 | 主理人 | `adapters/workbuddy/avatars/<persona>/amazing-dev-lead.png` | 变。武侠乔峰、传奇盖茨、三国刘备、水浒宋江、西游唐僧、红楼贾母 |
 
-安装时先拷六个图标，再看有没有 `avatars/<persona>/`，有就**按文件名覆盖**。`plain` 那套本来就没有人物，直接用「交付总监」图标——这也证明了覆盖是可选的。
+安装时先拷七个图标，再看有没有 `avatars/<persona>/`，有就**按文件名覆盖**。`plain` 那套本来就没有人物，直接用「交付总监」图标——这也证明了覆盖是可选的。
 
-想给某套体系补齐剩下四张（往后大概会做）：把 `<agent-id>.png` 丢进 `avatars/<persona>/` 就行，**不用改代码**，没补的那几张自动落回图标。图标本身可重画：`python bin/make-avatar-icons.py`（PIL 4 倍超采样，不需要 SVG 工具链）。尺寸一律 512×512、单张 ≤500KB。
+想给某套体系补齐剩下五张（往后大概会做）：把 `<agent-id>.png` 丢进 `avatars/<persona>/` 就行，**不用改代码**，没补的那几张自动落回图标。图标本身可重画：`python bin/make-avatar-icons.py`（PIL 4 倍超采样，不需要 SVG 工具链）。尺寸一律 512×512、单张 ≤500KB。
 
 主理人肖像是 AI 生成的插画，生成器会在右下角叠角标、偶尔在背景留下装饰杂线；`bin/fix-avatar-artifacts.py` 用扩散修补清掉这些（幂等，可重复运行，不依赖 OpenCV）。换成自己的照片或插图时不用跑这一步。
 
@@ -372,9 +376,9 @@ omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md
 - **重启才生效**，没有热加载。
 - **脚本不写 `installed_plugins.json`**。那个文件一旦写坏会影响**所有**插件的加载；自定义专家走的是市场扫描这条路径，不需要它。
 
-### opencode 上五个角色都用「花名＋职位简称」
+### opencode 上六个角色都用「花名＋职位简称」
 
-其余三个平台，五个角色都是 `amazing-dev-*` 这样的英文 ID。**opencode 例外**：它没有独立的显示名字段，界面上显示的就是 agent 名，而 agent 名同时就是 ID。
+其余三个平台，六个角色都是 `amazing-dev-*` 这样的英文 ID。**opencode 例外**：它没有独立的显示名字段，界面上显示的就是 agent 名，而 agent 名同时就是 ID。
 
 英文 ID 在图形界面里很难看——底部选择器显示 `amazing-dev-lead`，Subagents 面板显示 `amazing-dev-engineer: 修复首页无数据`，既不像人名也看不出是谁。
 
@@ -385,7 +389,7 @@ omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md
 Subagents 面板：郭靖（Eng）: 修复首页无数据
 ```
 
-五个简称：`Lead` 主理人 / `PM` 产品经理 / `Arch` 架构师 / `Eng` 工程师 / `QA` 测试。
+六个简称：`Lead` 主理人 / `PM` 产品经理 / `UI` UI 设计师 / `Arch` 架构师 / `Eng` 工程师 / `QA` 测试。
 
 代价是命令也得用完整字符串（全角括号，bash 里不需要引号）：
 
@@ -398,13 +402,14 @@ opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent am
 - `default_agent` 也要写花名，且换体系后要同步改
 - 只有 opencode 是这样，另外三个平台仍是 `amazing-dev-*`
 
-其余四个成员（`amazing-dev-product-manager` / `-architect` / `-engineer` / `-qa-engineer`）不用手动点名，主理人会派。
+其余五个成员（`amazing-dev-product-manager` / `-designer` / `-architect` / `-engineer` / `-qa-engineer`）不用手动点名，主理人会派。
 
-四个成员的显示名是「**岗位 + 人名 + 身份**」，所以 `/agents` 列表里一眼能看出谁干什么，不用记 ID：
+五个成员的显示名是「**岗位 + 人名 + 身份**」，所以 `/agents` 列表里一眼能看出谁干什么，不用记 ID：
 
 ```
 惊奇开发团队 · 主理人（比尔·盖茨｜微软创始人）
 惊奇开发团队 · 产品经理（史蒂夫·乔布斯｜苹果的产品定义者）
+惊奇开发团队 · UI 设计师（迪特·拉姆斯｜工业设计师）
 惊奇开发团队 · 架构师（约翰·冯·诺依曼｜冯·诺依曼体系结构）
 惊奇开发团队 · 工程师（林纳斯·托瓦兹｜Linux 与 Git 的作者）
 惊奇开发团队 · 测试工程师（艾伦·图灵｜图灵测试的提出者）
@@ -417,13 +422,13 @@ opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent am
 ```
 「写个贪吃蛇」          → 快速模式：工程师 + QA，两步
 「这个登录有问题」       → BugFix：工程师修 + QA 回归
-「做个带登录的任务管理」 → 标准 SOP：PRD → 架构 → 编码 → 测试
+「做个带登录的任务管理」 → 标准 SOP：PRD → 高保真设计 → 设计审核 → 架构 → 编码 → 测试
 「只要架构评审」         → 部分工作流：只派架构师
 ```
 
 **宁选快速模式**是写进提示词的：大多数需求都不该走完整 SOP。
 
-### 涉及界面的 PRD 附 HTML 线框图
+### 涉及界面：低保真原型 → 高保真设计稿 → 产品经理审核
 
 走标准 SOP 且需求包含用户可见的界面（Web 页面、管理后台、移动端 / H5、桌面端、小程序）时，产品经理除了 `docs/prd.md` 还会产出 `docs/prd-prototype.html`——单文件、零依赖、双击就能在浏览器打开的**低保真线框图**：
 
@@ -432,7 +437,12 @@ opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent am
 - 灰阶占位，不做高保真视觉；只放 `docs/`，不进 `src/`，工程师只把它当参照
 - 纯 CLI、库、后端接口类需求不做原型，PRD 里会明确写「本次需求不涉及 GUI」
 
-架构师按原型划分页面与组件任务，工程师按原型还原页面结构、文案与关键交互，QA 把原型当作 P0 界面的验收基线。缺原型的 GUI 需求视为 PRD 未完成，主理人会打回产品经理。带多个界面或路由的纯前端应用（如登录 + 列表 + 统计）也走标准 SOP，同样产出原型；只有单屏小页面、小游戏这类快速模式需求不产出 PRD，也不适用这条。
+原型之后还有两棒：
+
+1. **UI 设计师**把低保真原型做成高保真 HTML 设计稿 `docs/ui-design.html`：完整配色、字体层级、间距、圆角阴影、组件状态、响应式、可访问性，单文件零依赖、不靠 JS 切屏，另附设计规范
+2. **产品经理**以 PRD 与原型为基准审核，产出 `docs/ui-design-review.md`：`REVIEW: PASS` 才算终稿；`REVIEW: CHANGES` 则退回设计师逐条修复后复审（最多 2 轮返修）。**没过审的设计稿不是终稿，不能进入架构和编码**
+
+架构师按终稿设计稿划分页面与组件任务，工程师按终稿还原视觉与交互，QA 把终稿当作 P0 界面的验收基线；设计稿 / 原型与 PRD 冲突时以 PRD 为准。缺原型的 GUI 需求视为 PRD 未完成，缺终稿或审核未通过则卡在设计审核门禁，主理人会打回对应成员。带多个界面或路由的纯前端应用（如登录 + 列表 + 统计）也走标准 SOP，同样有这两棒；只有单屏小页面、小游戏这类快速模式需求不产出 PRD 与设计稿，也不适用这条。
 
 ### 装完不生效？
 
@@ -474,16 +484,17 @@ personas/          七套命名体系，只定义名字与职责，不含方法�
   shuihu.yml
   xiyou.yml
   honglou.yml
-roles/             五份角色方法论，与平台、名字无关
+roles/             六份角色方法论，与平台、名字无关
   amazing-dev-lead.md
   amazing-dev-product-manager.md
+  amazing-dev-designer.md
   amazing-dev-architect.md
   amazing-dev-engineer.md
   amazing-dev-qa-engineer.md
 adapters/          六平台适配层
   codebuddy/  claude/  opencode/  codex/  workbuddy/  omp/
     meta.env         目标目录（user / project）
-    frontmatter.txt  五个角色的 frontmatter，### 分节
+    frontmatter.txt  六个角色的 frontmatter，### 分节
     orchestration.md 主理人的平台机制段
     collab.md        成员的回传约定
     plugin.json      仅 workbuddy：专家包清单，含成员花名与岗位
@@ -496,11 +507,11 @@ bin/
 
 ## 加一套命名体系
 
-复制 `personas/plain.yml`，改 `id` 和五个成员的 `name` / `profession` / `note` / `catchphrase`，保存为 `personas/<新id>.yml`，然后 `./bin/install.sh -P <新id>`。不用碰 roles 和 adapters。
+复制 `personas/plain.yml`，改 `id` 和六个成员的 `name` / `profession` / `note` / `catchphrase`，保存为 `personas/<新id>.yml`，然后 `./bin/install.sh -P <新id>`。不用碰 roles 和 adapters。
 
-`catchphrase` 是必填的——安装脚本渲染前会检查五个成员是否都有，缺一个就报错退出。
+`catchphrase` 是必填的——安装脚本渲染前会检查六个成员是否都有，缺一个就报错退出。
 
-## 为什么不是 6 × 7 × 5 = 210 份文件
+## 为什么不是 6 × 7 × 6 = 252 份文件
 
 因为那样第二天就没人敢改了。这里三层各自单一职责：
 
@@ -513,7 +524,7 @@ bin/
 ## 文档
 
 - [Claude Code 已知案例与推荐用法](docs/claude-code-notes.md)：`--agent` 与 `@agent-` 两种派法的差别、两个真实失败案例（等不到的回传、被代授权的运行模式），以及四条排查清单（[English](docs/claude-code-notes.en.md)）
-- [omp 用法与已知案例](docs/omp-notes.md)：主理人靠 `--append-system-prompt` 注入、四个可点名的 task agent、为什么不用全局 `APPEND_SYSTEM.md`，以及首跑跳过 PRD 的真实案例与排查清单（[English](docs/omp-notes.en.md)）
+- [omp 用法与已知案例](docs/omp-notes.md)：主理人靠 `--append-system-prompt` 注入、五个可点名的 task agent、为什么不用全局 `APPEND_SYSTEM.md`，以及首跑跳过 PRD 的真实案例与排查清单（[English](docs/omp-notes.en.md)）
 - [WorkBuddy 专家团：安装与初始化](docs/workbuddy-setup.md)：安装命令与包内结构、三条自检命令、app 重扫时机、第一次对话怎么开、换命名体系与卸载（[English](docs/workbuddy-setup.en.md)）
 - [WorkBuddy 专家包踩坑记录](docs/workbuddy-pitfalls.md)：专家中心空白的排查决策树、清单字段的强约束、头像的两层结构。每条都带可直接跑的判据（[English](docs/workbuddy-pitfalls.en.md)）
 - [2026-12-12 实现审查](docs/REVIEW-2026-12-12.html)：修掉 6 个实现缺陷，七套体系逐套打分。单页 HTML，A4 可直接打印

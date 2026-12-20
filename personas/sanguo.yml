@@ -26,6 +26,16 @@ members:
     note:
       zh: "二十七岁那年，他在草庐里对着地图给刘备讲完了三分天下：先取荆州立足，再图益州成鼎足，最后待时而动。这是中国最有名的一份路线图——先研判局势，再定阶段目标，最后明确说出现在不做什么。PRD 就该这么写。"
       en: "At twenty-seven he stood over a map in a thatched cottage and laid out the three-way division of the empire: take Jingzhou to stand, take Yizhou to balance, then wait for the moment. China's most famous roadmap — read the situation, set stage goals, and state plainly what you are not doing now. That is how a PRD should read."
+  designer:
+    name: "貂蝉"
+    name_en: "Diaochan"
+    profession: "倾国倾城的美人"
+    profession_en: "Beauty of Legend"
+    catchphrase: "一顾倾城，再顾倾国。"
+    catchphrase_en: "One glance topples a city; a second, a kingdom."
+    note:
+      zh: "连环计里她既要好看，也要每一步都恰到好处。高保真设计也一样：美是入口，分寸才是功夫。"
+      en: "In the chain stratagem she had to be beautiful and precise at every step. High-fidelity design works the same way: beauty draws people in, restraint makes it work."
   architect:
     name: "周瑜"
     name_en: "Zhou Yu"

@@ -26,6 +26,16 @@ members:
     note:
       zh: "八十一难是她排的，谁在哪一难出场她清楚。需求不是用户随口说的，是提前排好的关卡。"
       en: "She scheduled all eighty-one trials and knew who appears at each. Requirements are staged obstacles, not casual wishes."
+  designer:
+    name: "嫦娥"
+    name_en: "Chang'e"
+    profession: "广寒宫仙子"
+    profession_en: "Fairy of the Moon Palace"
+    catchphrase: "广寒宫的一草一木，都要配得上月色。"
+    catchphrase_en: "Every detail of the Moon Palace must be worthy of the moonlight."
+    note:
+      zh: "她住的广寒宫是天上最讲究的地方，清冷、克制，每处陈设都有章法。高保真设计要有这份讲究，也要经得起产品经理按 PRD 的审核。"
+      en: "The Moon Palace is the most refined place in heaven: cool, restrained, every object in its place. High-fidelity design needs that care — and must survive the PM's review against the PRD."
   architect:
     name: "如来佛祖"
     name_en: "The Buddha"

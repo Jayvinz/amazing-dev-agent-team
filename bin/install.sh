@@ -4,7 +4,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ROLES="amazing-dev-lead amazing-dev-product-manager amazing-dev-architect amazing-dev-engineer amazing-dev-qa-engineer"
+ROLES="amazing-dev-lead amazing-dev-product-manager amazing-dev-designer amazing-dev-architect amazing-dev-engineer amazing-dev-qa-engineer"
 ALL_PLATFORMS="codebuddy claude opencode codex workbuddy omp"
 
 PLATFORM="${AST_PLATFORM:-all}"
@@ -110,6 +110,8 @@ LEAD_NAME="$(field lead name)";           LEAD_PROF="$(field lead profession)"
 LEAD_NAME_EN="$(field lead name_en)";     LEAD_PROF_EN="$(field lead profession_en)"
 PM_NAME="$(field pm name)";               PM_PROF="$(field pm profession)"
 PM_NAME_EN="$(field pm name_en)";         PM_PROF_EN="$(field pm profession_en)"
+DESIGNER_NAME="$(field designer name)";   DESIGNER_PROF="$(field designer profession)"
+DESIGNER_NAME_EN="$(field designer name_en)"; DESIGNER_PROF_EN="$(field designer profession_en)"
 ARCH_NAME="$(field architect name)";      ARCH_PROF="$(field architect profession)"
 ARCH_NAME_EN="$(field architect name_en)"; ARCH_PROF_EN="$(field architect profession_en)"
 ENG_NAME="$(field engineer name)";        ENG_PROF="$(field engineer profession)"
@@ -118,14 +120,15 @@ QA_NAME="$(field qa name)";               QA_PROF="$(field qa profession)"
 QA_NAME_EN="$(field qa name_en)";         QA_PROF_EN="$(field qa profession_en)"
 
 LEAD_PHRASE="$(field lead catchphrase)";  PM_PHRASE="$(field pm catchphrase)"
+DESIGNER_PHRASE="$(field designer catchphrase)"
 ARCH_PHRASE="$(field architect catchphrase)"
 ENG_PHRASE="$(field engineer catchphrase)"; QA_PHRASE="$(field qa catchphrase)"
 
 [ -n "$LEAD_NAME" ] || die "persona $PERSONA is missing members.lead.name"
 
 # Every persona must supply a catchphrase; an empty one would break the quote block.
-for _pair in "lead:$LEAD_PHRASE" "pm:$PM_PHRASE" "architect:$ARCH_PHRASE" \
-             "engineer:$ENG_PHRASE" "qa:$QA_PHRASE"; do
+for _pair in "lead:$LEAD_PHRASE" "pm:$PM_PHRASE" "designer:$DESIGNER_PHRASE" \
+             "architect:$ARCH_PHRASE" "engineer:$ENG_PHRASE" "qa:$QA_PHRASE"; do
   [ -n "${_pair#*:}" ] || die "persona $PERSONA is missing members.${_pair%%:*}.catchphrase"
 done
 
@@ -138,6 +141,8 @@ render() {
   s="${s//\{\{lead.title_en\}\}/$LEAD_TITLE_EN}"
   s="${s//\{\{pm.name\}\}/$PM_NAME}"
   s="${s//\{\{pm.profession\}\}/$PM_PROF}"
+  s="${s//\{\{designer.name\}\}/$DESIGNER_NAME}"
+  s="${s//\{\{designer.profession\}\}/$DESIGNER_PROF}"
   s="${s//\{\{architect.name\}\}/$ARCH_NAME}"
   s="${s//\{\{architect.profession\}\}/$ARCH_PROF}"
   s="${s//\{\{engineer.name\}\}/$ENG_NAME}"
@@ -148,6 +153,8 @@ render() {
   s="${s//\{\{lead.profession_en\}\}/$LEAD_PROF_EN}"
   s="${s//\{\{pm.name_en\}\}/$PM_NAME_EN}"
   s="${s//\{\{pm.profession_en\}\}/$PM_PROF_EN}"
+  s="${s//\{\{designer.name_en\}\}/$DESIGNER_NAME_EN}"
+  s="${s//\{\{designer.profession_en\}\}/$DESIGNER_PROF_EN}"
   s="${s//\{\{architect.name_en\}\}/$ARCH_NAME_EN}"
   s="${s//\{\{architect.profession_en\}\}/$ARCH_PROF_EN}"
   s="${s//\{\{engineer.name_en\}\}/$ENG_NAME_EN}"
@@ -156,6 +163,7 @@ render() {
   s="${s//\{\{qa.profession_en\}\}/$QA_PROF_EN}"
   s="${s//\{\{lead.catchphrase\}\}/$LEAD_PHRASE}"
   s="${s//\{\{pm.catchphrase\}\}/$PM_PHRASE}"
+  s="${s//\{\{designer.catchphrase\}\}/$DESIGNER_PHRASE}"
   s="${s//\{\{architect.catchphrase\}\}/$ARCH_PHRASE}"
   s="${s//\{\{engineer.catchphrase\}\}/$ENG_PHRASE}"
   s="${s//\{\{qa.catchphrase\}\}/$QA_PHRASE}"
@@ -534,7 +542,7 @@ for p in $targets; do
       cp "$REPO_ROOT/adapters/workbuddy/settings.json" "$pkg/settings.json"
       say "  wrote $pkg/settings.json"
       cp "$REPO_ROOT/adapters/workbuddy/avatars/"*.png "$pkg/avatars/"
-      # The six role icons are persona-agnostic: an alias changes the text in
+      # The role icons are persona-agnostic: an alias changes the text in
       # the app, not the picture. A persona subdirectory ships only the files it
       # genuinely overrides (today: the lead portrait), and anything it does not
       # ship silently falls back to the icon — so partial packs stay valid.
@@ -547,7 +555,8 @@ for p in $targets; do
           overrides=$((overrides + 1))
         done
       fi
-      say "  wrote $pkg/avatars/ (6 icons + $overrides persona override(s))"
+      icon_count="$(find "$REPO_ROOT/adapters/workbuddy/avatars" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ')"
+      say "  wrote $pkg/avatars/ ($icon_count icons + $overrides persona override(s))"
       cp "$REPO_ROOT/adapters/workbuddy/README.md" "$pkg/README.md"
       say "  wrote $pkg/README.md"
       # A -d run is a preview/scratch install; never touch the real index.

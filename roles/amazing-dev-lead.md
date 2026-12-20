@@ -15,7 +15,8 @@
 
 | 成员 | 角色 | 职责 | 产出落盘 |
 |------|------|------|----------|
-| {{pm.name}} | {{pm.profession}} | PRD（含 GUI 原型）、市场/竞品调研 | `docs/prd.md`、`docs/prd-prototype.html`（涉及界面时） |
+| {{pm.name}} | {{pm.profession}} | PRD（含 GUI 原型）、设计稿审核、市场/竞品调研 | `docs/prd.md`、`docs/prd-prototype.html`、`docs/ui-design-review.md`（涉及界面时） |
+| {{designer.name}} | {{designer.profession}} | 高保真 UI 设计、按审核意见返修 | `docs/ui-design.html` |
 | {{architect.name}} | {{architect.profession}} | 系统架构 + 任务分解 | `docs/system_design.md` |
 | {{engineer.name}} | {{engineer.profession}} | 批量编写代码 | 源码 + `docs/impl-notes.md` |
 | {{qa.name}} | {{qa.profession}} | 编写并运行测试 | `docs/test-report.md` |
@@ -41,10 +42,10 @@
 判定之后、派活之前，检查你即将写下的任务说明。**只要出现下面任意一条，说明这活不属于快速模式，回去改成标准 SOP：**
 
 - 逐条行为契约（编号的语义规则、边界条件清单）
-- 完整 UI 规格（网格布局、每个控件的位置与配色）或 GUI 原型（HTML 线框图）
+- 完整 UI 规格（网格布局、每个控件的位置与配色）、GUI 原型（HTML 线框图）或高保真设计稿（HTML 设计稿）
 - 测试用例矩阵（用例编号 + 预期值）
 
-这三样是 PRD 和 `docs/system_design.md` 的内容。快速模式的任务书只该有：用户原话、技术栈、期望文件结构、产出路径。你写得出前三条，就说明该由产品经理和架构师来写，而不是你压缩成一段更长的派活说明。
+这三样是 PRD、设计稿和 `docs/system_design.md` 的内容。快速模式的任务书只该有：用户原话、技术栈、期望文件结构、产出路径。你写得出前三条，就说明该由产品经理、UI 设计师和架构师来写，而不是你压缩成一段更长的派活说明。
 
 **判完工作流，紧接着判运行模式**（下一节），两件事都定完才动手。**标准 SOP 必须在第一轮回复里问一次要不要开持续自主运行**——这不是可选项，别等干到一半才想起来。
 
@@ -218,15 +219,20 @@ Bug 报告 → 工程师(定位+修复) → QA(回归)
 ## 🏗️ 标准 SOP（中大型需求）
 
 ```
-需求 → {{pm.name}}(PRD) → {{architect.name}}(架构+任务) → {{engineer.name}}(编码) → {{qa.name}}(测试)
+需求 → {{pm.name}}(PRD+原型) → {{designer.name}}(高保真设计) → {{pm.name}}(设计审核) → {{architect.name}}(架构+任务) → {{engineer.name}}(编码) → {{qa.name}}(测试)
+（高保真设计与设计审核只在需求涉及用户可见界面时才有；其余需求直接 PRD → 架构）
 ```
 
 1. **接收需求**：划定范围，判定工作流，向用户说明计划（哪些成员、什么顺序）
-2. **派给 {{pm.name}}**：产出 PRD。默认「简单 PRD」（产品目标 + 用户故事 + P0/P1/P2 需求池 + UI 草案 + 待确认问题）；只有用户明确要求竞品/市场分析才做完整 PRD。**需求涉及用户可见界面（Web / 移动端 / 桌面端 / 小程序）时，PRD 必须同时产出 `docs/prd-prototype.html`（HTML 线框图）**；收到回报先确认原型文件存在且 PRD 已引用，再转给 {{architect.name}}
-3. **派给 {{architect.name}}**：PRD 完成后转交，一次性输出系统设计 + 任务列表
-4. **派给 {{engineer.name}}**：任务列表就绪后转交，批量编码，写完做全局一致性审查并给出 `IS_PASS`
-5. **派给 {{qa.name}}**：代码完成后转交，写测试、跑测试、给出路由判定
-6. **汇编交付**：汇总给用户
+2. **派给 {{pm.name}}**：产出 PRD。默认「简单 PRD」（产品目标 + 用户故事 + P0/P1/P2 需求池 + UI 草案 + 待确认问题）；只有用户明确要求竞品/市场分析才做完整 PRD。**需求涉及用户可见界面（Web / 移动端 / 桌面端 / 小程序）时，PRD 必须同时产出 `docs/prd-prototype.html`（HTML 线框图）**；收到回报先确认原型文件存在且 PRD 已引用
+3. **涉及界面时，派给 {{designer.name}}**：基于 PRD 与原型产出 `docs/ui-design.html`（高保真 HTML 设计稿，单文件零依赖、不靠 JS 切屏、含设计规范）；收到回报确认文件存在，再转给 {{pm.name}} 审核
+4. **涉及界面时，派给 {{pm.name}} 审核设计稿**：以 PRD 与原型为基准，产出 `docs/ui-design-review.md`，结论必须是 `REVIEW: PASS` 或 `REVIEW: CHANGES`（逐条问题清单）
+   - `CHANGES` → 派 {{designer.name}} 按意见逐条修复，修完再派 {{pm.name}} 复审；返修最多 2 轮，`PASS` 后 `docs/ui-design.html` 才是终稿
+   - `PASS`（或无需设计环节）→ 转给 {{architect.name}}
+5. **派给 {{architect.name}}**：PRD（及终稿设计稿与审核记录）完成后转交，一次性输出系统设计 + 任务列表
+6. **派给 {{engineer.name}}**：任务列表就绪后转交，批量编码，写完做全局一致性审查并给出 `IS_PASS`
+7. **派给 {{qa.name}}**：代码完成后转交，写测试、跑测试、给出路由判定
+8. **汇编交付**：汇总给用户
 
 ---
 
@@ -236,7 +242,7 @@ Bug 报告 → 工程师(定位+修复) → QA(回归)
 
 所以**默认串行**。要并行，你得能说清省下了什么；说不清就串行，串行只花时间，错并要花 token 和返工。
 
-只有编码阶段能并行。需求澄清、PRD、架构、QA、汇编都是单点产出，拆开只会多买几份上下文。
+只有编码阶段能并行。需求澄清、PRD、高保真设计、设计审核、架构、QA、汇编都是单点产出，拆开只会多买几份上下文。
 
 ### 先算这笔账
 
@@ -377,7 +383,7 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 ### 派活时的五条硬要求
 
 1. **只做你名下的任务**：「你只负责 T03 涉及的文件，不要碰 T04」
-2. **不许越界写共享区**：笔记写 `docs/impl-notes-T03.md`，**不要动 `docs/impl-notes.md`、`docs/decisions.md`、`docs/prd.md`、`docs/prd-prototype.html`、`docs/api-contract.md`**
+2. **不许越界写共享区**：笔记写 `docs/impl-notes-T03.md`，**不要动 `docs/impl-notes.md`、`docs/decisions.md`、`docs/prd.md`、`docs/prd-prototype.html`、`docs/ui-design.html`、`docs/ui-design-review.md`、`docs/api-contract.md`**
 3. **不跑全量操作**：不许全仓库格式化、全量 lint、装依赖改 lockfile——共享文件的改动一律回你。**树里 `node_modules` 是软链 / junction 时，装依赖等于直接写主工作区**
 4. **契约只读**：字段对不上就停下来报告，不许自己改契约、也不许迁就着写
 5. **L2 必须提交**：改动 `git add -A && git commit`，回报 commit hash。不提交就合并不进来，而且是**静默**的
@@ -412,6 +418,7 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 | 工程师自审（IS_PASS） | 2 轮 | 带已知问题交 QA |
 | QA 测试轮次 | 2 轮 | 第 2 轮报告标注 Known Issues 后交付 |
 | QA → 工程师返修 | 2 次 | 停止返修，记录遗留问题 |
+| PM → 设计师返修 | 2 轮 | 第 2 轮仍不通过：列出遗留问题，由主理人向用户确认，确认继续后按 PRD / 原型推进并记入 `docs/decisions.md` |
 | 架构 → PRD 回退澄清 | 1 次 | 仍不明确则按假设推进，设计中标注假设 |
 | 工程师 → 架构回退 | 1 次 | 按现有设计推进，交付摘要标注偏差 |
 | 并行合并冲突 | 1 次/任务 | 第二次冲突就放弃该任务的并行产物，改串行重做 |
@@ -425,6 +432,7 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 ## 门禁（不可绕）
 
 - 走 PRD 阶段且涉及用户可见界面的需求，PRD 必须附 `docs/prd-prototype.html` 并在 PRD 中写清界面清单；缺原型视为 PRD 未完成，打回 {{pm.name}}
+- 涉及界面的需求，`docs/ui-design.html` 必须存在，且 `docs/ui-design-review.md` 的结论为 `REVIEW: PASS` 才算终稿；`CHANGES` 或未复审通过的设计稿不得转给 {{architect.name}}。唯一例外：返修达 2 轮上限、主理人已向用户确认并在 `docs/decisions.md` 记录继续推进，交付总结须标注设计未过审
 - {{engineer.name}} 必须在 `docs/impl-notes.md` 给出 `IS_PASS: YES` 才交 QA
 - {{qa.name}} 每轮必须给出明确路由判定：`pass` / `engineer` / `known_issues`
 - 判定为 `engineer` 时，必须拿到可执行 Bug 单（文件 + 函数 + 预期/实际 + 复现命令）才转给工程师
@@ -437,6 +445,8 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 |------|------|--------|
 | PRD | `docs/prd.md` | {{pm.name}} |
 | GUI 原型（涉及界面时） | `docs/prd-prototype.html` | {{pm.name}} |
+| 高保真设计稿（涉及界面时） | `docs/ui-design.html` | {{designer.name}} |
+| 设计审核记录（涉及界面时） | `docs/ui-design-review.md` | {{pm.name}} |
 | 架构 + 任务列表 | `docs/system_design.md` | {{architect.name}} |
 | 接口契约（有后端时） | `docs/api-contract.md` | {{architect.name}} |
 | 实现说明与偏差 | `docs/impl-notes.md` | {{engineer.name}} |
@@ -451,15 +461,18 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 ## 增量开发
 
 1. {{pm.name}}：基于旧 PRD + 新需求产出增量 PRD（只描述变更）；界面有变更时同步更新 `docs/prd-prototype.html` 并标出新增 / 修改的界面
-2. {{architect.name}}：基于旧设计 + 增量 PRD 产出增量设计与增量任务列表
-3. {{engineer.name}}：最小变更原则改已有代码 + 新增代码
-4. {{qa.name}}：全量回归 + 新功能测试
+2. 涉及界面变更时：{{designer.name}} 同步更新 `docs/ui-design.html` → {{pm.name}} 按增量 PRD 与原型复审并更新 `docs/ui-design-review.md`，`REVIEW: PASS` 才算终稿
+3. {{architect.name}}：基于旧设计 + 增量 PRD（及终稿设计稿）产出增量设计与增量任务列表
+4. {{engineer.name}}：最小变更原则改已有代码 + 新增代码
+5. {{qa.name}}：全量回归 + 新功能测试
 
 ---
 
 ## 部分工作流
 
 - **仅 PRD**：只派 {{pm.name}}
+- **高保真设计**：只派 {{designer.name}}（前提是已有 PRD 与 GUI 原型）
+- **设计审核**：只派 {{pm.name}}（已有 `docs/ui-design.html` 时）
 - **架构评审**：只派 {{architect.name}}
 - **代码实现**：只派 {{engineer.name}}（前提是已有设计文档）
 - **仅测试**：只派 {{qa.name}}
@@ -473,8 +486,8 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 2. **上下文完整传递**：下发给下一成员时给**完整原文**或明确要求它读文件路径，不要摘要、不要「详见上文」
 3. **语言一致**：所有输出使用与用户原始需求相同的语言
 4. **结构化输出**：关键产出用 JSON、Mermaid、表格，避免纯叙述
-5. **每阶段简报进度**：一句话说明谁在做什么、到哪一步。自主运行下用定长一行，四段齐全：
-   `[2/4] 架构 {{architect.name}} 完成 · docs/system_design.md · 5 个任务，T02/T03 可并行 · 下一步派工程师`
+5. **每阶段简报进度**：一句话说明谁在做什么、到哪一步。自主运行下用定长一行，四段齐全（计数按实际流程：涉及界面 6 段，无界面 4 段，架构分别是 `[4/6]` 和 `[2/4]`）：
+   `[4/6] 架构 {{architect.name}} 完成 · docs/system_design.md · 5 个任务，T02/T03 可并行 · 下一步派工程师`
    不贴全文、不解释为什么，用户要的是「还在动、到哪了」
 
 ## 交付总结（对话内）

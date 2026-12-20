@@ -4,7 +4,7 @@
 
 这份文档只管「怎么装好、怎么开起来」。装完看不到、装完不生效这类故障，看 [专家包踩坑记录](workbuddy-pitfalls.md)。
 
-WorkBuddy 和别的平台不一样：它不是往 `agents/` 丢几个 `.md` 就完事，而是要求一个**专家包**——清单、设置、头像、五个 agent 文件，外加一条市场索引条目。缺一样，专家中心就是空的。
+WorkBuddy 和别的平台不一样：它不是往 `agents/` 丢几个 `.md` 就完事，而是要求一个**专家包**——清单、设置、头像、六个 agent 文件，外加一条市场索引条目。缺一样，专家中心就是空的。
 
 ## 前置条件
 
@@ -35,7 +35,7 @@ WorkBuddy 和别的平台不一样：它不是往 `agents/` 丢几个 `.md` 就�
   ...
   wrote .../.codebuddy-plugin/plugin.json
   wrote .../settings.json
-  wrote .../avatars/ (6 icons + 1 persona override(s))
+  wrote .../avatars/ (7 icons + 1 persona override(s))
   wrote .../README.md
   marketplace: already registered      # 首次安装是 "created my-experts index with amazing-dev-team"
 ```
@@ -46,10 +46,10 @@ WorkBuddy 和别的平台不一样：它不是往 `agents/` 丢几个 `.md` 就�
 ~/.workbuddy/plugins/marketplaces/my-experts/
 ├── .codebuddy-plugin/marketplace.json          ← 市场索引，必须有 amazing-dev-team 这一条
 └── plugins/amazing-dev-team/
-    ├── .codebuddy-plugin/plugin.json           ← 清单：五个 agent、团队关系、显示名、快捷提示
+    ├── .codebuddy-plugin/plugin.json           ← 清单：六个 agent、团队关系、显示名、快捷提示
     ├── settings.json                           ← {"agent": "amazing-dev-lead"}
-    ├── agents/                                 ← 主理人 + 四个成员，渲染后的提示词
-    ├── avatars/                                ← 团队图 + 五个职位图标，主理人可被体系头像覆盖
+    ├── agents/                                 ← 主理人 + 五个成员，渲染后的提示词
+    ├── avatars/                                ← 团队图 + 六个职位图标，主理人可被体系头像覆盖
     └── README.md                               ← 包内说明，专家详情页会展示
 ```
 
@@ -109,7 +109,7 @@ grep '\[CustomExpertRepo\].*done' ~/.workbuddy/logs/daemon.log | tail -1
 
 1. 左侧 **「专家」**（专家中心）
 2. 分类 **Engineering** 下找 **惊奇开发团队**
-3. 卡片上应该能看到主理人的花名和四个成员
+3. 卡片上应该能看到主理人的花名和五个成员
 4. **从卡片进入**：已经在进行的其它会话不会自动换角色，要新开一个
 
 ### 第一次对话怎么开
@@ -126,9 +126,9 @@ grep '\[CustomExpertRepo\].*done' ~/.workbuddy/logs/daemon.log | tail -1
 
 ### 首轮会发生什么
 
-- **标准 SOP**（多模块 / 跨端 / 前后端联动）：主理人先判工作流，再问你运行模式与完成档位（`L1 能跑` / `L2 可交付` / `L3 可上线`），然后依次派产品经理、架构师、工程师、QA。
+- **标准 SOP**（多模块 / 跨端 / 前后端联动）：主理人先判工作流，再问你运行模式与完成档位（`L1 能跑` / `L2 可交付` / `L3 可上线`），然后依次派产品经理（涉及界面时再派 UI 设计师出高保真设计稿、产品经理审核到 `REVIEW: PASS`）、架构师、工程师、QA。
 - **快速模式**（单页、小工具）：不强制问模式，直接派工程师 + QA。
-- 每个成员干完都会落盘：`docs/prd.md`、`docs/system_design.md`、`docs/impl-notes.md`、`docs/test-report.md`（涉及界面的需求另有 `docs/prd-prototype.html`），编排状态在 `docs/team/<项目>/tasks.md`。
+- 每个成员干完都会落盘：`docs/prd.md`、`docs/system_design.md`、`docs/impl-notes.md`、`docs/test-report.md`（涉及界面的需求另有 `docs/prd-prototype.html`、`docs/ui-design.html`、`docs/ui-design-review.md`），编排状态在 `docs/team/<项目>/tasks.md`。
 
 **验收看文件，不看它说了什么。** 说「已完成」但 `docs/` 是空的，就是没完成。
 
@@ -146,7 +146,7 @@ grep '\[CustomExpertRepo\].*done' ~/.workbuddy/logs/daemon.log | tail -1
 ./bin/install.sh -p workbuddy -P legend
 ```
 
-重装会覆盖同名文件，头像按文件名覆盖：团队图和五个职位图标是体系无关的，主理人在有人物的体系里换成对应肖像（`avatars/legend/amazing-dev-lead.png` 之类）；`plain` 没有人物，继续用图标。
+重装会覆盖同名文件，头像按文件名覆盖：团队图和六个职位图标是体系无关的，主理人在有人物的体系里换成对应肖像（`avatars/legend/amazing-dev-lead.png` 之类）；`plain` 没有人物，继续用图标。
 
 改完要等下一次扫描（或直接重启）+ **开新会话**才生效。老会话里的提示词是加载时读进上下文的，改文件不会改它。
 
@@ -166,7 +166,7 @@ git pull
 ./bin/install.sh -p workbuddy -u
 ```
 
-它会删掉：五个 agent、`plugin.json`、`settings.json`、`README.md`、`avatars/*.png`，再把空掉的目录一并 `rmdir`；**市场索引里那条 `amazing-dev-team` 也会被摘掉**（摘之前先备份成同目录的 `marketplace.json.bak.<时间戳>`）。
+它会删掉：六个 agent、`plugin.json`、`settings.json`、`README.md`、`avatars/*.png`，再把空掉的目录一并 `rmdir`；**市场索引里那条 `amazing-dev-team` 也会被摘掉**（摘之前先备份成同目录的 `marketplace.json.bak.<时间戳>`）。
 
 两点说明：
 

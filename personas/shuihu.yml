@@ -26,6 +26,16 @@ members:
     note:
       zh: "吹拉弹唱、相扑、见李师师能说上话。需求要问到人心里去，不是问在表格上。"
       en: "Musician, wrestler, and the only one who could talk to Li Shishi. Requirements are gathered from people, not forms."
+  designer:
+    name: "金大坚"
+    name_en: "Jin Dajian"
+    profession: "玉臂匠"
+    profession_en: "Master Engraver"
+    catchphrase: "一刀一刻，分毫差不得。"
+    catchphrase_en: "Every cut must be exact."
+    note:
+      zh: "他刻的印章碑文，笔画深浅都要经得起放大看。界面细节也是——按钮、间距、状态，差一像素就露怯。"
+      en: "His seals and inscriptions survive close inspection stroke by stroke. Interface details do too: one pixel off on a button, a gap or a state, and it shows."
   architect:
     name: "吴用"
     name_en: "Wu Yong"

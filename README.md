@@ -1,22 +1,22 @@
 # Amazing Dev Team
 
-> A software dev team that runs inside your coding agent: one agent team, five roles, one SOP.
+> A software dev team that runs inside your coding agent: one agent team, six roles, one SOP.
 
-**The selling point is the team, not a pile of prompt templates.** A lead dispatches, a PM writes the PRD, an architect breaks down tasks, an engineer writes code, and QA signs off — every role in the SOP (**requirement → PRD → architecture → code → test**) has a named output on disk and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing test report. The same team drops into CodeBuddy, Claude Code, opencode, Codex, omp and WorkBuddy, with names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
+**The selling point is the team, not a pile of prompt templates.** A lead dispatches, a PM writes the PRD, a UI designer turns the low-fidelity prototype into a high-fidelity HTML design, the PM reviews it, an architect breaks down tasks, an engineer writes code, and QA signs off — every role in the SOP (**requirement → PRD → high-fidelity design → design review → architecture → code → test**; design and review only join when there is a UI) has a named output on disk and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing test report. The same team drops into CodeBuddy, Claude Code, opencode, Codex, omp and WorkBuddy, with names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
 
 [中文说明](README.zh.md)
 
 ## Seven naming systems
 
-| System | Lead | PM | Architect | Engineer | QA |
-|--------|------|----|-----------|----------|-----|
-| `plain` | Delivery Director | Product Manager | Architect | Engineer | QA Engineer |
-| `wuxia` **(default)** | Qiao Feng | Huang Rong | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
-| `legend` | Bill Gates | Steve Jobs | John von Neumann | Linus Torvalds | Alan Turing |
-| `sanguo` | Liu Bei | Zhuge Liang | Zhou Yu | Zhao Yun | Hua Tuo |
-| `shuihu` | Song Jiang | Yan Qing | Wu Yong | Lin Chong | Lu Zhishen |
-| `xiyou` | Tang Sanzang | Guanyin | The Buddha | Sun Wukong | Diting |
-| `honglou` | Grandmother Jia | Wang Xifeng | Tan Chun | Qing Wen | Bao Yu |
+| System | Lead | PM | UI Designer | Architect | Engineer | QA |
+|--------|------|----|-------------|-----------|----------|-----|
+| `plain` | Delivery Director | Product Manager | UI Designer | Architect | Engineer | QA Engineer |
+| `wuxia` **(default)** | Qiao Feng | Huang Rong | A'Zhu | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
+| `legend` | Bill Gates | Steve Jobs | Dieter Rams | John von Neumann | Linus Torvalds | Alan Turing |
+| `sanguo` | Liu Bei | Zhuge Liang | Diaochan | Zhou Yu | Zhao Yun | Hua Tuo |
+| `shuihu` | Song Jiang | Yan Qing | Jin Dajian | Wu Yong | Lin Chong | Lu Zhishen |
+| `xiyou` | Tang Sanzang | Guanyin | Chang'e | The Buddha | Sun Wukong | Diting |
+| `honglou` | Grandmother Jia | Wang Xifeng | Xue Baochai | Tan Chun | Qing Wen | Bao Yu |
 
 Names are not assigned at random — each `personas/*.yml` explains the match:
 
@@ -29,8 +29,10 @@ Names are not assigned at random — each `personas/*.yml` explains the match:
 - **Hua Tuo** diagnosed before cutting, and scraped the poison off Guan Yu's bone without ruining the arm — so he owns QA. His Qingnang Shu was burned; that is what happens when test cases are never written down.
 - **Bao Yu** refused the proper books yet was first to spot a ghostwritten poem or a line delivered for show — so he can own QA too.
 - **Diting** lies down, listens, and knows which monkey is real — telling a code bug from a test bug.
+- **A'Zhu** is a master of disguise because not one detail may be off, so she owns high-fidelity design: color, spacing and states must all match the PRD and prototype.
+- **Dieter Rams** said "less, but better", and interface designers still copy his principles — so he owns high-fidelity design too.
 
-**`legend` is recommended**: all five are names people in the Chinese-speaking tech world actually know, and each one earned their seat by doing the exact job the role needs — strong priors, stable behaviour. `plain` is the safest; the literary systems are the most fun. The installer defaults to **`wuxia`**; pass `-P plain` if you want literal role names.
+**`legend` is recommended**: all six are names people in the Chinese-speaking tech world actually know, and each one earned their seat by doing the exact job the role needs — strong priors, stable behaviour. `plain` is the safest; the literary systems are the most fun. The installer defaults to **`wuxia`**; pass `-P plain` if you want literal role names.
 
 ## Catchphrases
 
@@ -55,6 +57,8 @@ A few samples:
 | xiyou | Tang Sanzang (lead) | I come from Tang in the East, bound for the West for the scriptures. |
 | legend | Gates (lead) | We always overestimate what we can do in two years. |
 | legend | Jobs (PM) | Focus is not about saying yes. It is about saying no. |
+| wuxia | A'Zhu (UI designer) | A disguise is wrong if even one detail is off. |
+| legend | Dieter Rams (UI designer) | Less, but better. |
 | legend | Linus (engineer) | Talk is cheap. Show me the code. |
 | honglou | Grandmother Jia (lead) | No need to spell it out. I have my reasons. |
 
@@ -62,7 +66,7 @@ Three deliberate constraints keep it flavour rather than noise:
 
 1. **Body text only, never the frontmatter description** — the `/agents` line is already long; a quote would crowd out the actual job description.
 2. **The "do not repeat it every paragraph" line ships with it** — otherwise the model treats the catchphrase as a formatting requirement and technical output turns into vaudeville.
-3. **`catchphrase` is mandatory** — the installer validates all five before rendering, so an empty `> 「」` can never ship.
+3. **`catchphrase` is mandatory** — the installer validates all six before rendering, so an empty `> 「」` can never ship.
 
 Roughly half are the person's actual words (Qiao Feng's "a man does what he does in the open", Jobs' "focus is about saying no"); the rest are distilled from their character. The test is simple: you should know who is speaking from the line alone.
 
@@ -193,7 +197,7 @@ $env:CLAUDE_CODE_FORK_SUBAGENT = "0"; claude --agent amazing-dev-lead
 
 Three points: `--agent` makes the whole session become the lead (system prompt replaced — it is not delegating a task); `CLAUDE_CODE_FORK_SUBAGENT=0` makes subagents return synchronously, otherwise the lead gets a handle, assumes it is waiting for a reply, and ends its turn; and **do not dispatch the lead into the default session with `@agent-amazing-dev-lead`** — it adds a supervising layer, and a subagent has no channel to the user, so "do you want autonomous mode?" never reaches you. The case is written up in [`docs/claude-code-notes.md`](docs/claude-code-notes.md).
 
-The other four members are never invoked by hand; the lead dispatches them.
+The other five members are never invoked by hand; the lead dispatches them.
 
 ### Two run modes: normal / auto
 
@@ -260,7 +264,7 @@ On every other platform the lead is an agent file. Codex has no such slot, so th
 
 ```
 ~/.codex/amazing-dev-lead.md           lead rules (orchestration + roles/lead)
-~/.codex/agents/amazing-dev-*.toml     the four members: name / description / developer_instructions
+~/.codex/agents/amazing-dev-*.toml     the five members: name / description / developer_instructions
 ```
 
 Use it per-invocation, without touching your global config:
@@ -283,7 +287,7 @@ omp has no primary-agent slot either — its agents are task agents that only th
 
 ```
 ~/.omp/agent/amazing-dev-lead.md        lead rules (orchestration + roles/lead)
-~/.omp/agent/agents/amazing-dev-*.md    the four members: YAML frontmatter + role body
+~/.omp/agent/agents/amazing-dev-*.md    the five members: YAML frontmatter + role body
 ```
 
 ```bash
@@ -310,8 +314,8 @@ On the other platforms the install is a handful of `.md` files in `agents/`. Wor
 ~/.workbuddy/plugins/marketplaces/my-experts/plugins/amazing-dev-team/
 ├── .codebuddy-plugin/plugin.json   team manifest
 ├── settings.json                   default agent (required for team type)
-├── agents/*.md                     the five role definitions
-├── avatars/*.png                   team + five role icons (persona-agnostic)
+├── agents/*.md                     the six role definitions
+├── avatars/*.png                   team + six role icons (persona-agnostic)
 └── README.md                       shown on the expert detail page
 ```
 
@@ -331,16 +335,16 @@ Note the team's `profession` must equal `displayName` (both are the team name) �
 
 The expert-pack spec suggests N+1 avatars for a team (one for the team, one per member), but it is not a hard check — `validate_expert.py` only inspects the top-level `avatar`, so a missing member image is not an error and the app falls back to a default. In other words: you can ship without them, you just look less like a team.
 
-Seven personas × six images = 42 portraits, which nobody will maintain, so this repo splits it in two:
+Seven personas × seven images = 49 portraits, which nobody will maintain, so this repo splits it in two:
 
 | Layer | File | Varies by persona |
 |---|---|---|
-| Team card + five roles | `adapters/workbuddy/avatars/*.png` | No. Six icons: hub, org tree, PRD sheet, layered architecture, gear, magnifier |
+| Team card + six roles | `adapters/workbuddy/avatars/*.png` | No. Seven icons: hub, org tree, PRD sheet, design nib, layered architecture, gear, magnifier |
 | Lead | `adapters/workbuddy/avatars/<persona>/amazing-dev-lead.png` | Yes. Qiao Feng, Bill Gates, Liu Bei, Song Jiang, Tang Sanzang, Grandmother Jia |
 
-At install time the six icons are copied first, then `avatars/<persona>/` is overlaid **by filename**. The `plain` persona has no characters at all and simply keeps the "Delivery Director" icon — which also proves the overlay is optional.
+At install time the seven icons are copied first, then `avatars/<persona>/` is overlaid **by filename**. The `plain` persona has no characters at all and simply keeps the "Delivery Director" icon — which also proves the overlay is optional.
 
-To fill in the remaining four members for a persona later (likely): drop `<agent-id>.png` into `avatars/<persona>/` — **no code change**, and any image you leave out falls back to the icon. The icons themselves are regenerable: `python bin/make-avatar-icons.py` (PIL at 4× supersampling, no SVG toolchain needed). Always 512×512, ≤500KB each.
+To fill in the remaining five members for a persona later (likely): drop `<agent-id>.png` into `avatars/<persona>/` — **no code change**, and any image you leave out falls back to the icon. The icons themselves are regenerable: `python bin/make-avatar-icons.py` (PIL at 4× supersampling, no SVG toolchain needed). Always 512×512, ≤500KB each.
 
 The lead portraits are AI-generated illustrations, and the generator leaves a corner stamp plus the occasional stray line in the backdrop; `bin/fix-avatar-artifacts.py` patches those out with a diffusion solve (idempotent, no OpenCV). Skip this step when you swap in your own photo or artwork.
 
@@ -361,9 +365,9 @@ Four boundaries:
 - **Restart required**, no hot reload.
 - **The script does not touch `installed_plugins.json`.** A bad write there breaks loading for *every* plugin; custom experts are discovered through the marketplace scan and do not need it.
 
-### On opencode all five roles use "character name + role"
+### On opencode all six roles use "character name + role"
 
-On the other three platforms all five roles use `amazing-dev-*` IDs. **opencode is the exception**: it has no separate display-name field — what you see in the UI *is* the agent ID.
+On the other three platforms all six roles use `amazing-dev-*` IDs. **opencode is the exception**: it has no separate display-name field — what you see in the UI *is* the agent ID.
 
 English IDs look bad in a GUI: the picker at the bottom says `amazing-dev-lead`, the Subagents panel says `amazing-dev-engineer: fix empty homepage`. Neither reads like a person.
 
@@ -374,7 +378,7 @@ agent picker:    乔峰（Lead）
 Subagents panel: 郭靖（Eng）: fix empty homepage
 ```
 
-The five role tags: `Lead` / `PM` / `Arch` / `Eng` / `QA`.
+The six role tags: `Lead` / `PM` / `UI` / `Arch` / `Eng` / `QA`.
 
 The price is that commands need the whole string (full-width parens, no quoting needed in bash):
 
@@ -392,13 +396,13 @@ Then just describe the work. The lead routes it:
 ```
 "write me a snake game"        → fast mode: engineer + QA
 "login is broken"              → bugfix: engineer fixes, QA regresses
-"a task manager with login"    → full SOP: PRD → architecture → code → test
+"a task manager with login"    → full SOP: PRD → high-fidelity design → design review → architecture → code → test
 "just review the architecture" → partial: architect only
 ```
 
 **Preferring fast mode** is written into the prompt: most requests should never run the full SOP.
 
-### PRDs for UI work ship an HTML wireframe
+### UI work: wireframe → high-fidelity design → PM review
 
 On the full SOP, when the requirement involves a user-facing interface (web pages, an admin console, mobile / H5, desktop, mini program), the PM produces `docs/prd-prototype.html` alongside `docs/prd.md` — a single-file, zero-dependency, low-fidelity wireframe that opens by double-clicking:
 
@@ -407,7 +411,12 @@ On the full SOP, when the requirement involves a user-facing interface (web page
 - Greyscale placeholders, no high-fidelity visuals; lives in `docs/`, never in `src/`, and engineers treat it as a reference only
 - CLI, library and backend-only work skips the prototype; the PRD states "no GUI in this requirement" explicitly
 
-The architect maps screens to components and tasks from the prototype, the engineer restores layout, copy and key interactions from it, and QA uses it as the acceptance baseline for P0 screens. A UI requirement without the prototype counts as an incomplete PRD and the lead sends it back to the PM. Pure front-end apps with two or more screens or routes (login, list, stats) still take the full SOP and get a prototype; only single-screen quick-mode work skips the PRD and this rule.
+Two more hand-offs follow the prototype:
+
+1. **UI Designer** turns the low-fidelity prototype into a high-fidelity HTML design at `docs/ui-design.html`: full color palette, type scale, spacing, radii and shadows, component states, responsive layouts, accessibility, a single zero-dependency file whose tabs work without JS, plus a design-system summary
+2. **PM** reviews it against the PRD and prototype and writes `docs/ui-design-review.md`: `REVIEW: PASS` makes it final; `REVIEW: CHANGES` sends it back for item-by-item fixes and a re-review (at most 2 repair rounds). **A design that has not passed review is not final and cannot move on to architecture or code**
+
+The architect maps screens to components and tasks from the final design, the engineer restores visuals and interactions from it, and QA uses it as the acceptance baseline for P0 screens; when the design or prototype conflicts with the PRD, the PRD wins. A UI requirement without the prototype counts as an incomplete PRD, and one without a passed final design is stopped by the design-review gate — the lead sends it back to the owner. Pure front-end apps with two or more screens or routes (login, list, stats) still take the full SOP and get both hand-offs; only single-screen quick-mode work skips the PRD and this rule.
 
 ### Installed but not taking effect?
 
@@ -449,7 +458,7 @@ personas/          seven naming systems: names and titles only, no methodology
   shuihu.yml
   xiyou.yml
   honglou.yml
-roles/             five role methodologies: platform- and name-agnostic
+roles/             six role methodologies: platform- and name-agnostic
 adapters/          six platform adapters
   <platform>/
     meta.env         target directory (user / project)
@@ -466,18 +475,18 @@ Render rule: **lead = frontmatter + orchestration + roles/lead**, **member = fro
 
 ## Adding a naming system
 
-Copy `personas/plain.yml`, change `id` and the five members' `name` / `profession` / `note` / `catchphrase`, save as `personas/<id>.yml`, then `./bin/install.sh -P <id>`. No need to touch `roles/` or `adapters/`.
+Copy `personas/plain.yml`, change `id` and the six members' `name` / `profession` / `note` / `catchphrase`, save as `personas/<id>.yml`, then `./bin/install.sh -P <id>`. No need to touch `roles/` or `adapters/`.
 
-`catchphrase` is required — the installer checks all five members before rendering and exits with an error if any is missing.
+`catchphrase` is required — the installer checks all six members before rendering and exits with an error if any is missing.
 
-## Why not 6 × 7 × 5 = 210 files
+## Why not 6 × 7 × 6 = 252 files
 
 Because nobody would dare edit it the next day. Each layer has one job: change methodology in `roles/`, add names in a `personas/*.yml`, add a platform under `adapters/`. Combinations come from rendering, not copying.
 
 ## Docs
 
 - [Claude Code: known cases and recommended usage](docs/claude-code-notes.en.md): the difference between `--agent` and `@agent-` dispatch, two real failures (a reply that never arrives, a run mode authorized on the user's behalf), and a four-step triage list.
-- [omp: usage and known cases](docs/omp-notes.en.md): the lead injected with `--append-system-prompt`, the four named task agents, why the global `APPEND_SYSTEM.md` is not used, a first run that skipped the PRD, and a triage list.
+- [omp: usage and known cases](docs/omp-notes.en.md): the lead injected with `--append-system-prompt`, the five named task agents, why the global `APPEND_SYSTEM.md` is not used, a first run that skipped the PRD, and a triage list.
 - [WorkBuddy expert team: install and initialize](docs/workbuddy-setup.en.md): install command and package layout, a three-command self-check, when the app rescans, how to open the first conversation, switching personas, and uninstalling.
 - [WorkBuddy package pitfalls](docs/workbuddy-pitfalls.en.md): triage tree for an empty Expert Center, the hard constraints between manifest fields, and the two-layer avatar scheme. Every entry ships a runnable check.
 - [2026-12-12 implementation review](docs/REVIEW-2026-12-12.html): six defects fixed, every naming system scored. Single-page HTML, prints to A4.

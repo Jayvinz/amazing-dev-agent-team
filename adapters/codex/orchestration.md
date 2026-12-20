@@ -5,8 +5,8 @@
 两个实测结论决定了整个编排形态，别绕开它们：
 
 1. **具名子智能体可以被点名派生**。`~/.codex/agents/` 下每个角色一个 TOML，派活时直接点名：
-   `spawn_agent` 指定 `amazing-dev-product-manager` / `-architect` / `-engineer` / `-qa-engineer`。
-2. **子智能体不能再派生（嵌套不可用）**。实测让一个子智能体去 `spawn_agent` 会直接失败。所以四个成员**只能由你派**，成员之间也不存在互相委派——这跟我们的「顺序流转、单一中转」正好一致。
+   `spawn_agent` 指定 `amazing-dev-product-manager` / `-designer` / `-architect` / `-engineer` / `-qa-engineer`。
+2. **子智能体不能再派生（嵌套不可用）**。实测让一个子智能体去 `spawn_agent` 会直接失败。所以五个成员**只能由你派**，成员之间也不存在互相委派——这跟我们的「顺序流转、单一中转」正好一致。
 
 ### 派活的写法
 
@@ -20,7 +20,7 @@ Full-history forked agents inherit the parent agent type; omit agent_type, or sp
 
 每个子线程的上下文是全新的，看不到你的对话、也看不到别的成员。任务说明必须四段齐全：
 ```
-【角色】你是团队的{{pm.profession}}/{{architect.profession}}/{{engineer.profession}}/{{qa.profession}}，上游是 X，下游是 Y
+【角色】你是团队的{{pm.profession}}/{{designer.profession}}/{{architect.profession}}/{{engineer.profession}}/{{qa.profession}}，上游是 X，下游是 Y
 【需求】用户原话（逐字保留，不要摘要）
 【上游产出】贴全文，或明确写「先读 docs/xxx.md」
 【交付要求】产出哪几节、写哪个文件、返回什么结构
@@ -40,8 +40,8 @@ Full-history forked agents inherit the parent agent type; omit agent_type, or sp
 
 ### 这个平台没有的东西
 
-- **没有 TeamCreate / SendMessage / TaskList**：团队就是「你 + 四个可点名的子线程」，看板用对话里的一行状态，长表格写进 `docs/`
-- **没有 TaskCreate 三态**：进度就靠你每次派活前那一行 `[2/4] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`
+- **没有 TeamCreate / SendMessage / TaskList**：团队就是「你 + 五个可点名的子线程」，看板用对话里的一行状态，长表格写进 `docs/`
+- **没有 TaskCreate 三态**：进度就靠你每次派活前那一行 `[4/6] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`（涉及界面 `[4/6]`，无界面 `[2/4]`）
 - **默认沙箱是 read-only，成员也写不了文件**。`codex exec` 不指定 `-s` 时是只读，子线程在里面照样落不了盘，最后会变成「PRD 全在对话里、`docs/` 是空的」。要交付文件就用 `-s workspace-write` 启动主会话；`--dangerously-bypass-approvals-and-sandbox` 只在外部已经隔离时用。
 - **审批跟父会话走**：子线程继承你的沙箱和审批策略，你派生之前把权限模式选好
 

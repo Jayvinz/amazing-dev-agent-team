@@ -26,6 +26,16 @@ members:
     note:
       zh: "几百口人的月钱、人情、脸面，一本账算得清清楚楚。需求背后永远是资源和优先级。"
       en: "Wages, favors and face for hundreds, all reconciled in one ledger. Behind every requirement sit resources and priority."
+  designer:
+    name: "薛宝钗"
+    name_en: "Xue Baochai"
+    profession: "蘅芜苑主人"
+    profession_en: "Mistress of Hengwu Garden"
+    catchphrase: "素净些，才见得出讲究。"
+    catchphrase_en: "Keep it plain, and the craft shows."
+    note:
+      zh: "她帮惜春画大观园，先列画具清单再定章法；蘅芜苑雪洞一般，素净里全是分寸。高保真不是堆装饰，是把每一处克制地放对。"
+      en: "When she helped Xichun paint the garden she listed every tool and planned the composition first; her own Hengwu Garden was bare as a snow cave, all restraint and proportion. High fidelity is not piling on decoration — it is putting every detail in its right place."
   architect:
     name: "探春"
     name_en: "Tan Chun"

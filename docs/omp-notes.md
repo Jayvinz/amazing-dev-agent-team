@@ -6,7 +6,7 @@
 
 ## 一句话说清这个平台
 
-omp 没有「主理人」这个位置——它的 agent 全是 **task agent**，只能被主会话按名字拉起。所以本平台的形态是固定的：**主会话就是主理人，四个成员是可点名的 task agent**。主理人不是装出来的，是**启动时注入**的。
+omp 没有「主理人」这个位置——它的 agent 全是 **task agent**，只能被主会话按名字拉起。所以本平台的形态是固定的：**主会话就是主理人，五个成员是可点名的 task agent**。主理人不是装出来的，是**启动时注入**的。
 
 ## 推荐用法
 
@@ -40,7 +40,7 @@ omp -p --no-session --append-system-prompt ~/.omp/agent/amazing-dev-lead.md "给
 
 ```
 ~/.omp/agent/amazing-dev-lead.md        主理人规则（orchestration + roles/lead），纯 Markdown
-~/.omp/agent/agents/amazing-dev-*.md    四个成员，YAML frontmatter + 角色正文
+~/.omp/agent/agents/amazing-dev-*.md    五个成员，YAML frontmatter + 角色正文
 ```
 
 项目级则落在 `<repo>/.omp/agents/` 与 `<repo>/.omp/amazing-dev-lead.md`。成员文件被 omp 当作 agent 定义读取，主理人文件只是一段被注入的提示词——这也是两者格式不同的原因。
@@ -53,11 +53,12 @@ omp 支持在 `~/.omp/agent/APPEND_SYSTEM.md` 里写全局追加提示词，装�
 
 显式 flag 的代价是一行命令，全局文件的代价是整台机器上的 omp 都变形。这个仓库一律选前者。
 
-## 四个成员
+## 五个成员
 
 | 成员 | 工具 | 说明 |
 |---|---|---|
-| `amazing-dev-product-manager` | `read` `write` `edit` `grep` `glob` `web_search` | 写 `docs/prd.md`；涉及界面时另写 `docs/prd-prototype.html` |
+| `amazing-dev-product-manager` | `read` `write` `edit` `grep` `glob` `web_search` | 写 `docs/prd.md`；涉及界面时另写 `docs/prd-prototype.html`；审核设计稿写 `docs/ui-design-review.md` |
+| `amazing-dev-designer` | 同上 | 涉及界面时写 `docs/ui-design.html`（高保真设计稿），按审核意见返修 |
 | `amazing-dev-architect` | 同上 | 写 `docs/system_design.md`；任务里有后端或任何跨进程边界时，还必须产出 `docs/api-contract.md` |
 | `amazing-dev-engineer` | 加上 `bash`、`wait` | 能自己构建、跑命令，不用把命令交回主理人 |
 | `amazing-dev-qa-engineer` | 同上 | 能自己跑测试，判定 `pass / engineer / known_issues` |
@@ -78,7 +79,7 @@ omp 支持在 `~/.omp/agent/APPEND_SYSTEM.md` 里写全局追加提示词，装�
 
 | 别的平台的机制 | omp 上的替代 |
 |---|---|
-| `TeamCreate` / `SendMessage` / `TaskList` | 没有团队对象；团队就是「你 + 四个可点名的成员」 |
+| `TeamCreate` / `SendMessage` / `TaskList` | 没有团队对象；团队就是「你 + 五个可点名的成员」 |
 | 跨会话看板 | `todo` 只在当前会话可见，**看板必须落盘** `docs/team/<项目>/tasks.md` |
 | 子代理读 `AGENTS.md` | 不读。要约束成员就写进 `RULES.md`（`CLAUDE.md` 也会传下去） |
 | 向用户提问 | 交互会话里 `ask` 可用，会弹选项；非交互（`-p`）场景没有这条通道 |
@@ -106,7 +107,7 @@ omp 支持在 `~/.omp/agent/APPEND_SYSTEM.md` 里写全局追加提示词，装�
 出现「不像主理人 / 派不动 / 卡住」时按顺序查：
 
 1. **问它「你是谁」**。答「omp 的编码助手」之类，就是没带 `--append-system-prompt`——这是最常见的一种，且不会报错。
-2. `/agents` 里有没有四个成员，名字是否完全一致（大小写敏感），是否被禁用；刚改过文件就按 `Ctrl+R`。
+2. `/agents` 里有没有五个成员，名字是否完全一致（大小写敏感），是否被禁用；刚改过文件就按 `Ctrl+R`。
 3. `Alt+A` 打开 Agent Hub 看子代理状态：`running` 是还在跑，`idle` 是干完了等追问，`parked` 是闲置落盘，`aborted` 是被杀。卡很久就查 `task.maxRuntimeMs` 与 `task.softRequestBudget`（默认 200 次请求就会催收尾）。
 4. 隔离失败：确认在 git 仓库里、不在 plan mode、未提交改动没有大到无法快照。
 5. 成员不守项目约定：规则写进 `RULES.md`，别写 `AGENTS.md`。

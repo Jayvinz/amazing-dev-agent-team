@@ -6,7 +6,7 @@ Applies to omp v19.6.1 (verified on Windows in both Git Bash and PowerShell).
 
 ## What this platform is
 
-omp has no "primary agent" slot. Every agent is a **task agent** that only the main session can name. So the shape here is fixed: **the main session *is* the lead, and the four members are named task agents**. The lead is not installed as an agent — it is injected at launch.
+omp has no "primary agent" slot. Every agent is a **task agent** that only the main session can name. So the shape here is fixed: **the main session *is* the lead, and the five members are named task agents**. The lead is not installed as an agent — it is injected at launch.
 
 ## Recommended usage
 
@@ -40,7 +40,7 @@ omp -p --no-session --append-system-prompt ~/.omp/agent/amazing-dev-lead.md "wri
 
 ```
 ~/.omp/agent/amazing-dev-lead.md        lead rules (orchestration + roles/lead), plain Markdown
-~/.omp/agent/agents/amazing-dev-*.md    the four members: YAML frontmatter + role body
+~/.omp/agent/agents/amazing-dev-*.md    the five members: YAML frontmatter + role body
 ```
 
 Project scope writes to `<repo>/.omp/agents/` and `<repo>/.omp/amazing-dev-lead.md`. The installer prints the exact launch command when it finishes, precisely because forgetting the flag fails silently.
@@ -51,11 +51,12 @@ omp can append a global prompt from `~/.omp/agent/APPEND_SYSTEM.md`, so one inst
 
 An explicit flag costs one line; a global file bends every omp on the machine. This repo always picks the flag.
 
-## The four members
+## The five members
 
 | Member | Tools | Output |
 |---|---|---|
-| `amazing-dev-product-manager` | `read` `write` `edit` `grep` `glob` `web_search` | `docs/prd.md`; plus `docs/prd-prototype.html` for UI work |
+| `amazing-dev-product-manager` | `read` `write` `edit` `grep` `glob` `web_search` | `docs/prd.md`; plus `docs/prd-prototype.html` for UI work; `docs/ui-design-review.md` for design reviews |
+| `amazing-dev-designer` | same | `docs/ui-design.html` (high-fidelity design) for UI work, revised until the PM review passes |
 | `amazing-dev-architect` | same | `docs/system_design.md`; when the task has a backend or any cross-process boundary, `docs/api-contract.md` as well |
 | `amazing-dev-engineer` | plus `bash`, `wait` | code, `docs/impl-notes.md` |
 | `amazing-dev-qa-engineer` | plus `bash`, `wait` | tests, `docs/test-report.md` |
@@ -76,7 +77,7 @@ Agent names are **case-sensitive** and must be the `amazing-dev-*` set. `/agents
 
 | Elsewhere | On omp |
 |---|---|
-| `TeamCreate` / `SendMessage` / `TaskList` | no team object; the team is "you plus four addressable members" |
+| `TeamCreate` / `SendMessage` / `TaskList` | no team object; the team is "you plus five addressable members" |
 | a cross-session board | `todo` lives in the session only — **the board must be a file**: `docs/team/<project>/tasks.md` |
 | subagents reading `AGENTS.md` | they don't. Put binding project rules in `RULES.md` (`CLAUDE.md` is passed down too) |
 | asking the user | `ask` exists in interactive sessions; a `-p` run has no such channel |
@@ -104,7 +105,7 @@ Agent names are **case-sensitive** and must be the `amazing-dev-*` set. `/agents
 Work down this list when it "doesn't act like the lead / can't dispatch / hangs":
 
 1. **Ask it who it is.** If it answers as omp's coding assistant, you forgot `--append-system-prompt` — the most common case, and it never errors.
-2. `/agents`: are all four members there, spelled exactly (case-sensitive), enabled? Press `Ctrl+R` if you just edited a file.
+2. `/agents`: are all five members there, spelled exactly (case-sensitive), enabled? Press `Ctrl+R` if you just edited a file.
 3. `Alt+A` opens the Agent Hub: `running` is working, `idle` finished and ready for a follow-up, `parked` was written to disk, `aborted` was killed. If it hangs, check `task.maxRuntimeMs` and `task.softRequestBudget` (200 requests before it is asked to wrap up).
 4. Isolation fails: check that you are in a git repo, not in plan mode, and that uncommitted changes are not too large to snapshot.
 5. A member ignores a project rule: put it in `RULES.md`, not `AGENTS.md`.

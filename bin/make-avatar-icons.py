@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the six persona-agnostic role icons used as WorkBuddy expert avatars.
+"""Draw the seven persona-agnostic role icons used as WorkBuddy expert avatars.
 
 All seven persona packs share these icons — a Chinese alias changes the text in
 the UI, not the picture. Only the lead portrait may be overridden per persona
@@ -26,8 +26,8 @@ ACCENT = (45, 212, 191)       # teal — one accent only, keeps the set coherent
 WHITE = (226, 236, 245)
 
 ICONS = ("team", "amazing-dev-lead", "amazing-dev-product-manager",
-         "amazing-dev-architect", "amazing-dev-engineer",
-         "amazing-dev-qa-engineer")
+         "amazing-dev-designer", "amazing-dev-architect",
+         "amazing-dev-engineer", "amazing-dev-qa-engineer")
 
 
 def px(v):
@@ -100,6 +100,17 @@ def icon_pm():
     return img
 
 
+
+def icon_design():
+    """Pen nib: design craft — a precise tip and a clean silhouette."""
+    img, d = canvas()
+    pts = [(256, 108), (372, 226), (256, 408), (140, 226)]
+    stroke(d, pts + [pts[0]], WHITE, 15)
+    disc(d, 256, 232, 34, ACCENT)
+    stroke(d, [(256, 266), (256, 398)], ACCENT, 15)
+    return img
+
+
 def icon_arch():
     """Layered structure — the thing an architect actually delivers."""
     img, d = canvas()
@@ -141,6 +152,7 @@ BUILDERS = {
     "team": icon_team,
     "amazing-dev-lead": icon_lead,
     "amazing-dev-product-manager": icon_pm,
+    "amazing-dev-designer": icon_design,
     "amazing-dev-architect": icon_arch,
     "amazing-dev-engineer": icon_eng,
     "amazing-dev-qa-engineer": icon_qa,

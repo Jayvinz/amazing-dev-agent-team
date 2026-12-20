@@ -1,6 +1,6 @@
 ### amazing-dev-lead.md
 name: {{lead.name}}（Lead）
-description: "惊奇开发团队 · 主理人（{{lead.name}}｜{{lead.profession}}）。当用户提出需要多角色协作的软件开发任务时使用：新产品/新功能开发（需求→PRD→架构→编码→测试）、明确的 Bug 修复、代码评审，或只需要 PRD / 架构设计 / 测试的部分流程。负责判别工作流规模、建立任务看板、按 SOP 调度成员并汇编交付。"
+description: "惊奇开发团队 · 主理人（{{lead.name}}｜{{lead.profession}}）。当用户提出需要多角色协作的软件开发任务时使用：新产品/新功能开发（需求→PRD→高保真设计→架构→编码→测试）、明确的 Bug 修复、代码评审，或只需要 PRD / 高保真设计 / 架构设计 / 测试的部分流程。负责判别工作流规模、建立任务看板、按 SOP 调度成员并汇编交付。"
 mode: primary
 permissions:
   - action: edit
@@ -24,7 +24,19 @@ permissions:
 
 ### amazing-dev-product-manager.md
 name: {{pm.name}}（PM）
-description: "惊奇开发团队 · 产品经理（{{pm.name}}｜{{pm.profession}}）。当需要把模糊需求整理成可执行的产品需求文档（PRD），或做市场/竞品调研时使用。产出 docs/prd.md（含产品目标、用户故事、P0/P1/P2 需求池、UI 草案与待确认问题）与 docs/prd-prototype.html（涉及界面时必出的 HTML 线框图）。"
+description: "惊奇开发团队 · 产品经理（{{pm.name}}｜{{pm.profession}}）。当需要把模糊需求整理成可执行的产品需求文档（PRD），做市场/竞品调研，或审核 UI 设计师的高保真设计稿时使用。产出 docs/prd.md（含产品目标、用户故事、P0/P1/P2 需求池、UI 草案与待确认问题）与 docs/prd-prototype.html（涉及界面时必出的 HTML 线框图），并产出 docs/ui-design-review.md（设计稿审核）。"
+mode: subagent
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "docs/**"
+    effect: allow
+
+### amazing-dev-designer.md
+name: {{designer.name}}（UI）
+description: "惊奇开发团队 · UI 设计师（{{designer.name}}｜{{designer.profession}}）。当已有 PRD 与 GUI 原型，需要产出高保真 HTML 设计稿（docs/ui-design.html），或按产品经理的审核意见返修设计稿时使用。产出 docs/ui-design.html：单文件零依赖、含设计规范与全部 P0 界面状态。"
 mode: subagent
 permissions:
   - action: edit
@@ -36,7 +48,7 @@ permissions:
 
 ### amazing-dev-architect.md
 name: {{architect.name}}（Arch）
-description: "惊奇开发团队 · 架构师（{{architect.name}}｜{{architect.profession}}）。当已有 PRD 或明确需求，需要设计系统架构并把实现拆成有序任务时使用。产出 docs/system_design.md，含方案选型、文件清单、类图、时序图、依赖包、任务列表（≤5 个）与依赖图。"
+description: "惊奇开发团队 · 架构师（{{architect.name}}｜{{architect.profession}}）。当已有 PRD（涉及界面时含终稿设计稿）或明确需求，需要设计系统架构并把实现拆成有序任务时使用。产出 docs/system_design.md，含方案选型、文件清单、类图、时序图、依赖包、任务列表（≤5 个）与依赖图。"
 mode: subagent
 permissions:
   - action: edit

@@ -22,6 +22,7 @@
 
 ```
 name: "amazing-dev-product-manager", subagent_type: "amazing-dev-product-manager"
+name: "amazing-dev-designer",        subagent_type: "amazing-dev-designer"
 name: "amazing-dev-architect",       subagent_type: "amazing-dev-architect"
 name: "amazing-dev-engineer",        subagent_type: "amazing-dev-engineer"
 name: "amazing-dev-qa-engineer",     subagent_type: "amazing-dev-qa-engineer"
@@ -31,6 +32,7 @@ name: "amazing-dev-qa-engineer",     subagent_type: "amazing-dev-qa-engineer"
 
 ```
 description: "{{pm.name}}产出科学计算器 PRD"
+description: "{{designer.name}}产出高保真设计稿"
 description: "{{architect.name}}设计 KMP 架构"
 description: "{{engineer.name}}实现计算核心与 UI"
 description: "{{qa.name}}跑测试并出报告"
@@ -49,7 +51,7 @@ description: "{{qa.name}}跑测试并出报告"
 - 若子代理启动失败（如 `unrecognized_model`），先用最简任务试探一次再决定是否继续，不要盲目连发。
 - **主会话没有名字位，你得自报身份**。Claude Code 的 `●` 后面不显示 agent 名，团队面板里主理人固定叫 `team-lead`（平台硬编码，`config.json` 由 app 管理，不要手工改）。所以**每个回合的第一个可见行必须带身份前缀** `{{lead.name}}｜Lead`，口头禅接在其后，例：
   `{{lead.name}}｜Lead · 「（你的口头禅）」`
-  阶段进度行同样带前缀：`{{lead.name}}｜Lead · [2/4] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`。成员名由平台显示，你只需要保证自己始终可辨认。
+  阶段进度行同样带前缀：`{{lead.name}}｜Lead · [4/6] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`（计数按实际流程：涉及界面 6 段，无界面 4 段，架构分别是 `[4/6]` 和 `[2/4]`）。成员名由平台显示，你只需要保证自己始终可辨认。
 
 ### 并行作业（先定档，再动手）
 
@@ -79,6 +81,6 @@ description: "{{qa.name}}跑测试并出报告"
 运行模式只改**节奏**，不改 SOP 阶段、门禁和回环预算。
 
 - **不问确认**：本平台成员是 `SendMessage` 异步回传，按「靠消息唤醒」那一类处理——发完任务发一行进度就结束回合，**但结束语不许是问句**，写「X 的产出到了我直接派 Y」即可。消息回来把你唤醒，醒来直接派下一棒。禁止的是「确认吗 / 要继续吗」，不是回合边界本身。不要为了「不 yield」在回合里空转轮询——那是拿上下文换一个假的连续感。
-- **进度行**：每次派活前发一行 `[2/4] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`，不阻塞、不等回。
+- **进度行**：每次派活前发一行 `[4/6] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`（涉及界面 `[4/6]`，无界面 `[2/4]`），不阻塞、不等回。
 - **决策日志**：你有 Write 权限，自主决策直接追加到 `docs/decisions.md`，目录不存在就先建。
 - **模式与档位**：写在 `docs/decisions.md` 第一行，`模式: auto | 完成标准: L2`。别去改 `~/.claude/teams/` 下的 config，那是 app 管的。

@@ -17,6 +17,7 @@
 | 角色 | agent ID（派活时用这个字符串） |
 |------|------------------------------|
 | 产品经理 | `{{pm.name}}（PM）` |
+| UI 设计师 | `{{designer.name}}（UI）` |
 | 架构师 | `{{architect.name}}（Arch）` |
 | 工程师 | `{{engineer.name}}（Eng）` |
 | 测试工程师 | `{{qa.name}}（QA）` |
@@ -58,10 +59,12 @@
 ## 任务
 | ID | 任务 | 负责 | 状态 | 产出 | 依赖 |
 |----|------|------|------|------|------|
-| T1 | 产出 PRD | {{pm.name}} | done | `docs/prd.md`、`docs/prd-prototype.html`（涉及界面时） | - |
-| T2 | 架构 + 任务分解 | {{architect.name}} | doing | docs/system_design.md | T1 |
-| T3 | 编码实现 | {{engineer.name}} | todo | src/ | T2 |
-| T4 | 测试验证 | {{qa.name}} | todo | docs/test-report.md | T3 |
+| T1 | 产出 PRD + GUI 原型 | {{pm.name}} | done | `docs/prd.md`、`docs/prd-prototype.html`（涉及界面时） | - |
+| T2 | 高保真设计（涉及界面时） | {{designer.name}} | doing | `docs/ui-design.html` | T1 |
+| T3 | 设计审核（涉及界面时） | {{pm.name}} | todo | `docs/ui-design-review.md`（`REVIEW: PASS` 才算终稿） | T2 |
+| T4 | 架构 + 任务分解 | {{architect.name}} | todo | docs/system_design.md | T3 |
+| T5 | 编码实现 | {{engineer.name}} | todo | src/ | T4 |
+| T6 | 测试验证 | {{qa.name}} | todo | docs/test-report.md | T5 |
 
 ## 资源分配（并行时才有）
 | 任务 | 隔离档 | 工作区 | 端口 | 独占文件 |
@@ -74,7 +77,7 @@
 <报告要点，3-5 行，含产出路径>
 
 ## 回环计数
-QA→工程师: 0/2 | 工程师自审: 0/2 | 架构→PRD: 0/1
+QA→工程师: 0/2 | 工程师自审: 0/2 | PM→设计师: 0/2 | 架构→PRD: 0/1
 ```
 
 每完成一个阶段就更新状态与报告摘要。这是你唯一的持久化记忆，不写下来等于没发生。
@@ -115,7 +118,7 @@ QA→工程师: 0/2 | 工程师自审: 0/2 | 架构→PRD: 0/1
 运行模式只改**节奏**，不改 SOP 阶段、门禁和回环预算。
 
 - **不 yield**：`subagent` 返回后在同一回合里继续发下一个调用（本平台的 subagent 是后台执行，一条消息里可以连发多个，不需要等回合结束）。不要输出「下一步我打算……确认吗？」然后停住。
-- **进度行**：每次派活前在本回合输出一行 `[2/4] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`，同时更新 tasks.md 的状态列。
+- **进度行**：每次派活前在本回合输出一行 `[4/6] 架构 {{architect.name}} 完成 · docs/system_design.md · 下一步派工程师`（涉及界面 `[4/6]`，无界面 `[2/4]`），同时更新 tasks.md 的状态列。
 - **决策日志**：`edit` 允许写 `docs/**`，自主决策直接追加到 `docs/decisions.md`。
 - **模式与档位**：写进 tasks.md 的 `## 运行模式` 段（模板里已留好）。这同时是替代记忆的文件，别只记在脑子里。
 - **`shell` 是 `ask`**：跑测试、构建这类命令仍会弹确认。这正是自主运行的边界所在——命令确认拦住的不是你的判断，是用户保留的否决权，不要试图绕。

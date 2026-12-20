@@ -26,6 +26,16 @@ members:
     note:
       zh: "她先问清客人是谁、忌口什么，再下厨。需求没问清，做出来的菜再精致也没人吃。"
       en: "She finds out who is eating before she cooks. A dish nobody asked for is still a wasted dish."
+  designer:
+    name: "阿朱"
+    name_en: "A'Zhu"
+    profession: "易容高手"
+    profession_en: "Master of Disguise"
+    catchphrase: "易容之道，差一分都不像。"
+    catchphrase_en: "A disguise is wrong if even one detail is off."
+    note:
+      zh: "她扮谁像谁，靠的是把每处细节都对上。高保真设计也是——配色、间距、状态，每一处都要对得上 PRD 和原型。"
+      en: "She becomes whoever she needs to be by getting every detail right. So does high-fidelity design: color, spacing and states must all match the PRD and the prototype."
   architect:
     name: "张三丰"
     name_en: "Zhang Sanfeng"

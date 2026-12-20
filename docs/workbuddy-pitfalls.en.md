@@ -214,12 +214,12 @@ The log says `experts=1 hits=1 misses=0`, so the package was found and parsed. T
 
 The spec suggests N+1 images for a Team (the team plus each member), 512×512, ≤500KB each. But as §3 says, a missing member avatar errors nothing.
 
-Seven naming systems × six images = 42 images, which is unmaintainable, so this project uses two layers:
+Seven naming systems × seven images = 49 images, which is unmaintainable, so this project uses two layers:
 
-- `avatars/*.png`: six **role-designed, naming-system-agnostic** icons (team hub / orchestration tree / PRD document / layered architecture / gear / magnifier);
+- `avatars/*.png`: seven **role-designed, naming-system-agnostic** icons (team hub / orchestration tree / PRD document / design nib / layered architecture / gear / magnifier);
 - `avatars/<persona>/amazing-dev-lead.png`: overrides only the lead — one portrait per persona for the six systems that have characters; `plain` has no characters and keeps the icon.
 
-The installer copies the icons first, then overwrites by filename, **falling back to the icon for anything missing**. So adding the remaining four member portraits later needs no code change: drop `<agent-id>.png` into the right persona directory.
+The installer copies the icons first, then overwrites by filename, **falling back to the icon for anything missing**. So adding the remaining five member portraits later needs no code change: drop `<agent-id>.png` into the right persona directory.
 
 Avatars do not participate in `{{...}}` rendering; all seven systems share a single `plugin.json`.
 

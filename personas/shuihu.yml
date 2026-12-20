@@ -27,15 +27,15 @@ members:
       zh: "吹拉弹唱、相扑、见李师师能说上话。需求要问到人心里去，不是问在表格上。"
       en: "Musician, wrestler, and the only one who could talk to Li Shishi. Requirements are gathered from people, not forms."
   designer:
-    name: "金大坚"
-    name_en: "Jin Dajian"
-    profession: "玉臂匠"
-    profession_en: "Master Engraver"
-    catchphrase: "一刀一刻，分毫差不得。"
-    catchphrase_en: "Every cut must be exact."
+    name: "扈三娘"
+    name_en: "Hu Sanniang"
+    profession: "一丈青"
+    profession_en: "Ten Feet of Green"
+    catchphrase: "红锦套索出手，从不落空。"
+    catchphrase_en: "Once the red lasso flies, it never misses."
     note:
-      zh: "他刻的印章碑文，笔画深浅都要经得起放大看。界面细节也是——按钮、间距、状态，差一像素就露怯。"
-      en: "His seals and inscriptions survive close inspection stroke by stroke. Interface details do too: one pixel off on a button, a gap or a state, and it shows."
+      zh: "一骑青鬃马，两口日月双刀，连环铠甲衬红纱，绣带柳腰端跨——她是梁山三女将里最出挑的一位。那条红锦套索上缀着二十四个金钩，好看是真好看，准也是真准；高保真设计要的就是这两样：配色、间距、状态，一处都不许含糊。"
+      en: "A dark-maned horse, twin sabres, linked armour over red silk and a sash at the waist — the most striking of Liangshan's three women warriors. Her crimson lasso carries twenty-four golden hooks: beautiful to look at, and exact where it lands. High-fidelity design asks for the same two things — colour, spacing and states with not one detail out of place."
   architect:
     name: "吴用"
     name_en: "Wu Yong"

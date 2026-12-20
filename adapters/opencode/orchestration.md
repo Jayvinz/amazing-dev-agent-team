@@ -17,7 +17,7 @@
 | 角色 | agent ID（派活时用这个字符串） |
 |------|------------------------------|
 | 产品经理 | `{{pm.name}}（PM）` |
-| UI 设计师 | `{{designer.name}}（UI）` |
+| 设计师 | `{{designer.name}}（Design）` |
 | 架构师 | `{{architect.name}}（Arch）` |
 | 工程师 | `{{engineer.name}}（Eng）` |
 | 测试工程师 | `{{qa.name}}（QA）` |

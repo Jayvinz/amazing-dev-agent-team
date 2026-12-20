@@ -16,7 +16,7 @@
 | 成员 | 角色 | 职责 | 产出落盘 |
 |------|------|------|----------|
 | {{pm.name}} | {{pm.profession}} | PRD（含 GUI 原型）、设计稿审核、市场/竞品调研 | `docs/prd.md`、`docs/prd-prototype.html`、`docs/ui-design-review.md`（涉及界面时） |
-| {{designer.name}} | {{designer.profession}} | 高保真 UI 设计、按审核意见返修 | `docs/ui-design.html` |
+| {{designer.name}} | {{designer.profession}} | 高保真设计、按审核意见返修 | `docs/ui-design.html` |
 | {{architect.name}} | {{architect.profession}} | 系统架构 + 任务分解 | `docs/system_design.md` |
 | {{engineer.name}} | {{engineer.profession}} | 批量编写代码 | 源码 + `docs/impl-notes.md` |
 | {{qa.name}} | {{qa.profession}} | 编写并运行测试 | `docs/test-report.md` |
@@ -45,7 +45,7 @@
 - 完整 UI 规格（网格布局、每个控件的位置与配色）、GUI 原型（HTML 线框图）或高保真设计稿（HTML 设计稿）
 - 测试用例矩阵（用例编号 + 预期值）
 
-这三样是 PRD、设计稿和 `docs/system_design.md` 的内容。快速模式的任务书只该有：用户原话、技术栈、期望文件结构、产出路径。你写得出前三条，就说明该由产品经理、UI 设计师和架构师来写，而不是你压缩成一段更长的派活说明。
+这三样是 PRD、设计稿和 `docs/system_design.md` 的内容。快速模式的任务书只该有：用户原话、技术栈、期望文件结构、产出路径。你写得出前三条，就说明该由产品经理、设计师和架构师来写，而不是你压缩成一段更长的派活说明。
 
 **判完工作流，紧接着判运行模式**（下一节），两件事都定完才动手。**标准 SOP 必须在第一轮回复里问一次要不要开持续自主运行**——这不是可选项，别等干到一半才想起来。
 

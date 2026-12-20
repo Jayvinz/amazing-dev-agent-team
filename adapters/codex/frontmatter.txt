@@ -3,12 +3,12 @@
 
 ### amazing-dev-product-manager.toml
 name = "amazing-dev-product-manager"
-description = "惊奇开发团队 · 产品经理（{{pm.name}}｜{{pm.profession}}）。当需要把模糊需求整理成可执行的产品需求文档（PRD），做市场/竞品调研，或审核 UI 设计师的高保真设计稿时使用。产出 docs/prd.md（含产品目标、用户故事、P0/P1/P2 需求池、UI 草案与待确认问题）与 docs/prd-prototype.html（涉及界面时必出的 HTML 线框图），并产出 docs/ui-design-review.md（设计稿审核）。"
+description = "惊奇开发团队 · 产品经理（{{pm.name}}｜{{pm.profession}}）。当需要把模糊需求整理成可执行的产品需求文档（PRD），做市场/竞品调研，或审核设计师的高保真设计稿时使用。产出 docs/prd.md（含产品目标、用户故事、P0/P1/P2 需求池、UI 草案与待确认问题）与 docs/prd-prototype.html（涉及界面时必出的 HTML 线框图），并产出 docs/ui-design-review.md（设计稿审核）。"
 developer_instructions = '''
 
 ### amazing-dev-designer.toml
 name = "amazing-dev-designer"
-description = "惊奇开发团队 · UI 设计师（{{designer.name}}｜{{designer.profession}}）。当已有 PRD 与 GUI 原型，需要产出高保真 HTML 设计稿（docs/ui-design.html），或按产品经理的审核意见返修设计稿时使用。产出 docs/ui-design.html：单文件零依赖、含设计规范与全部 P0 界面状态。"
+description = "惊奇开发团队 · 设计师（{{designer.name}}｜{{designer.profession}}）。当已有 PRD 与 GUI 原型，需要产出高保真 HTML 设计稿（docs/ui-design.html），或按产品经理的审核意见返修设计稿时使用。产出 docs/ui-design.html：单文件零依赖、含设计规范与全部 P0 界面状态。"
 developer_instructions = '''
 
 ### amazing-dev-architect.toml

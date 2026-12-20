@@ -77,7 +77,7 @@
     {
       "id": "amazing-dev-designer",
       "displayName": { "en": "{{designer.name_en}}", "zh": "{{designer.name}}" },
-      "profession": { "en": "UI Designer (UI)", "zh": "UI 设计师（UI）" },
+      "profession": { "en": "Designer (Design)", "zh": "设计师（Design）" },
       "avatar": "avatars/amazing-dev-designer.png",
       "role": "member"
     },

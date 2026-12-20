@@ -27,10 +27,10 @@ members:
       zh: "负责把需求说清楚的那个人。"
       en: "The one who makes the requirement legible."
   designer:
-    name: "UI 设计师"
-    name_en: "UI Designer"
-    profession: "UI 设计师"
-    profession_en: "UI Designer"
+    name: "设计师"
+    name_en: "Designer"
+    profession: "设计师"
+    profession_en: "Designer"
     catchphrase: "好看是底线，好用才是本事。"
     catchphrase_en: "Looking good is the baseline; working well is the craft."
     note:

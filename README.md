@@ -2,19 +2,19 @@
 
 > A software dev team that runs inside your coding agent: one agent team, six roles, one SOP.
 
-**The selling point is the team, not a pile of prompt templates.** A lead dispatches, a PM writes the PRD, a UI designer turns the low-fidelity prototype into a high-fidelity HTML design, the PM reviews it, an architect breaks down tasks, an engineer writes code, and QA signs off — every role in the SOP (**requirement → PRD → high-fidelity design → design review → architecture → code → test**; design and review only join when there is a UI) has a named output on disk and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing test report. The same team drops into CodeBuddy, Claude Code, opencode, Codex, omp and WorkBuddy, with names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
+**The selling point is the team, not a pile of prompt templates.** A lead dispatches, a PM writes the PRD, a designer turns the low-fidelity prototype into a high-fidelity HTML design, the PM reviews it, an architect breaks down tasks, an engineer writes code, and QA signs off — every role in the SOP (**requirement → PRD → high-fidelity design → design review → architecture → code → test**; design and review only join when there is a UI) has a named output on disk and an acceptance condition, so a model can perform all the personality it likes and still cannot fake a passing test report. The same team drops into CodeBuddy, Claude Code, opencode, Codex, omp and WorkBuddy, with names entirely swappable: keep it literal with `plain`, make it fun with `wuxia` or `shuihu`, or keep the model most disciplined with `legend`.
 
 [中文说明](README.zh.md)
 
 ## Seven naming systems
 
-| System | Lead | PM | UI Designer | Architect | Engineer | QA |
+| System | Lead | PM | Designer | Architect | Engineer | QA |
 |--------|------|----|-------------|-----------|----------|-----|
-| `plain` | Delivery Director | Product Manager | UI Designer | Architect | Engineer | QA Engineer |
+| `plain` | Delivery Director | Product Manager | Designer | Architect | Engineer | QA Engineer |
 | `wuxia` **(default)** | Qiao Feng | Huang Rong | A'Zhu | Zhang Sanfeng | Guo Jing | The Sweeping Monk |
-| `legend` | Bill Gates | Steve Jobs | Dieter Rams | John von Neumann | Linus Torvalds | Alan Turing |
+| `legend` | Bill Gates | Steve Jobs | Susan Kare | John von Neumann | Linus Torvalds | Alan Turing |
 | `sanguo` | Liu Bei | Zhuge Liang | Diaochan | Zhou Yu | Zhao Yun | Hua Tuo |
-| `shuihu` | Song Jiang | Yan Qing | Jin Dajian | Wu Yong | Lin Chong | Lu Zhishen |
+| `shuihu` | Song Jiang | Yan Qing | Hu Sanniang | Wu Yong | Lin Chong | Lu Zhishen |
 | `xiyou` | Tang Sanzang | Guanyin | Chang'e | The Buddha | Sun Wukong | Diting |
 | `honglou` | Grandmother Jia | Wang Xifeng | Xue Baochai | Tan Chun | Qing Wen | Bao Yu |
 
@@ -30,9 +30,9 @@ Names are not assigned at random — each `personas/*.yml` explains the match:
 - **Bao Yu** refused the proper books yet was first to spot a ghostwritten poem or a line delivered for show — so he can own QA too.
 - **Diting** lies down, listens, and knows which monkey is real — telling a code bug from a test bug.
 - **A'Zhu** is a master of disguise because not one detail may be off, so she owns high-fidelity design: color, spacing and states must all match the PRD and prototype.
-- **Dieter Rams** said "less, but better", and interface designers still copy his principles — so he owns high-fidelity design too.
+- **Susan Kare** drew the original Macintosh's Happy Mac, trash can and ⌘ Command symbol, and says good icons should read like road signs rather than illustrations — so she owns high-fidelity design too.
 
-**`legend` is recommended**: all six are names people in the Chinese-speaking tech world actually know, and each one earned their seat by doing the exact job the role needs — strong priors, stable behaviour. `plain` is the safest; the literary systems are the most fun. The installer defaults to **`wuxia`**; pass `-P plain` if you want literal role names.
+**`legend` is recommended**: most of the six are names people in the Chinese-speaking tech world actually know, and each one earned their seat by doing the exact job the role needs — strong priors, stable behaviour. `plain` is the safest; the literary systems are the most fun. The installer defaults to **`wuxia`**; pass `-P plain` if you want literal role names.
 
 ## Catchphrases
 
@@ -57,8 +57,8 @@ A few samples:
 | xiyou | Tang Sanzang (lead) | I come from Tang in the East, bound for the West for the scriptures. |
 | legend | Gates (lead) | We always overestimate what we can do in two years. |
 | legend | Jobs (PM) | Focus is not about saying yes. It is about saying no. |
-| wuxia | A'Zhu (UI designer) | A disguise is wrong if even one detail is off. |
-| legend | Dieter Rams (UI designer) | Less, but better. |
+| wuxia | A'Zhu (designer) | A disguise is wrong if even one detail is off. |
+| legend | Susan Kare (designer) | Good icons are more like road signs than illustrations. |
 | legend | Linus (engineer) | Talk is cheap. Show me the code. |
 | honglou | Grandmother Jia (lead) | No need to spell it out. I have my reasons. |
 
@@ -378,7 +378,7 @@ agent picker:    乔峰（Lead）
 Subagents panel: 郭靖（Eng）: fix empty homepage
 ```
 
-The six role tags: `Lead` / `PM` / `UI` / `Arch` / `Eng` / `QA`.
+The six role tags: `Lead` / `PM` / `Design` / `Arch` / `Eng` / `QA`.
 
 The price is that commands need the whole string (full-width parens, no quoting needed in bash):
 
@@ -413,7 +413,7 @@ On the full SOP, when the requirement involves a user-facing interface (web page
 
 Two more hand-offs follow the prototype:
 
-1. **UI Designer** turns the low-fidelity prototype into a high-fidelity HTML design at `docs/ui-design.html`: full color palette, type scale, spacing, radii and shadows, component states, responsive layouts, accessibility, a single zero-dependency file whose tabs work without JS, plus a design-system summary
+1. **Designer** turns the low-fidelity prototype into a high-fidelity HTML design at `docs/ui-design.html`: full color palette, type scale, spacing, radii and shadows, component states, responsive layouts, accessibility, a single zero-dependency file whose tabs work without JS, plus a design-system summary
 2. **PM** reviews it against the PRD and prototype and writes `docs/ui-design-review.md`: `REVIEW: PASS` makes it final; `REVIEW: CHANGES` sends it back for item-by-item fixes and a re-review (at most 2 repair rounds). **A design that has not passed review is not final and cannot move on to architecture or code**
 
 The architect maps screens to components and tasks from the final design, the engineer restores visuals and interactions from it, and QA uses it as the acceptance baseline for P0 screens; when the design or prototype conflicts with the PRD, the PRD wins. A UI requirement without the prototype counts as an incomplete PRD, and one without a passed final design is stopped by the design-review gate — the lead sends it back to the owner. Pure front-end apps with two or more screens or routes (login, list, stats) still take the full SOP and get both hand-offs; only single-screen quick-mode work skips the PRD and this rule.

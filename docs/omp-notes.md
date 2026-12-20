@@ -57,7 +57,7 @@ omp 支持在 `~/.omp/agent/APPEND_SYSTEM.md` 里写全局追加提示词，装�
 
 | 成员 | 工具 | 说明 |
 |---|---|---|
-| `amazing-dev-product-manager` | `read` `write` `edit` `grep` `glob` `web_search` | 写 `docs/prd.md` |
+| `amazing-dev-product-manager` | `read` `write` `edit` `grep` `glob` `web_search` | 写 `docs/prd.md`；涉及界面时另写 `docs/prd-prototype.html` |
 | `amazing-dev-architect` | 同上 | 写 `docs/system_design.md`；任务里有后端或任何跨进程边界时，还必须产出 `docs/api-contract.md` |
 | `amazing-dev-engineer` | 加上 `bash`、`wait` | 能自己构建、跑命令，不用把命令交回主理人 |
 | `amazing-dev-qa-engineer` | 同上 | 能自己跑测试，判定 `pass / engineer / known_issues` |

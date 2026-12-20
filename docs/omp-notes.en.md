@@ -55,7 +55,7 @@ An explicit flag costs one line; a global file bends every omp on the machine. T
 
 | Member | Tools | Output |
 |---|---|---|
-| `amazing-dev-product-manager` | `read` `write` `edit` `grep` `glob` `web_search` | `docs/prd.md` |
+| `amazing-dev-product-manager` | `read` `write` `edit` `grep` `glob` `web_search` | `docs/prd.md`; plus `docs/prd-prototype.html` for UI work |
 | `amazing-dev-architect` | same | `docs/system_design.md`; when the task has a backend or any cross-process boundary, `docs/api-contract.md` as well |
 | `amazing-dev-engineer` | plus `bash`, `wait` | code, `docs/impl-notes.md` |
 | `amazing-dev-qa-engineer` | plus `bash`, `wait` | tests, `docs/test-report.md` |

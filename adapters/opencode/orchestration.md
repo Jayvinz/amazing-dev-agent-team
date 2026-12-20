@@ -58,7 +58,7 @@
 ## 任务
 | ID | 任务 | 负责 | 状态 | 产出 | 依赖 |
 |----|------|------|------|------|------|
-| T1 | 产出 PRD | {{pm.name}} | done | docs/prd.md | - |
+| T1 | 产出 PRD | {{pm.name}} | done | `docs/prd.md`、`docs/prd-prototype.html`（涉及界面时） | - |
 | T2 | 架构 + 任务分解 | {{architect.name}} | doing | docs/system_design.md | T1 |
 | T3 | 编码实现 | {{engineer.name}} | todo | src/ | T2 |
 | T4 | 测试验证 | {{qa.name}} | todo | docs/test-report.md | T3 |

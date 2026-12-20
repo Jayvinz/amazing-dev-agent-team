@@ -398,6 +398,17 @@ Then just describe the work. The lead routes it:
 
 **Preferring fast mode** is written into the prompt: most requests should never run the full SOP.
 
+### PRDs for UI work ship an HTML wireframe
+
+On the full SOP, when the requirement involves a user-facing interface (web pages, an admin console, mobile / H5, desktop, mini program), the PM produces `docs/prd-prototype.html` alongside `docs/prd.md` — a single-file, zero-dependency, low-fidelity wireframe that opens by double-clicking:
+
+- At least one screen per P0 interface, switched by tabs, each labelled with its requirement ID
+- Tabs switch with plain HTML/CSS (no JS needed), and every screen carries interaction notes; clickable dialogs and validation are a bonus, not a requirement
+- Greyscale placeholders, no high-fidelity visuals; lives in `docs/`, never in `src/`, and engineers treat it as a reference only
+- CLI, library and backend-only work skips the prototype; the PRD states "no GUI in this requirement" explicitly
+
+The architect maps screens to components and tasks from the prototype, the engineer restores layout, copy and key interactions from it, and QA uses it as the acceptance baseline for P0 screens. A UI requirement without the prototype counts as an incomplete PRD and the lead sends it back to the PM. Pure front-end apps with two or more screens or routes (login, list, stats) still take the full SOP and get a prototype; only single-screen quick-mode work skips the PRD and this rule.
+
 ### Installed but not taking effect?
 
 Get the paths right first — this is the easiest thing to get wrong:

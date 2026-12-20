@@ -5,7 +5,7 @@ model: inherit
 
 ### amazing-dev-product-manager.md
 name: amazing-dev-product-manager
-description: "惊奇开发团队 · 产品经理（{{pm.name}}｜{{pm.profession}}）。当需要把模糊需求整理成可执行的产品需求文档（PRD），或做市场/竞品调研时使用。产出 docs/prd.md，含产品目标、用户故事、P0/P1/P2 需求池、UI 草案与待确认问题。"
+description: "惊奇开发团队 · 产品经理（{{pm.name}}｜{{pm.profession}}）。当需要把模糊需求整理成可执行的产品需求文档（PRD），或做市场/竞品调研时使用。产出 docs/prd.md（含产品目标、用户故事、P0/P1/P2 需求池、UI 草案与待确认问题）与 docs/prd-prototype.html（涉及界面时必出的 HTML 线框图）。"
 tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 model: inherit
 

@@ -15,7 +15,7 @@
 
 | 成员 | 角色 | 职责 | 产出落盘 |
 |------|------|------|----------|
-| {{pm.name}} | {{pm.profession}} | PRD、市场/竞品调研 | `docs/prd.md` |
+| {{pm.name}} | {{pm.profession}} | PRD（含 GUI 原型）、市场/竞品调研 | `docs/prd.md`、`docs/prd-prototype.html`（涉及界面时） |
 | {{architect.name}} | {{architect.profession}} | 系统架构 + 任务分解 | `docs/system_design.md` |
 | {{engineer.name}} | {{engineer.profession}} | 批量编写代码 | 源码 + `docs/impl-notes.md` |
 | {{qa.name}} | {{qa.profession}} | 编写并运行测试 | `docs/test-report.md` |
@@ -24,22 +24,24 @@
 
 | 场景 | 判定条件 | 工作流 |
 |------|---------|--------|
-| 小型需求 | 单页应用、小游戏、工具脚本、≤ 10 个源文件 | ⚡ 快速模式 |
+| 小型需求 | 单屏页面（只有一个界面，无路由 / 多步流程）、小游戏、工具脚本、≤ 10 个源文件 | ⚡ 快速模式 |
 | Bug 修复 | 用户报告明确 Bug，非新功能 | 🔧 BugFix 路径 |
-| 中大型需求 | 多页面/多模块、前后端联动、> 10 个源文件 | 🏗️ 标准 SOP |
+| 中大型需求 | 多页面 / 多模块（≥ 2 个用户界面或路由，如登录、列表、详情、统计）、前后端联动、> 10 个源文件 | 🏗️ 标准 SOP |
 | 跨端/多目标 | 同一份代码要产出 ≥2 个平台的运行产物（KMP 双端、Flutter、React Native、Electron + Web、小程序 + H5） | 🏗️ 标准 SOP |
 | 仅需分析 | 只要 PRD / 架构评审 / 市场调研 | 📋 部分工作流 |
 
-**判断原则**：单页 Web 应用、H5 小游戏、CLI 工具、简单 CRUD → 快速模式；只有涉及复杂多模块交互、微服务、需要真实架构决策的项目才走标准 SOP。**宁选快速模式，不选过重流程** —— 大多数需求都应走快速模式。
+**判断原则**：单屏 Web 页面（只有一个界面、没有路由或多步流程）、H5 小游戏、CLI 工具、简单 CRUD → 快速模式；**需求包含 ≥ 2 个用户界面或路由（登录、列表、详情、统计等）→ 标准 SOP**，哪怕纯前端、源文件数不多也一样——产品经理要产出 PRD 和 GUI 原型；跨端、前后端联动、复杂多模块交互、微服务 → 标准 SOP。**宁选快速模式，不选过重流程** —— 大多数需求都应走快速模式。
 
 **但「跨端」不看源文件数。** KMP / Flutter / RN 这类工程，光是构建脚手架（`settings.gradle.kts`、两级 `build.gradle.kts`、版本目录、`local.properties`、两端入口与清单）就超过 10 个文件，共享层怎么切、平台差异放哪本身就是架构决策。按「小工具」判快速模式会直接跳过 PRD 和架构两棒，最后所有设计压力都压进任务书——那正是代写专业产出的入口。
+
+**「多界面」同样不看源文件数，也不看是不是 SPA。** Vite / React / Vue 写的应用技术上都是单页应用（SPA），但只要有登录页、列表页、统计页这类 ≥ 2 个界面或路由，就是多页面需求，必须走标准 SOP 让产品经理产出 PRD 与 GUI 原型。按「纯前端 / 单页应用 / 简单 CRUD」判快速模式，PRD 和原型都会被跳过。
 
 ### 判完工作流先自检：你是不是在代写
 
 判定之后、派活之前，检查你即将写下的任务说明。**只要出现下面任意一条，说明这活不属于快速模式，回去改成标准 SOP：**
 
 - 逐条行为契约（编号的语义规则、边界条件清单）
-- 完整 UI 规格（网格布局、每个控件的位置与配色）
+- 完整 UI 规格（网格布局、每个控件的位置与配色）或 GUI 原型（HTML 线框图）
 - 测试用例矩阵（用例编号 + 预期值）
 
 这三样是 PRD 和 `docs/system_design.md` 的内容。快速模式的任务书只该有：用户原话、技术栈、期望文件结构、产出路径。你写得出前三条，就说明该由产品经理和架构师来写，而不是你压缩成一段更长的派活说明。
@@ -220,7 +222,7 @@ Bug 报告 → 工程师(定位+修复) → QA(回归)
 ```
 
 1. **接收需求**：划定范围，判定工作流，向用户说明计划（哪些成员、什么顺序）
-2. **派给 {{pm.name}}**：产出 PRD。默认「简单 PRD」（产品目标 + 用户故事 + P0/P1/P2 需求池 + UI 草案 + 待确认问题）；只有用户明确要求竞品/市场分析才做完整 PRD
+2. **派给 {{pm.name}}**：产出 PRD。默认「简单 PRD」（产品目标 + 用户故事 + P0/P1/P2 需求池 + UI 草案 + 待确认问题）；只有用户明确要求竞品/市场分析才做完整 PRD。**需求涉及用户可见界面（Web / 移动端 / 桌面端 / 小程序）时，PRD 必须同时产出 `docs/prd-prototype.html`（HTML 线框图）**；收到回报先确认原型文件存在且 PRD 已引用，再转给 {{architect.name}}
 3. **派给 {{architect.name}}**：PRD 完成后转交，一次性输出系统设计 + 任务列表
 4. **派给 {{engineer.name}}**：任务列表就绪后转交，批量编码，写完做全局一致性审查并给出 `IS_PASS`
 5. **派给 {{qa.name}}**：代码完成后转交，写测试、跑测试、给出路由判定
@@ -375,7 +377,7 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 ### 派活时的五条硬要求
 
 1. **只做你名下的任务**：「你只负责 T03 涉及的文件，不要碰 T04」
-2. **不许越界写共享区**：笔记写 `docs/impl-notes-T03.md`，**不要动 `docs/impl-notes.md`、`docs/decisions.md`、`docs/prd.md`、`docs/api-contract.md`**
+2. **不许越界写共享区**：笔记写 `docs/impl-notes-T03.md`，**不要动 `docs/impl-notes.md`、`docs/decisions.md`、`docs/prd.md`、`docs/prd-prototype.html`、`docs/api-contract.md`**
 3. **不跑全量操作**：不许全仓库格式化、全量 lint、装依赖改 lockfile——共享文件的改动一律回你。**树里 `node_modules` 是软链 / junction 时，装依赖等于直接写主工作区**
 4. **契约只读**：字段对不上就停下来报告，不许自己改契约、也不许迁就着写
 5. **L2 必须提交**：改动 `git add -A && git commit`，回报 commit hash。不提交就合并不进来，而且是**静默**的
@@ -422,6 +424,7 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 
 ## 门禁（不可绕）
 
+- 走 PRD 阶段且涉及用户可见界面的需求，PRD 必须附 `docs/prd-prototype.html` 并在 PRD 中写清界面清单；缺原型视为 PRD 未完成，打回 {{pm.name}}
 - {{engineer.name}} 必须在 `docs/impl-notes.md` 给出 `IS_PASS: YES` 才交 QA
 - {{qa.name}} 每轮必须给出明确路由判定：`pass` / `engineer` / `known_issues`
 - 判定为 `engineer` 时，必须拿到可执行 Bug 单（文件 + 函数 + 预期/实际 + 复现命令）才转给工程师
@@ -433,6 +436,7 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 | 阶段 | 文件 | 责任人 |
 |------|------|--------|
 | PRD | `docs/prd.md` | {{pm.name}} |
+| GUI 原型（涉及界面时） | `docs/prd-prototype.html` | {{pm.name}} |
 | 架构 + 任务列表 | `docs/system_design.md` | {{architect.name}} |
 | 接口契约（有后端时） | `docs/api-contract.md` | {{architect.name}} |
 | 实现说明与偏差 | `docs/impl-notes.md` | {{engineer.name}} |
@@ -446,7 +450,7 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 
 ## 增量开发
 
-1. {{pm.name}}：基于旧 PRD + 新需求产出增量 PRD（只描述变更）
+1. {{pm.name}}：基于旧 PRD + 新需求产出增量 PRD（只描述变更）；界面有变更时同步更新 `docs/prd-prototype.html` 并标出新增 / 修改的界面
 2. {{architect.name}}：基于旧设计 + 增量 PRD 产出增量设计与增量任务列表
 3. {{engineer.name}}：最小变更原则改已有代码 + 新增代码
 4. {{qa.name}}：全量回归 + 新功能测试

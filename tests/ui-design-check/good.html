@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>已知合格的设计稿样例</title>
+<style>
+:root { --bg: #ffffff; --fg: #1f2937; --primary: #1d4ed8; }
+body { margin: 0; color: var(--fg); background: var(--bg); font-size: 16px; }
+.tab { display: none; }
+#tab-a:checked ~ .stage .panel-a, #tab-b:checked ~ .stage .panel-b { display: block; }
+.panel { display: none; }
+@media (max-width: 600px) { body { font-size: 15px; } }
+</style>
+</head>
+<body>
+<input class="tab" type="radio" name="screen" id="tab-a" checked><label for="tab-a">首页</label>
+<input class="tab" type="radio" name="screen" id="tab-b"><label for="tab-b">详情</label>
+<main class="stage">
+  <section class="panel panel-a">
+    <h1>首页</h1>
+    <h2>产品特性</h2>
+    <h3>低消耗</h3>
+    <a href="#tab-b">去详情</a>
+    <div data-id="card">卡片 A</div>
+    <div data-id="card">卡片 B</div>
+  </section>
+  <section class="panel panel-b">
+    <h1>详情</h1>
+    <h2>下载</h2>
+    <h3>版本说明</h3>
+  </section>
+</main>
+<script type="application/json" id="contrast-pairs">
+[
+  {"fg":"#1f2937","bg":"#ffffff","label":"正文"},
+  {"fg":"rgba(0,0,0,0.8)","bg":"#ffffff","label":"次级文字（半透明前景合成后 12.63，应通过）"},
+  {"fg":"#ffffff","bg":"#1d4ed8","label":"主按钮"},
+  {"fg":"#949494","bg":"#ffffff","label":"大字标签","large":true}
+]
+</script>
+</body>
+</html>

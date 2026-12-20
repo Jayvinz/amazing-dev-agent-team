@@ -471,6 +471,8 @@ adapters/          six platform adapters
 bin/
   install.sh       bash renderer
   install.ps1      PowerShell renderer
+tests/
+  ui-design-check/ regression tests for the shared design check (node tests/ui-design-check/run.mjs)
 ```
 
 Render rule: **lead = frontmatter + orchestration + roles/lead**, **member = frontmatter + roles/x + collab**. Placeholders like `{{lead.name}}` are substituted at render time.

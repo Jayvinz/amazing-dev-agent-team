@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>包含多类已知问题的样例</title>
+<link rel="stylesheet" href="https://cdn.example.com/a.css">
+<style>
+.a { color: #999999; background: #ffffff; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>标题</h1>
+<h3>跳级标题</h3>
+<p class="a">
+  <a href="#missing">悬空锚点</a>
+  <label for="nope">悬空 label</label>
+  <span id="dup"></span>
+  <span id="dup"></span>
+  <span data-id="card"></span>
+  <span data-id="card"></span>
+</p>
+<script src="//cdn.example.com/x.js"></script>
+<script type="application/json" id="contrast-pairs">
+[
+  {"fg":"rgba(0,0,0,0.5)","bg":"#ffffff","label":"半透明正文"},
+  {"fg":"#949494","bg":"#ffffff","label":"正文","large":"false"},
+  {"fg":"hsl(0 0% 60%)","bg":"#ffffff","label":"hsl 颜色"},
+  {"fg":"#111111","bg":"rgba(255,255,255,0.8)","label":"半透明背景"},
+  {"fg":"#111111","bg":"#ffffff","label":"正常"}
+]
+</script>
+</body>
+</html>

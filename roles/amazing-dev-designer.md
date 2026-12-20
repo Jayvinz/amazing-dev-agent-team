@@ -33,7 +33,7 @@
 - **状态与交互**：补齐 hover / focus / active / disabled、表单校验错误、空态、成功 / 失败反馈、弹窗等状态；每屏附「交互与动效说明」（触发、过渡时长 / 缓动、反馈方式）。
 - **设计规范**：单独一页（或文件末尾）给出设计系统摘要：色板、字号阶梯、间距、圆角、阴影、组件状态、可访问性（对比度、焦点可见、点击区域 ≥ 44px、不只靠颜色传达状态）。对比度配对写进文末的 `#contrast-pairs` 数据块（见下），页面里只给结论，不手写逐对长表。
 - **可访问性**：正文文字对比度达到 WCAG AA；焦点样式可见；状态不能只靠颜色区分。
-- **对比度数据**：文件末尾放 `<script type="application/json" id="contrast-pairs">[...]</script>`，每项 `{"fg":"#hex","bg":"#hex","label":"正文","large":false}`，覆盖主要前景 / 背景组合（正文、辅助文字、主按钮、链接、错误、禁用等，一般 10–20 组）；`large: true` 只用于 ≥ 24px 或 ≥ 18.66px 粗体的大字。由脚本按 WCAG AA 核算，不靠手算。
+- **对比度数据**：文件末尾放 `<script type="application/json" id="contrast-pairs">[...]</script>`，每项 `{"fg":"#hex","bg":"#hex","label":"正文","large":false}`，覆盖主要前景 / 背景组合（正文、辅助文字、主按钮、链接、错误、禁用等，一般 10–20 组）；`large: true` 只用于 ≥ 24px 或 ≥ 18.66px 粗体的大字。背景色必须是不透明的 hex / rgb（半透明背景无法判定）；`fg` 可以用 `rgba()`，脚本会先按 alpha 合成到背景上再算。由脚本按 WCAG AA 核算，不靠手算。
 - **不引外部资源**：不引 CDN、在线字体、外链图片或第三方库；字体用系统字体栈，图形用内联 SVG / CSS。
 - **文案真实**：按钮、标题、错误提示等文案来自 PRD 与原型，不要用 Lorem ipsum 或随手编的占位词。
 
@@ -87,13 +87,13 @@ const lineCount = html.split("\n").length;
 
 // 1. 零外部依赖：不允许任何会发起网络请求的引用
 const extRe =
-  /<(?:script|img|iframe|video|audio|source|embed|object|track)\b[^>]*\b(?:src|data)\s*=\s*["']https?:\/\/[^"']*|<link\b[^>]*\bhref\s*=\s*["']https?:\/\/[^"']*|@import\s+(?:url\()?\s*["']?https?:\/\/[^;]*|url\(\s*["']?https?:\/\/[^)]*\)/gi;
+  /<(?:script|img|iframe|video|audio|source|embed|object|track)\b[^>]*\b(?:src|data|poster|srcset)\s*=\s*["'](?:https?:)?\/\/[^"']*|<link\b[^>]*\bhref\s*=\s*["'](?:https?:)?\/\/[^"']*|@import\s+(?:url\()?\s*["']?(?:https?:)?\/\/[^;]*|url\(\s*["']?(?:https?:)?\/\/[^)]*\)/gi;
 for (const m of html.matchAll(extRe)) fails.push("外部请求 L" + lineOf(m.index) + ": " + m[0].slice(0, 80));
 
 // 2. 样式与脚本
 const styleText = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n");
 const scripts = [...html.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/gi)];
-const inlineScripts = scripts.filter((m) => !/type\s*=\s*["']application\/json["']/i.test(m[0]));
+const inlineScripts = scripts.filter((m) => !/type\s*=\s*["']application\/json["']/i.test(m[0]) && !/<script\b[^>]*\bsrc\s*=/i.test(m[0]));
 if (inlineScripts.length) infos.push("内联 <script> x" + inlineScripts.length + "（只能作加分演示，切屏与内容不得依赖它）");
 
 // 3. 无 JS 切屏
@@ -124,7 +124,7 @@ else {
 
 // 5. 重复 id 与内部引用悬空
 const ids = new Map();
-for (const m of html.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)) {
+for (const m of html.matchAll(/(?<![\w:-])id\s*=\s*["']([^"']+)["']/gi)) {
   if (ids.has(m[1])) fails.push("重复 id L" + lineOf(m.index) + ": " + m[1]);
   ids.set(m[1], true);
 }
@@ -133,10 +133,10 @@ const checkRef = (attr, target, idx) => {
   refCount++;
   if (!ids.has(target)) fails.push("内部引用悬空 L" + lineOf(idx) + ": " + attr + " → " + target);
 };
-for (const m of html.matchAll(/\bhref\s*=\s*["']#([^"']+)["']/gi)) checkRef("href", m[1], m.index);
-for (const m of html.matchAll(/\bfor\s*=\s*["']([^"']+)["']/gi)) checkRef("for", m[1], m.index);
-for (const m of html.matchAll(/\b(?:list|form)\s*=\s*["']([^"']+)["']/gi)) checkRef(m[0].split("=")[0].trim(), m[1], m.index);
-for (const m of html.matchAll(/\baria-(?:labelledby|controls|describedby|owns|activedescendant)\s*=\s*["']([^"']+)["']/gi)) {
+for (const m of html.matchAll(/(?<![\w:-])href\s*=\s*["']#([^"']+)["']/gi)) checkRef("href", m[1], m.index);
+for (const m of html.matchAll(/(?<![\w:-])for\s*=\s*["']([^"']+)["']/gi)) checkRef("for", m[1], m.index);
+for (const m of html.matchAll(/(?<![\w:-])(?:list|form)\s*=\s*["']([^"']+)["']/gi)) checkRef(m[0].split("=")[0].trim(), m[1], m.index);
+for (const m of html.matchAll(/(?<![\w:-])aria-(?:labelledby|controls|describedby|owns|activedescendant)\s*=\s*["']([^"']+)["']/gi)) {
   const attr = m[0].split("=")[0].trim();
   for (const t of m[1].trim().split(/\s+/)) if (t) checkRef(attr, t, m.index);
 }
@@ -191,10 +191,16 @@ const checkPair = (fgRaw, bgRaw, label, large, where) => {
   const fg = parseColor(resolveVars(fgRaw));
   const bg = parseColor(resolveVars(bgRaw));
   if (!fg || !bg) {
-    warns.push("对比度: 无法解析颜色 " + where + " (" + fgRaw + " / " + bgRaw + ")");
+    fails.push("对比度: 无法解析颜色 " + where + " (" + fgRaw + " / " + bgRaw + ")");
     return;
   }
-  const r = contrast(fg, bg);
+  if (bg.a < 1) {
+    fails.push("对比度: 背景色半透明，无法判定 " + where + "（" + bgRaw + "，请改用不透明背景色）");
+    return;
+  }
+  const a = Math.max(0, Math.min(1, fg.a));
+  const solid = { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a) };
+  const r = contrast(solid, bg);
   const need = large ? 3 : 4.5;
   pairCount++;
   lowest = Math.min(lowest, r);
@@ -208,8 +214,8 @@ if (pairBlock) {
     const list = JSON.parse(jsonText);
     if (!Array.isArray(list)) throw new Error("顶层必须是数组");
     list.forEach((p, i) => {
-      if (Array.isArray(p)) checkPair(p[0], p[1], p[2], Boolean(p[3]), "contrast-pairs[" + i + "]");
-      else checkPair(p.fg, p.bg, p.label, Boolean(p.large), "contrast-pairs[" + i + "]");
+      if (Array.isArray(p)) checkPair(p[0], p[1], p[2], p[3] === true, "contrast-pairs[" + i + "]");
+      else checkPair(p.fg, p.bg, p.label, p.large === true, "contrast-pairs[" + i + "]");
     });
     infos.push("对比度来源: 内嵌 #contrast-pairs 对照表 " + pairCount + " 组");
   } catch (err) {
@@ -229,16 +235,16 @@ if (pairBlock) {
     if (!fgRaw || !bgRaw || /gradient|url\(|none|inherit|currentcolor/i.test(bgRaw)) continue;
     const fg = parseColor(resolveVars(fgRaw));
     const bg = parseColor(resolveVars(bgRaw));
-    if (!fg || !bg || fg.a < 0.5 || bg.a < 0.5) continue;
+    if (!fg || !bg || bg.a < 1) continue;
     const sizeMatch = (decls["font-size"] || "").match(/^([\d.]+)px$/);
     const fs = sizeMatch ? Number(sizeMatch[1]) : 16;
     const bold = Number(decls["font-weight"] || 400) >= 700;
     checkPair(fgRaw, bgRaw, sel, fs >= 24 || (fs >= 18.66 && bold), "CSS " + sel);
   }
-  if (pairCount === 0) warns.push("对比度: 未找到 #contrast-pairs 对照表，CSS 同规则组合也为 0 组，对比度没有被核验");
-  else infos.push("对比度来源: CSS 同规则前景/背景组合 " + pairCount + " 组（建议改用 #contrast-pairs 全覆盖）");
+  if (pairCount) infos.push("对比度来源: CSS 同规则前景/背景组合 " + pairCount + " 组（建议改用 #contrast-pairs 全覆盖）");
 }
-if (pairCount) infos.push("对比度: " + pairCount + " 组中最低 " + lowest.toFixed(2) + "（AA 正文 4.5 / 大字 3.0）");
+if (pairCount === 0) fails.push("对比度: 没有任何前景/背景组合被核验（请在 HTML 末尾补 #contrast-pairs 对照表）");
+else infos.push("对比度: " + pairCount + " 组中最低 " + lowest.toFixed(2) + "（AA 正文 4.5 / 大字 3.0）");
 
 // 7. 响应式基本盘（视口溢出需浏览器实渲染）
 if (!/<meta\b[^>]*name\s*=\s*["']viewport["']/i.test(html)) fails.push('响应式: 缺 <meta name="viewport">');

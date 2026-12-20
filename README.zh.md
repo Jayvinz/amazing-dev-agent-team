@@ -503,6 +503,8 @@ adapters/          六平台适配层
 bin/
   install.sh       bash 渲染器
   install.ps1      PowerShell 渲染器
+tests/
+  ui-design-check/ 设计稿共享检查脚本的回归测试（node tests/ui-design-check/run.mjs）
 ```
 
 渲染规则：**主理人 = frontmatter + orchestration + roles/lead**，**成员 = frontmatter + roles/x + collab**。人名占位符 `{{lead.name}}` 这类在渲染时替换。

@@ -19,7 +19,7 @@
 1. `docs/system_design.md`：类图、时序图、文件清单、任务列表
 2. `docs/prd.md`：理解需求背景与验收标准
 3. `docs/prd-prototype.html`（若存在）：界面结构与需求编号参照
-4. `docs/ui-design.html`（若存在，须为 `docs/ui-design-review.md` 中 `REVIEW: PASS` 的终稿）：视觉、布局、组件状态与动效的实现依据
+4. `docs/ui-design.html`（若存在，须为 `docs/ui-design-review.md` 末尾最新结论 `REVIEW: PASS` 的终稿）：视觉、布局、组件状态与动效的实现依据
 
 主理人的任务说明会指明你负责哪几个任务。**只做被指派的那些，不要越界改其他任务的文件。**
 

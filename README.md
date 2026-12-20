@@ -296,7 +296,7 @@ omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md
 
 Three differences from Codex:
 
-1. **Members have `bash`.** Engineer and QA get the shell in their `tools` list, so they can run builds and tests themselves instead of handing commands back to the lead.
+1. **Members have `bash`.** Engineer and QA use it for builds and tests; the designer and PM use it to run the shared design self-check `docs/ui-design-check.mjs` (the designer runs it before delivery, the PM re-runs the same file on review) instead of handing commands back to the lead.
 2. **Nested delegation is off by default** (`task.maxRecursionDepth=1`), matching "only the lead dispatches" without any configuration.
 3. **Subagents do not receive `AGENTS.md`.** The docs are explicit: they get `RULES.md` and `CLAUDE.md`, not `AGENTS.md`. If a project rule must bind the members too, put it in `RULES.md` — that one is passed down.
 
@@ -411,10 +411,12 @@ On the full SOP, when the requirement involves a user-facing interface (web page
 - Greyscale placeholders, no high-fidelity visuals; lives in `docs/`, never in `src/`, and engineers treat it as a reference only
 - CLI, library and backend-only work skips the prototype; the PRD states "no GUI in this requirement" explicitly
 
+Before handing over the prototype, the PM runs a **consistency self-check**: source counts and names, fact ownership (which platforms support which capability) and header CTA hierarchy must agree across `prd.md`, `prd-prototype.html` and any supporting fact sheet; conflicts the PM cannot settle go into "open questions", and the lead spot-checks them before dispatching the designer.
+
 Two more hand-offs follow the prototype:
 
-1. **Designer** turns the low-fidelity prototype into a high-fidelity HTML design at `docs/ui-design.html`: full color palette, type scale, spacing, radii and shadows, component states, responsive layouts, accessibility, a single zero-dependency file whose tabs work without JS, plus a design-system summary
-2. **PM** reviews it against the PRD and prototype and writes `docs/ui-design-review.md`: `REVIEW: PASS` makes it final; `REVIEW: CHANGES` sends it back for item-by-item fixes and a re-review (at most 2 repair rounds). **A design that has not passed review is not final and cannot move on to architecture or code**
+1. **Designer** turns the low-fidelity prototype into a high-fidelity HTML design at `docs/ui-design.html` (default scope: P0 screens + key states + one design-spec page, target ≤ 1,500 lines): full color palette, type scale, spacing, radii and shadows, component states, responsive layouts, accessibility, a single zero-dependency file whose tabs work without JS. Before delivery the designer saves the shared check script as `docs/ui-design-check.mjs`, runs it and writes `docs/ui-design-check.txt` (heading jumps, dangling references, WCAG AA contrast, no-JS tabs, zero external requests)
+2. **PM** reviews it against the PRD and prototype and writes `docs/ui-design-review.md`: `REVIEW: PASS` makes it final; `REVIEW: CHANGES` lists only verifiable blockers (P2 suggestions go in a separate "not blocking this round" table and do not count against rounds), with at most 2 repair rounds. Re-reviews append an incremental verdict to the same file and re-run the same check script. Blockers rooted in the PRD or prototype are tagged `[upstream]`: the lead first has the PM fix the upstream docs and produce one merged change list, then sends the designer to fix everything in one pass. **A design that has not passed review is not final and cannot move on to architecture or code**
 
 The architect maps screens to components and tasks from the final design, the engineer restores visuals and interactions from it, and QA uses it as the acceptance baseline for P0 screens; when the design or prototype conflicts with the PRD, the PRD wins. A UI requirement without the prototype counts as an incomplete PRD, and one without a passed final design is stopped by the design-review gate — the lead sends it back to the owner. Pure front-end apps with two or more screens or routes (login, list, stats) still take the full SOP and get both hand-offs; only single-screen quick-mode work skips the PRD and this rule.
 

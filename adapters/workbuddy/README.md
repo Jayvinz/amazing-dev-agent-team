@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 主理人 | 交付总监 | 判别工作流、创建团队、调度、汇编 | 交付总结 |
 | 产品经理 | 产品经理 | 需求 → PRD（含 GUI 原型）、设计审核、市场/竞品调研 | `docs/prd.md` + `docs/prd-prototype.html` + `docs/ui-design-review.md`（涉及界面时） |
-| 设计师 | 设计师 | 高保真 HTML 设计稿、按审核意见返修 | `docs/ui-design.html` |
+| 设计师 | 设计师 | 高保真 HTML 设计稿、按审核意见返修 | `docs/ui-design.html` + `docs/ui-design-check.txt`（连带共享自检脚本 `docs/ui-design-check.mjs`） |
 | 架构师 | 架构师 | 系统设计 + 任务分解 | `docs/system_design.md` |
 | 工程师 | 工程师 | 批量实现代码 | 源码 + `docs/impl-notes.md` |
 | 测试工程师 | 测试工程师 | 写测试、跑测试、缺陷路由 | `docs/test-report.md` |
@@ -39,7 +39,7 @@
 ## 约束
 
 - 所有跨成员信息流必须经主理人中转，成员之间不直连
-- 涉及界面的需求：设计师产出 `docs/ui-design.html`，产品经理以 PRD 与原型为基准审核；`docs/ui-design-review.md` 结论为 `REVIEW: PASS` 才算终稿，`CHANGES` 则返修后复审（最多 2 轮）
+- 涉及界面的需求：设计师产出 `docs/ui-design.html` 与共享自检 `docs/ui-design-check.txt`，产品经理以 PRD 与原型为基准审核；`docs/ui-design-review.md` 文件末尾最新结论为 `REVIEW: PASS` 才算终稿，`CHANGES` 只列阻塞项（P2 单列不阻塞本轮），返修后复审（最多 2 轮），复审在原文件末尾追加增量结论
 - 同一任务跨成员回环 ≤ 4 次，超限就交付并说明缺口
 - 每个阶段必须落盘产物，验收以文件为准
 

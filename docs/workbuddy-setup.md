@@ -128,7 +128,7 @@ grep '\[CustomExpertRepo\].*done' ~/.workbuddy/logs/daemon.log | tail -1
 
 - **标准 SOP**（多模块 / 跨端 / 前后端联动）：主理人先判工作流，再问你运行模式与完成档位（`L1 能跑` / `L2 可交付` / `L3 可上线`），然后依次派产品经理（涉及界面时再派设计师出高保真设计稿、产品经理审核到 `REVIEW: PASS`）、架构师、工程师、QA。
 - **快速模式**（单页、小工具）：不强制问模式，直接派工程师 + QA。
-- 每个成员干完都会落盘：`docs/prd.md`、`docs/system_design.md`、`docs/impl-notes.md`、`docs/test-report.md`（涉及界面的需求另有 `docs/prd-prototype.html`、`docs/ui-design.html`、`docs/ui-design-review.md`），编排状态在 `docs/team/<项目>/tasks.md`。
+- 每个成员干完都会落盘：`docs/prd.md`、`docs/system_design.md`、`docs/impl-notes.md`、`docs/test-report.md`（涉及界面的需求另有 `docs/prd-prototype.html`、`docs/ui-design.html`、`docs/ui-design-check.txt`（连带共享脚本 `docs/ui-design-check.mjs`）与 `docs/ui-design-review.md`），编排状态在 `docs/team/<项目>/tasks.md`。
 
 **验收看文件，不看它说了什么。** 说「已完成」但 `docs/` 是空的，就是没完成。
 

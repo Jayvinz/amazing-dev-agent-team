@@ -60,8 +60,8 @@
 | ID | 任务 | 负责 | 状态 | 产出 | 依赖 |
 |----|------|------|------|------|------|
 | T1 | 产出 PRD + GUI 原型 | {{pm.name}} | done | `docs/prd.md`、`docs/prd-prototype.html`（涉及界面时） | - |
-| T2 | 高保真设计（涉及界面时） | {{designer.name}} | doing | `docs/ui-design.html` | T1 |
-| T3 | 设计审核（涉及界面时） | {{pm.name}} | todo | `docs/ui-design-review.md`（`REVIEW: PASS` 才算终稿） | T2 |
+| T2 | 高保真设计（涉及界面时） | {{designer.name}} | doing | `docs/ui-design.html`、`docs/ui-design-check.txt` | T1 |
+| T3 | 设计审核（涉及界面时） | {{pm.name}} | todo | `docs/ui-design-review.md`（末尾最新结论 `REVIEW: PASS` 才算终稿） | T2 |
 | T4 | 架构 + 任务分解 | {{architect.name}} | todo | docs/system_design.md | T3 |
 | T5 | 编码实现 | {{engineer.name}} | todo | src/ | T4 |
 | T6 | 测试验证 | {{qa.name}} | todo | docs/test-report.md | T5 |

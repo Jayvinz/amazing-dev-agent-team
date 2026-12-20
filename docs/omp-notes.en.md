@@ -55,13 +55,13 @@ An explicit flag costs one line; a global file bends every omp on the machine. T
 
 | Member | Tools | Output |
 |---|---|---|
-| `amazing-dev-product-manager` | `read` `write` `edit` `grep` `glob` `web_search` | `docs/prd.md`; plus `docs/prd-prototype.html` for UI work; `docs/ui-design-review.md` for design reviews |
-| `amazing-dev-designer` | same | `docs/ui-design.html` (high-fidelity design) for UI work, revised until the PM review passes |
-| `amazing-dev-architect` | same | `docs/system_design.md`; when the task has a backend or any cross-process boundary, `docs/api-contract.md` as well |
-| `amazing-dev-engineer` | plus `bash`, `wait` | code, `docs/impl-notes.md` |
-| `amazing-dev-qa-engineer` | plus `bash`, `wait` | tests, `docs/test-report.md` |
+| `amazing-dev-product-manager` | `read` `write` `edit` `bash` `wait` `grep` `glob` `web_search` | `docs/prd.md`; plus `docs/prd-prototype.html` for UI work; `docs/ui-design-review.md` for design reviews, re-running `docs/ui-design-check.mjs` |
+| `amazing-dev-designer` | same | `docs/ui-design.html` for UI work plus the shared check (`docs/ui-design-check.mjs`, `docs/ui-design-check.txt`), revised until the PM review passes |
+| `amazing-dev-architect` | `read` `write` `edit` `grep` `glob` `web_search` | `docs/system_design.md`; when the task has a backend or any cross-process boundary, `docs/api-contract.md` as well |
+| `amazing-dev-engineer` | `read` `write` `edit` `bash` `wait` `grep` `glob` | code, `docs/impl-notes.md` |
+| `amazing-dev-qa-engineer` | same | tests, `docs/test-report.md` |
 
-`wait` is added automatically to any subagent that has `bash` (it waits on background commands); the PM and architect do not get it. Subagents get **no** `todo` — omp strips it.
+`wait` is added automatically to any subagent that has `bash` (it waits on background commands); the PM, designer, engineer and QA get it, the architect (no `bash`) does not. Subagents get **no** `todo` — omp strips it.
 
 Agent names are **case-sensitive** and must be the `amazing-dev-*` set. `/agents` lists them; press `Ctrl+R` after editing a definition file.
 

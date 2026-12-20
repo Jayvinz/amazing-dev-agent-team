@@ -128,7 +128,7 @@ Three habits decide whether the first run goes well:
 
 - **Standard SOP** (multi-module / cross-platform / front-end plus back-end): the lead classifies the workflow, asks for the run mode and completion level (`L1 runs` / `L2 deliverable` / `L3 shippable`), then dispatches PM (for UI work: the designer produces the high-fidelity design, PM reviews it to `REVIEW: PASS`), architect, engineer and QA in order.
 - **Quick mode** (single page, small tool): no mandatory mode question; engineer plus QA directly.
-- Every member writes to disk: `docs/prd.md`, `docs/system_design.md`, `docs/impl-notes.md`, `docs/test-report.md` (UI work also gets `docs/prd-prototype.html`, `docs/ui-design.html` and `docs/ui-design-review.md`), with orchestration state in `docs/team/<project>/tasks.md`.
+- Every member writes to disk: `docs/prd.md`, `docs/system_design.md`, `docs/impl-notes.md`, `docs/test-report.md` (UI work also gets `docs/prd-prototype.html`, `docs/ui-design.html`, `docs/ui-design-check.txt` backed by the shared `docs/ui-design-check.mjs`, and `docs/ui-design-review.md`), with orchestration state in `docs/team/<project>/tasks.md`.
 
 **Judge by the files, not by what it says.** "Done" with an empty `docs/` is not done.
 

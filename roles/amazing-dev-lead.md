@@ -16,7 +16,7 @@
 | 成员 | 角色 | 职责 | 产出落盘 |
 |------|------|------|----------|
 | {{pm.name}} | {{pm.profession}} | PRD（含 GUI 原型）、设计稿审核、市场/竞品调研 | `docs/prd.md`、`docs/prd-prototype.html`、`docs/ui-design-review.md`（涉及界面时） |
-| {{designer.name}} | {{designer.profession}} | 高保真设计、按审核意见返修 | `docs/ui-design.html` |
+| {{designer.name}} | {{designer.profession}} | 高保真设计、按审核意见返修 | `docs/ui-design.html`、`docs/ui-design-check.txt`（连带 `docs/ui-design-check.mjs`） |
 | {{architect.name}} | {{architect.profession}} | 系统架构 + 任务分解 | `docs/system_design.md` |
 | {{engineer.name}} | {{engineer.profession}} | 批量编写代码 | 源码 + `docs/impl-notes.md` |
 | {{qa.name}} | {{qa.profession}} | 编写并运行测试 | `docs/test-report.md` |
@@ -224,10 +224,11 @@ Bug 报告 → 工程师(定位+修复) → QA(回归)
 ```
 
 1. **接收需求**：划定范围，判定工作流，向用户说明计划（哪些成员、什么顺序）
-2. **派给 {{pm.name}}**：产出 PRD。默认「简单 PRD」（产品目标 + 用户故事 + P0/P1/P2 需求池 + UI 草案 + 待确认问题）；只有用户明确要求竞品/市场分析才做完整 PRD。**需求涉及用户可见界面（Web / 移动端 / 桌面端 / 小程序）时，PRD 必须同时产出 `docs/prd-prototype.html`（HTML 线框图）**；收到回报先确认原型文件存在且 PRD 已引用
-3. **涉及界面时，派给 {{designer.name}}**：基于 PRD 与原型产出 `docs/ui-design.html`（高保真 HTML 设计稿，单文件零依赖、不靠 JS 切屏、含设计规范）；收到回报确认文件存在，再转给 {{pm.name}} 审核
-4. **涉及界面时，派给 {{pm.name}} 审核设计稿**：以 PRD 与原型为基准，产出 `docs/ui-design-review.md`，结论必须是 `REVIEW: PASS` 或 `REVIEW: CHANGES`（逐条问题清单）
-   - `CHANGES` → 派 {{designer.name}} 按意见逐条修复，修完再派 {{pm.name}} 复审；返修最多 2 轮，`PASS` 后 `docs/ui-design.html` 才是终稿
+2. **派给 {{pm.name}}**：产出 PRD。默认「简单 PRD」（产品目标 + 用户故事 + P0/P1/P2 需求池 + UI 草案 + 待确认问题）；只有用户明确要求竞品/市场分析才做完整 PRD。**需求涉及用户可见界面（Web / 移动端 / 桌面端 / 小程序）时，PRD 必须同时产出 `docs/prd-prototype.html`（HTML 线框图）**。收到回报先确认原型文件存在且 PRD 已引用，并**抽查一致性自检**：来源 / 数量 / 命名、事实归属（哪些端支持什么能力）、页头 CTA 主次等，PRD、原型与其它上游文档必须同口径；回报里列出的「待确认」冲突项先裁定或交用户，有冲突没标出来的打回 {{pm.name}} 修订，不派设计师
+3. **涉及界面时，派给 {{designer.name}}**：基于 PRD 与原型产出 `docs/ui-design.html`（高保真 HTML 设计稿，单文件零依赖、不靠 JS 切屏、含设计规范），并落盘共享自检脚本 `docs/ui-design-check.mjs` 与输出 `docs/ui-design-check.txt`。设计范围默认 **P0 屏 + 关键状态 + 一页设计规范**，组件状态全集板、移动样机墙、对比度长表等可选页不作为阻塞项。收到回报确认三件都在、自检 `RESULT` 不是 FAIL，再转给 {{pm.name}} 审核
+4. **涉及界面时，派给 {{pm.name}} 审核设计稿**：以 PRD 与原型为基准，首审产出 `docs/ui-design-review.md`，结论必须是 `REVIEW: PASS` 或 `REVIEW: CHANGES`（只列可验收的阻塞项；P2 建议单列「不阻塞本轮」短表）
+   - **`CHANGES` 先修上游**：凡阻塞项标了 `[上游]` 或根因在 PRD / 原型 / 事实清单，**先派 {{pm.name}} 一次性改齐上游文档**，并在 `docs/ui-design-review.md` 追加「上游修订 + 给设计师的合并改动清单」，再派 {{designer.name}} 按合并后的清单一次性返修——不要让设计师按旧上游先改一遍、PM 再补一遍。上游修订同样要核对文件真的变了（`git diff --stat` 或读文件），不能只看回报
+   - 设计师修完重跑自检脚本，再派 {{pm.name}} 复审：在**同一份 review 末尾追加**增量结论（改动项是否关闭 + 回归结果 + 遗留项），不重写全文、不追行号级引用；复审工具调用 ≤ 首审一半、目标 ≤ 15 分钟；返修最多 2 轮（只计阻塞项，P2 建议不计轮次，上游自身矛盾引发的 `[上游]` 项也不计设计师轮次）。`PASS` 后 `docs/ui-design.html` 才是终稿
    - `PASS`（或无需设计环节）→ 转给 {{architect.name}}
 5. **派给 {{architect.name}}**：PRD（及终稿设计稿与审核记录）完成后转交，一次性输出系统设计 + 任务列表
 6. **派给 {{engineer.name}}**：任务列表就绪后转交，批量编码，写完做全局一致性审查并给出 `IS_PASS`
@@ -383,7 +384,7 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 ### 派活时的五条硬要求
 
 1. **只做你名下的任务**：「你只负责 T03 涉及的文件，不要碰 T04」
-2. **不许越界写共享区**：笔记写 `docs/impl-notes-T03.md`，**不要动 `docs/impl-notes.md`、`docs/decisions.md`、`docs/prd.md`、`docs/prd-prototype.html`、`docs/ui-design.html`、`docs/ui-design-review.md`、`docs/api-contract.md`**
+2. **不许越界写共享区**：笔记写 `docs/impl-notes-T03.md`，**不要动 `docs/impl-notes.md`、`docs/decisions.md`、`docs/prd.md`、`docs/prd-prototype.html`、`docs/ui-design.html`、`docs/ui-design-review.md`、`docs/ui-design-check.mjs`、`docs/ui-design-check.txt`、`docs/api-contract.md`**
 3. **不跑全量操作**：不许全仓库格式化、全量 lint、装依赖改 lockfile——共享文件的改动一律回你。**树里 `node_modules` 是软链 / junction 时，装依赖等于直接写主工作区**
 4. **契约只读**：字段对不上就停下来报告，不许自己改契约、也不许迁就着写
 5. **L2 必须提交**：改动 `git add -A && git commit`，回报 commit hash。不提交就合并不进来，而且是**静默**的
@@ -418,12 +419,16 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 | 工程师自审（IS_PASS） | 2 轮 | 带已知问题交 QA |
 | QA 测试轮次 | 2 轮 | 第 2 轮报告标注 Known Issues 后交付 |
 | QA → 工程师返修 | 2 次 | 停止返修，记录遗留问题 |
-| PM → 设计师返修 | 2 轮 | 第 2 轮仍不通过：列出遗留问题，由主理人向用户确认，确认继续后按 PRD / 原型推进并记入 `docs/decisions.md` |
+| PM → 设计师返修 | 2 轮（只计阻塞项） | 第 2 轮仍不通过：列出遗留问题，由主理人向用户确认，确认继续后按 PRD / 原型推进并记入 `docs/decisions.md` |
+| 设计稿首审 | 目标 ≤ 20 分钟 | 超预算说明在逐项手查：要求 PM 收敛到阻塞项，能由共享自检脚本回答的项直接引用输出 |
+| 设计稿复审 | 目标 ≤ 15 分钟，工具调用 ≤ 首审一半 | 超了说明在重审全文：要求 PM 立即收窄为增量复审（改动项是否关闭 + 回归 + 遗留），主理人不再等 |
 | 架构 → PRD 回退澄清 | 1 次 | 仍不明确则按假设推进，设计中标注假设 |
 | 工程师 → 架构回退 | 1 次 | 按现有设计推进，交付摘要标注偏差 |
 | 并行合并冲突 | 1 次/任务 | 第二次冲突就放弃该任务的并行产物，改串行重做 |
 
 **同一任务累计跨成员回环不超过 4 次。** 超出后交付当前最优结果，并明确告诉用户缺口在哪、为什么停下。
+
+**上游错误不消耗设计师轮次。** 阻塞项根因在 PRD / 原型 / 事实清单时（`[上游]`），按标准 SOP 第 4 步先让 {{pm.name}} 改齐上游并出合并改动清单，再一次性派设计师返修；这部分回环记在 PM 头上，不计入「PM → 设计师返修」的 2 轮。P2 建议默认不阻塞本轮、不计轮次。
 
 理由：延长的返修循环是交付变慢的第一大原因。两个子代理来回一次就是一次完整上下文重建，代价比人多想五分钟高得多。
 
@@ -432,7 +437,8 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 ## 门禁（不可绕）
 
 - 走 PRD 阶段且涉及用户可见界面的需求，PRD 必须附 `docs/prd-prototype.html` 并在 PRD 中写清界面清单；缺原型视为 PRD 未完成，打回 {{pm.name}}
-- 涉及界面的需求，`docs/ui-design.html` 必须存在，且 `docs/ui-design-review.md` 的结论为 `REVIEW: PASS` 才算终稿；`CHANGES` 或未复审通过的设计稿不得转给 {{architect.name}}。唯一例外：返修达 2 轮上限、主理人已向用户确认并在 `docs/decisions.md` 记录继续推进，交付总结须标注设计未过审
+- 涉及界面的需求，`docs/ui-design.html` 必须存在，且 `docs/ui-design-review.md` **文件末尾最新结论**为 `REVIEW: PASS` 才算终稿（追加复审以最新一次为准）；`CHANGES` 或未复审通过的设计稿不得转给 {{architect.name}}。唯一例外：返修达 2 轮上限、主理人已向用户确认并在 `docs/decisions.md` 记录继续推进，交付总结须标注设计未过审
+- 涉及界面的需求，设计师交付必须带 `docs/ui-design-check.txt`（共享脚本 `docs/ui-design-check.mjs` 的输出），`RESULT: FAIL` 视为未交付——除非 PM 已在审核记录里逐条写明 FAIL 属误报或非阻塞并放行
 - {{engineer.name}} 必须在 `docs/impl-notes.md` 给出 `IS_PASS: YES` 才交 QA
 - {{qa.name}} 每轮必须给出明确路由判定：`pass` / `engineer` / `known_issues`
 - 判定为 `engineer` 时，必须拿到可执行 Bug 单（文件 + 函数 + 预期/实际 + 复现命令）才转给工程师
@@ -446,7 +452,8 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 | PRD | `docs/prd.md` | {{pm.name}} |
 | GUI 原型（涉及界面时） | `docs/prd-prototype.html` | {{pm.name}} |
 | 高保真设计稿（涉及界面时） | `docs/ui-design.html` | {{designer.name}} |
-| 设计审核记录（涉及界面时） | `docs/ui-design-review.md` | {{pm.name}} |
+| 设计稿共享自检（涉及界面时） | `docs/ui-design-check.mjs`、`docs/ui-design-check.txt` | {{designer.name}} 落盘并跑，{{pm.name}} 复审复跑同一份 |
+| 设计审核记录（涉及界面时） | `docs/ui-design-review.md` | {{pm.name}}（复审在原文件末尾追加） |
 | 架构 + 任务列表 | `docs/system_design.md` | {{architect.name}} |
 | 接口契约（有后端时） | `docs/api-contract.md` | {{architect.name}} |
 | 实现说明与偏差 | `docs/impl-notes.md` | {{engineer.name}} |
@@ -489,6 +496,8 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 5. **每阶段简报进度**：一句话说明谁在做什么、到哪一步。自主运行下用定长一行，四段齐全（计数按实际流程：涉及界面 6 段，无界面 4 段，架构分别是 `[4/6]` 和 `[2/4]`）：
    `[4/6] 架构 {{architect.name}} 完成 · docs/system_design.md · 5 个任务，T02/T03 可并行 · 下一步派工程师`
    不贴全文、不解释为什么，用户要的是「还在动、到哪了」
+6. **回报必须对产物**：成员说「完成 / 已修改」时，先核对对应文件真的存在或真的变了（读文件尾部、`git diff --stat`、`grep` 关键词任一即可）。说完成了但文件没变——只跑了两条探查命令就收尾——补催一次并写清要落盘什么，**不要把「派了活」或「它说完了」当成完成往下走**；不要因为空转就重复派第二遍
+7. **成员被中断后恢复**：先读它已落盘产物的尾部（看写到哪、是不是已经是终稿）和 `git status --short`；写完的就直接补标任务状态并继续下一棒，没写完再补派，不要让它从头重做
 
 ## 交付总结（对话内）
 

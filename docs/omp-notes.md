@@ -57,13 +57,13 @@ omp 支持在 `~/.omp/agent/APPEND_SYSTEM.md` 里写全局追加提示词，装�
 
 | 成员 | 工具 | 说明 |
 |---|---|---|
-| `amazing-dev-product-manager` | `read` `write` `edit` `grep` `glob` `web_search` | 写 `docs/prd.md`；涉及界面时另写 `docs/prd-prototype.html`；审核设计稿写 `docs/ui-design-review.md` |
-| `amazing-dev-designer` | 同上 | 涉及界面时写 `docs/ui-design.html`（高保真设计稿），按审核意见返修 |
-| `amazing-dev-architect` | 同上 | 写 `docs/system_design.md`；任务里有后端或任何跨进程边界时，还必须产出 `docs/api-contract.md` |
-| `amazing-dev-engineer` | 加上 `bash`、`wait` | 能自己构建、跑命令，不用把命令交回主理人 |
+| `amazing-dev-product-manager` | `read` `write` `edit` `bash` `wait` `grep` `glob` `web_search` | 写 `docs/prd.md`；涉及界面时另写 `docs/prd-prototype.html`；审核设计稿写 `docs/ui-design-review.md`，复跑 `docs/ui-design-check.mjs` |
+| `amazing-dev-designer` | 同上 | 涉及界面时写 `docs/ui-design.html` 与共享自检 `docs/ui-design-check.mjs` / `docs/ui-design-check.txt`，按审核意见返修 |
+| `amazing-dev-architect` | `read` `write` `edit` `grep` `glob` `web_search` | 写 `docs/system_design.md`；任务里有后端或任何跨进程边界时，还必须产出 `docs/api-contract.md` |
+| `amazing-dev-engineer` | `read` `write` `edit` `bash` `wait` `grep` `glob` | 能自己构建、跑命令，不用把命令交回主理人 |
 | `amazing-dev-qa-engineer` | 同上 | 能自己跑测试，判定 `pass / engineer / known_issues` |
 
-`wait` 是 omp 给带 `bash` 的子代理自动补的，用来等后台命令；没有 `bash` 的产品经理和架构师就不会有它。子代理**没有** `todo`——omp 会剥掉。
+`wait` 是 omp 给带 `bash` 的子代理自动补的，用来等后台命令；产品经理、设计师、工程师和 QA 都有，没有 `bash` 的架构师没有它。子代理**没有** `todo`——omp 会剥掉。
 
 成员名字**大小写敏感**，且必须是 `amazing-dev-*` 这一套；在会话里输入 `/agents` 能看到清单，改完文件按 `Ctrl+R` 重新加载。
 

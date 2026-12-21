@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视口检查样例 · 嵌套 label 页签</title>
+<style>
+body { margin: 0; font-family: system-ui, sans-serif; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+header .cta { padding: 8px 14px; background: #1d4ed8; color: #fff; text-decoration: none; white-space: nowrap; }
+main { padding: 16px; }
+.stage > section { display: none; }
+body:has(#t1:checked) .stage .home, body:has(#t2:checked) .stage .detail { display: block; }
+input { position: absolute; opacity: 0; }
+label { display: inline-block; padding: 6px 10px; cursor: pointer; }
+.wide-card { width: 600px; padding: 12px; background: #eef2ff; }
+</style>
+</head>
+<body>
+<header>
+  <strong>站点</strong>
+  <nav><label><input type="radio" name="screen" id="t1" checked>首页</label><label><input type="radio" name="screen" id="t2">详情</label></nav>
+  <a class="cta" href="#t2">立即体验</a>
+</header>
+<main class="stage">
+  <section class="home"><h1>首页</h1><p>这一屏正常。</p></section>
+  <section class="detail"><h1>详情</h1><div class="wide-card">嵌套 label 页签第二屏在窄屏下横向溢出</div></section>
+</main>
+</body>
+</html>

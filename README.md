@@ -422,7 +422,7 @@ The architect maps screens to components and tasks from the final design, the en
 
 ### Testing and context: keep QA from becoming the slowest leg
 
-A session review found QA's two rounds took 91 minutes, 89% of it waiting on the model — each step slows down as the context grows (300k+ steps routinely take 20–60 seconds), while QA rewrote checks the project already covered, deleted its scripts afterwards, and rebuilt everything in round 2 on top of round 1's entire history. The rules now shorten that chain:
+A session review found QA's two active rounds took 74 minutes, 89% of it waiting on the model — 91 minutes including the wait for the engineer's fixes — each step slows down as the context grows (300k+ steps routinely take 20–60 seconds), while QA rewrote checks the project already covered, deleted its scripts afterwards, and rebuilt everything in round 2 on top of round 1's entire history. The rules now shorten that chain:
 
 - **Engineer runs first**: before delivery, run the project's `check` / `test` scripts and `docs/ui-viewport-check.mjs`, and record commands and results in `docs/impl-notes.md`; responsive overflow no longer waits for QA's first browser measurement
 - **QA reuses before writing**: run the project's own checks once and record them; write independent verification only for uncovered risks (viewport geometry, HTTP boundaries, config mutations, key interactions). Custom scripts live in `docs/qa/`, at most 3 scripts / 15KB per round, and round 2 only diffs them instead of rebuilding the harness

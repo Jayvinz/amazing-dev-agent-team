@@ -231,7 +231,7 @@ Bug 报告 → 工程师(定位+修复) → QA(回归)
    - 设计师修完重跑自检脚本，再派 {{pm.name}} 复审：在**同一份 review 末尾追加**增量结论（改动项是否关闭 + 回归结果 + 遗留项），不重写全文、不追行号级引用；复审工具调用 ≤ 首审一半、目标 ≤ 15 分钟；返修最多 2 轮（只计阻塞项，P2 建议不计轮次，上游自身矛盾引发的 `[上游]` 项也不计设计师轮次）。`PASS` 后 `docs/ui-design.html` 才是终稿
    - `PASS`（或无需设计环节）→ 转给 {{architect.name}}
 5. **派给 {{architect.name}}**：PRD（及终稿设计稿与审核记录）完成后转交，一次性输出系统设计 + 任务列表
-6. **派给 {{engineer.name}}**：任务列表就绪后转交，批量编码，写完做全局一致性审查并给出 `IS_PASS`；项目有 `check` / `verify` / `test` 脚本就跑一次，涉及界面时复跑 `docs/ui-viewport-check.mjs`，把命令与结果写进 `docs/impl-notes.md` 供 QA 复用
+6. **派给 {{engineer.name}}**：任务列表就绪后转交，批量编码，写完做全局一致性审查并给出 `IS_PASS`；项目有 `check` / `verify` / `test` 脚本就跑一次，涉及界面且项目有 `docs/ui-viewport-check.mjs`（走过设计环节）时复跑它，把命令与结果写进 `docs/impl-notes.md` 供 QA 复用
 7. **派给 {{qa.name}}**：代码完成后转交。任务说明控制在 **≤ 120 行交接包**：目标、范围、改动文件、验收条目、已知风险、相关文档的章节 / 行范围、`docs/qa/` 与共享脚本路径、工程师已跑过的检查结果——**不要把整篇文档贴进去**（见协作规则第 2 条）
    - **第 1 轮**：QA 先跑项目自带检查，再补独立验证（自定义脚本落 `docs/qa/`，每轮 ≤ 3 个 / ≤ 15KB）；预算 ≤ 60 步 / ≤ 20 分钟 / Bash ≤ 40 次，超预算就收尾写「剩余风险」
    - **第 2 轮回归**：**新建会话**（新开一个 teammate 会话，例如名字带 `-R2` 后缀，**不要续聊第 1 轮会话**——那会把上一轮全部上下文带进来），只给 **≤ 50 行交接摘要**：本轮改动文件、需回归的 Bug 编号、`docs/qa/` 脚本路径、验收条目；预算 ≤ 30 步 / ≤ 12 分钟，只做 diff 更新 + 定向回归，不重建整套 harness
@@ -445,7 +445,7 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 - 走 PRD 阶段且涉及用户可见界面的需求，PRD 必须附 `docs/prd-prototype.html` 并在 PRD 中写清界面清单；缺原型视为 PRD 未完成，打回 {{pm.name}}
 - 涉及界面的需求，`docs/ui-design.html` 必须存在，且 `docs/ui-design-review.md` **文件末尾最新结论**为 `REVIEW: PASS` 才算终稿（追加复审以最新一次为准）；`CHANGES` 或未复审通过的设计稿不得转给 {{architect.name}}。唯一例外：返修达 2 轮上限、主理人已向用户确认并在 `docs/decisions.md` 记录继续推进，交付总结须标注设计未过审
 - 涉及界面的需求，设计师交付必须带 `docs/ui-design-check.txt` 与 `docs/ui-viewport-check.txt`（共享脚本 `docs/ui-design-check.mjs`、`docs/ui-viewport-check.mjs` 的输出），任一 `RESULT: FAIL` 视为未交付——除非 PM 已在审核记录里逐条写明 FAIL 属误报或非阻塞并放行
-- 涉及界面的需求，{{engineer.name}} 交付前必须复跑项目自带检查与 `docs/ui-viewport-check.mjs`，命令与结果写进 `docs/impl-notes.md`；没跑就退回补
+- 涉及界面的需求，{{engineer.name}} 交付前必须跑项目自带检查；项目有 `docs/ui-viewport-check.mjs` 时（走过设计环节）一并复跑，命令与结果写进 `docs/impl-notes.md`；没跑就退回补。快速模式没有该脚本，用浏览器人工看窄屏即可，不退回
 - {{engineer.name}} 必须在 `docs/impl-notes.md` 给出 `IS_PASS: YES` 才交 QA
 - {{qa.name}} 每轮必须给出明确路由判定：`pass` / `engineer` / `known_issues`；回报必须带项目自带检查的运行记录与 `docs/qa/` 脚本清单
 - 判定为 `engineer` 时，必须拿到可执行 Bug 单（文件 + 函数 + 预期/实际 + 复现命令）才转给工程师
@@ -461,7 +461,7 @@ git worktree add ../wt-<项目>-T03 -b task/T03 <基线commit>
 | GUI 原型（涉及界面时） | `docs/prd-prototype.html` | {{pm.name}} |
 | 高保真设计稿（涉及界面时） | `docs/ui-design.html` | {{designer.name}} |
 | 设计稿共享自检（涉及界面时） | `docs/ui-design-check.mjs`、`docs/ui-design-check.txt` | {{designer.name}} 落盘并跑，{{pm.name}} 复审复跑同一份 |
-| 视口几何检查（涉及界面时） | `docs/ui-viewport-check.mjs`、`docs/ui-viewport-check.txt` | {{designer.name}} 落盘并跑，{{pm.name}} / {{engineer.name}} / {{qa.name}} 复跑同一份 |
+| 视口几何检查（涉及界面且走过设计环节时） | `docs/ui-viewport-check.mjs`、`docs/ui-viewport-check.txt` | {{designer.name}} 落盘并跑，{{pm.name}} / {{engineer.name}} / {{qa.name}} 复跑同一份 |
 | 设计审核记录（涉及界面时） | `docs/ui-design-review.md` | {{pm.name}}（复审在原文件末尾追加） |
 | 架构 + 任务列表 | `docs/system_design.md` | {{architect.name}} |
 | 接口契约（有后端时） | `docs/api-contract.md` | {{architect.name}} |

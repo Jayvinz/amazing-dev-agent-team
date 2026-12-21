@@ -273,17 +273,17 @@ process.exit(fails.length ? 1 : 0);
 静态脚本查不出「窄屏下横向溢出」这类布局问题，所以交付前还要用浏览器量一遍视口几何。脚本同样由设计师首次交付时原样落盘为 `docs/ui-viewport-check.mjs`，输出写 `docs/ui-viewport-check.txt`：
 
 - 检查 320 / 360 / 390 / 768 / 1024 / 1440 六档宽度下 `scrollWidth <= innerWidth`，FAIL 时列出具体溢出元素（选择器 + 文本 + 坐标）
-- 页头 CTA 可见性与是否被裁切（桌面宽度 ≥ 768 必须有可见 CTA）
+- 页头 CTA 可见性与是否被裁切（≥ 1024 必须有可见 CTA；768–1023 允许用汉堡 / 菜单控件替代）
 - 可见 h1（默认视图）与可见标题（页签屏）
-- 自动逐屏：`radio + :checked` 页签与锚点 `:target` 屏逐个切换后测量，隐藏屏里的溢出也会被抓到；`--no-screens` 可关闭
-- 需要 Node 22+ 与本机 Chrome / Edge；找不到浏览器时设 `CHROME_PATH` 或传 `--browser=<路径>`；`--sizes=360,1024` 可只查部分宽度。两者都没有就在回报里写明原因，由主理人改用浏览器人工核验，不静默跳过
+- 自动逐屏：`radio + :checked` 页签（`label[for]` 与嵌套 `<label><input>` 两种写法都认）与锚点 `:target` 屏逐个切换后测量，隐藏屏里的溢出也会被抓到；`--no-screens` 可关闭
+- 需要 Node 22+ 与本机 Chrome / Edge；找不到浏览器时设 `CHROME_PATH` 或传 `--browser=<路径>`；`--sizes=360,1024` 可只查部分宽度；`--timeout=15` 可改单条命令超时秒数。两者都没有就在回报里写明原因，由主理人改用浏览器人工核验，不静默跳过
 - 工程师 check 与 QA 回归跑同一份脚本，不另写浏览器检查
 
 ```js
 #!/usr/bin/env node
 // ui-viewport-check.mjs — 设计师 / 产品经理 / 工程师 / QA 共用的视口几何自检。
-// 用法: node docs/ui-viewport-check.mjs <docs/ui-design.html | http://127.0.0.1:PORT/> [--sizes=320,360,390,768,1024,1440] [--browser=<chrome路径>] [--no-screens]
-// 退出码 0 = 无 FAIL；1 = 有 FAIL；2 = 参数 / 浏览器错误。零 npm 依赖，需要 Node 22+ 与本机 Chrome 或 Edge。
+// 用法: node docs/ui-viewport-check.mjs <docs/ui-design.html | http://127.0.0.1:PORT/> [--sizes=320,360,390,768,1024,1440] [--browser=<chrome路径>] [--no-screens] [--timeout=15]
+// 退出码 0 = 无 FAIL；1 = 有 FAIL；2 = 参数 / 浏览器错误（含 URL 返回 4xx/5xx、命令超时）。零 npm 依赖，需要 Node 22+ 与本机 Chrome 或 Edge。
 import { existsSync, readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -297,7 +297,7 @@ const flag = (name) => {
 };
 const target = argv.find((a) => !a.startsWith("--"));
 if (!target) {
-  console.error("用法: node docs/ui-viewport-check.mjs <html路径或URL> [--sizes=320,360,390,768,1024,1440] [--browser=<chrome路径>] [--no-screens]");
+  console.error("用法: node docs/ui-viewport-check.mjs <html路径或URL> [--sizes=320,360,390,768,1024,1440] [--browser=<chrome路径>] [--no-screens] [--timeout=15]");
   process.exit(2);
 }
 if (typeof WebSocket !== "function") {
@@ -319,6 +319,7 @@ if (!sizes.length) {
   process.exit(2);
 }
 const checkScreens = flag("no-screens") === undefined;
+const cmdTimeout = Math.max(1, Number(flag("timeout")) || 15) * 1000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
@@ -392,6 +393,12 @@ const fail = (msg) => {
   cleanup();
   process.exit(2);
 };
+for (const sig of ["SIGINT", "SIGTERM"]) {
+  process.on(sig, () => {
+    cleanup();
+    process.exit(130);
+  });
+}
 
 // 1. 等 Chrome 把调试端口写进 DevToolsActivePort
 let portInfo = null;
@@ -435,7 +442,20 @@ ws.addEventListener("message", (ev) => {
 const send = (method, params = {}, sessionId) =>
   new Promise((resolve, reject) => {
     const id = ++seq;
-    pending.set(id, { resolve, reject });
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      reject(new Error("CDP 超时 " + cmdTimeout / 1000 + "s: " + method));
+    }, cmdTimeout);
+    pending.set(id, {
+      resolve: (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      reject: (e) => {
+        clearTimeout(timer);
+        reject(e);
+      },
+    });
     ws.send(JSON.stringify(sessionId ? { id, method, params, sessionId } : { id, method, params }));
   });
 
@@ -497,7 +517,7 @@ function measure() {
     overflow.sort((a, b) => Math.max(b.right - iw, -b.left) - Math.max(a.right - iw, -a.left));
   }
   const ctaSeen = new Map();
-  for (const el of document.querySelectorAll('header a, header button, [role="banner"] a, [role="banner"] button, [role="banner"] [role="button"]')) {
+  for (const el of document.querySelectorAll('header a, header button, header [role="button"], [role="banner"] a, [role="banner"] button, [role="banner"] [role="button"]')) {
     if (!ctaSeen.has(el)) ctaSeen.set(el, { text: text(el), visible: visible(el), right: 0, left: 0 });
     const rec = ctaSeen.get(el);
     const r = el.getBoundingClientRect();
@@ -505,33 +525,39 @@ function measure() {
     rec.left = Math.round(r.left);
   }
   const ctas = [...ctaSeen.values()];
+  let headerControlsVisible = 0;
+  for (const el of document.querySelectorAll('header a, header button, header [role="button"], [role="banner"] a, [role="banner"] button, [role="banner"] [role="button"], header [class*="menu"], header [class*="hamburger"], header [class*="burger"], header [class*="toggle"], header [aria-label*="菜单"], header [aria-label*="menu"], [role="banner"] [class*="menu"], [role="banner"] [class*="hamburger"], [role="banner"] [class*="burger"], [role="banner"] [class*="toggle"], [role="banner"] [aria-label*="菜单"], [role="banner"] [aria-label*="menu"]')) {
+    if (visible(el)) headerControlsVisible++;
+  }
   const h1Visible = [...document.querySelectorAll("h1")].filter(visible).length;
   const headingVisible = [...document.querySelectorAll("h1, h2, h3")].filter(visible).length;
-  return { iw, scrollWidth, overflow: overflow.slice(0, 3), ctas, h1Visible, headingVisible };
+  return { iw, scrollWidth, overflow: overflow.slice(0, 3), ctas, headerControlsVisible, h1Visible, headingVisible };
 }
 `;
 
 const screensFn = `
 function discoverScreens() {
   const out = [];
+  let skipped = "";
   const radios = [...document.querySelectorAll('input[type="radio"]')];
-  if (radios.length > 0 && radios.length <= 30) {
-    for (const r of radios) {
-      if (!r.id) continue;
-      const label = document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(r.id) : r.id) + '"]');
-      if (!label) continue;
-      out.push({ type: "radio", id: r.id, name: (label.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 20) || r.id });
-    }
+  if (radios.length > 60) {
+    skipped = "页签屏未逐屏检查: 页面有 " + radios.length + " 个 radio，超过 60 个上限";
+  } else if (radios.length > 0) {
+    radios.forEach((r, idx) => {
+      const label = (r.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(r.id) : r.id) + '"]')) || r.closest("label");
+      if (!label) return;
+      out.push({ type: "radio", idx, id: r.id || "", name: (label.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 20) || r.id || "radio" + idx });
+    });
   }
-  const seen = new Set(out.map((s) => s.id));
+  const seen = new Set(out.map((s) => s.id).filter(Boolean));
   for (const a of document.querySelectorAll('a[href^="#"]')) {
     const id = decodeURIComponent(a.getAttribute("href").slice(1));
-    if (!id || seen.has(id) || out.length >= 40) continue;
+    if (!id || seen.has(id) || out.length >= 60) continue;
     if (!document.getElementById(id)) continue;
     seen.add(id);
     out.push({ type: "hash", id, name: (a.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 20) || id });
   }
-  return out;
+  return { list: out, skipped };
 }
 `;
 
@@ -543,7 +569,9 @@ const waitReady = async () => {
     try {
       const state = await evaluate("document.readyState");
       if (state === "complete") return true;
-    } catch {}
+    } catch (e) {
+      if (/CDP 超时/.test(e.message)) throw e;
+    }
     await sleep(80);
   }
   return false;
@@ -562,7 +590,8 @@ const checkAt = async (width, screenLabel) => {
   if (screenLabel && !m.headingVisible) fails.push(tag + " 缺少可见标题（h1–h3）");
   if (m.ctas.length) {
     const shown = m.ctas.filter((c) => c.visible);
-    if (width >= 768 && !shown.length) fails.push(tag + " 页头 CTA 不可见（桌面宽度）");
+    if (width >= 1024 && !shown.length) fails.push(tag + " 页头 CTA 不可见（桌面宽度 ≥ 1024）");
+    else if (width >= 768 && !shown.length && !m.headerControlsVisible) fails.push(tag + " 页头没有可见的 CTA 或菜单控件（" + width + "px）");
     for (const c of shown) {
       if (c.left < -1 || c.right > m.iw + 1) {
         fails.push(tag + " 页头 CTA 被裁切: 「" + (c.text || "?") + "」 left=" + c.left + " right=" + c.right + " / innerWidth=" + m.iw);
@@ -577,8 +606,12 @@ try {
   if (nav.errorText) fail("页面打不开: " + target + "（" + nav.errorText + "）");
   if (!(await waitReady())) fail("页面加载超时: " + target);
   await sleep(150);
+  const navStatus = await evaluate("(() => { try { const e = performance.getEntriesByType('navigation')[0]; return e && typeof e.responseStatus === 'number' ? e.responseStatus : 0; } catch { return 0; } })()");
+  if (navStatus >= 400) fail("页面返回 HTTP " + navStatus + ": " + target);
 
-  const screens = checkScreens ? await evaluate("(() => {" + screensFn + " return discoverScreens(); })()") : [];
+  const discovery = checkScreens ? await evaluate("(() => {" + screensFn + " return discoverScreens(); })()") : { list: [], skipped: "" };
+  const screens = discovery.list || [];
+  if (discovery.skipped) infos.push(discovery.skipped);
   const initialHash = await evaluate("location.hash");
   const initialRadios = await evaluate("(() => [...document.querySelectorAll('input[type=radio]')].map(r => r.checked))()");
 
@@ -592,10 +625,10 @@ try {
       for (let i = 0; i < screens.length; i++) {
         const s = screens[i];
         if (s.type === "radio") {
-          const already = await evaluate("(() => { const r = document.getElementById(" + JSON.stringify(s.id) + "); return !!(r && r.checked); })()");
+          const already = await evaluate("(() => { const r = document.querySelectorAll('input[type=radio]')[" + s.idx + "]; return !!(r && r.checked); })()");
           if (already) continue;
           await evaluate(
-            "(() => { const r = document.getElementById(" + JSON.stringify(s.id) + "); if (r) { r.checked = true; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); } })()"
+            "(() => { const r = document.querySelectorAll('input[type=radio]')[" + s.idx + "]; if (r) { r.checked = true; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); } })()"
           );
         } else {
           if (initialHash === "#" + s.id) continue;

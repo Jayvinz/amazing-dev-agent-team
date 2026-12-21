@@ -1,11 +1,11 @@
 // 回归测试：从 roles/amazing-dev-designer.md 抽出内嵌的 ui-viewport-check 脚本，
-// 用本机 Chrome / Edge 对 good / bad / hash-tabs / noh1 四份样例跑一遍并断言结果。
+// 用本机 Chrome / Edge 对多份样例跑一遍并断言结果。
 // 用法: node tests/ui-viewport-check/run.mjs
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const roleFile = join(here, "..", "..", "roles", "amazing-dev-designer.md");
@@ -26,10 +26,11 @@ const work = mkdtempSync(join(tmpdir(), "ui-viewport-check-"));
 const checker = join(work, "ui-viewport-check.mjs");
 writeFileSync(checker, md.slice(start + 6, end) + "\n");
 
-const run = (fixture, extra = []) => {
-  const res = spawnSync(process.execPath, [checker, join(here, fixture), ...extra], { encoding: "utf8", timeout: 90000 });
+const runPath = (target, extra = [], timeout = 90000) => {
+  const res = spawnSync(process.execPath, [checker, target, ...extra], { encoding: "utf8", timeout });
   return { code: res.status, out: res.stdout || "", err: res.stderr || "" };
 };
+const run = (fixture, extra = []) => runPath(join(here, fixture), extra);
 
 let failed = 0;
 const expect = (name, cond, detail) => {
@@ -68,6 +69,11 @@ const want = [
 ];
 for (const [name, needle] of want) expect("bad.html " + name, bad.out.includes(needle), bad.out);
 
+const nested = run("nested-label.html", ["--sizes=360"]);
+expect("nested-label.html 退出码 1", nested.code === 1, nested.out + nested.err);
+expect("嵌套 label 页签的隐藏屏溢出被抓到", nested.out.includes("屏「详情」 横向溢出"), nested.out);
+expect("嵌套 label 溢出元素是 div.wide-card", nested.out.includes("div.wide-card"), nested.out);
+
 const hash = run("hash-tabs.html", ["--sizes=320,1024"]);
 expect("hash-tabs.html 退出码 1", hash.code === 1, hash.out + hash.err);
 expect("hash-tabs 抓到锚点屏 B 的溢出", hash.out.includes("320px 屏「B 屏」 横向溢出"), hash.out);
@@ -77,8 +83,84 @@ const noh1 = run("noh1.html", ["--sizes=360"]);
 expect("noh1.html 退出码 1", noh1.code === 1, noh1.out + noh1.err);
 expect("noh1.html 报缺少可见 h1", noh1.out.includes("缺少可见 h1"), noh1.out);
 
+const burger = run("hamburger.html", ["--sizes=768,1024"]);
+expect("hamburger.html 768/1024 退出码 0", burger.code === 0, burger.out + burger.err);
+expect("hamburger.html 窄屏用汉堡菜单替代 CTA 不误报", burger.out.includes("RESULT: PASS"), burger.out);
+
+const noCta = run("no-cta.html", ["--sizes=768"]);
+expect("no-cta.html 768 退出码 1", noCta.code === 1, noCta.out + noCta.err);
+expect("no-cta 报页头没有可见的 CTA 或菜单控件", noCta.out.includes("页头没有可见的 CTA 或菜单控件"), noCta.out);
+
+const manyRadios = join(work, "many-radios.html");
+writeFileSync(
+  manyRadios,
+  '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;font-family:system-ui,sans-serif}header{display:flex;justify-content:space-between;padding:12px 16px}main{padding:16px}</style></head><body><header><strong>站</strong><a href="#">按钮</a></header><main><h1>组件演示</h1>' +
+    Array.from({ length: 61 }, (_, i) => `<label><input type="radio" name="d${i}"> 选项 ${i + 1}</label>`).join("") +
+    "</main></body></html>"
+);
+const many = runPath(manyRadios, ["--sizes=360"]);
+expect("radio 超过 60 个时退出码 0", many.code === 0, many.out + many.err);
+expect("radio 超过 60 个时提示未逐屏检查", many.out.includes("页签屏未逐屏检查"), many.out);
+
 const missing = spawnSync(process.execPath, [checker, join(work, "nope.html")], { encoding: "utf8" });
 expect("不存在的文件退出码 2", missing.status === 2, (missing.stdout || "") + (missing.stderr || ""));
+
+// 本地 HTTP 服务：200 页面通过，404 页面必须退出码 2（不能报 PASS）
+const serverCode = `
+  const http = require("node:http");
+  const fs = require("node:fs");
+  const body = fs.readFileSync(${JSON.stringify(join(here, "good.html"))});
+  http.createServer((req, res) => {
+    if (req.url === "/") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end(body);
+      return;
+    }
+    res.writeHead(404, { "content-type": "text/html; charset=utf-8" });
+    res.end('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;padding:16px;font-family:system-ui,sans-serif}</style></head><body><h1>404 Not Found</h1></body></html>');
+  }).listen(0, "127.0.0.1", function () { console.log("PORT=" + this.address().port); });
+`;
+const server = spawn(process.execPath, ["-e", serverCode], { stdio: ["ignore", "pipe", "inherit"] });
+const port = await new Promise((resolve, reject) => {
+  let buf = "";
+  const timer = setTimeout(() => {
+    server.kill();
+    reject(new Error("本地测试服务启动超时"));
+  }, 10000);
+  server.stdout.on("data", (d) => {
+    buf += d.toString();
+    const m = buf.match(/PORT=(\d+)/);
+    if (m) {
+      clearTimeout(timer);
+      resolve(Number(m[1]));
+    }
+  });
+  server.on("exit", (c) => {
+    if (!/PORT=\d+/.test(buf)) {
+      clearTimeout(timer);
+      reject(new Error("本地测试服务退出: " + c));
+    }
+  });
+});
+try {
+  const okUrl = runPath("http://127.0.0.1:" + port + "/", ["--sizes=360"]);
+  expect("http 200 页面退出码 0", okUrl.code === 0 && okUrl.out.includes("RESULT: PASS"), okUrl.out + okUrl.err);
+  const badUrl = runPath("http://127.0.0.1:" + port + "/nope", ["--sizes=360"]);
+  expect("http 404 退出码 2", badUrl.code === 2, badUrl.out + badUrl.err);
+  expect("http 404 报 HTTP 404", /HTTP 404/.test(badUrl.err || ""), badUrl.out + badUrl.err);
+} finally {
+  server.kill();
+}
+
+// 页面死循环：命令超时后必须报错退出，不能永久挂起
+const hangFile = join(work, "hang.html");
+writeFileSync(
+  hangFile,
+  '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body><h1>hang</h1><script>while(true){}</script></body></html>'
+);
+const hang = runPath(hangFile, ["--sizes=360", "--timeout=2"], 30000);
+expect("死循环页面超时退出码 2", hang.code === 2, hang.out + hang.err);
+expect("死循环页面报 CDP 超时", /CDP 超时/.test(hang.err || ""), hang.out + hang.err);
 
 rmSync(work, { recursive: true, force: true });
 if (failed) {

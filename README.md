@@ -296,7 +296,7 @@ omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md
 
 Three differences from Codex:
 
-1. **Members have `bash`.** Engineer and QA use it for builds and tests; the designer and PM use it to run the shared design self-check `docs/ui-design-check.mjs` (the designer runs it before delivery, the PM re-runs the same file on review) instead of handing commands back to the lead.
+1. **Members have `bash`.** Engineer and QA use it for builds and tests; the designer and PM use it to run the shared design self-checks `docs/ui-design-check.mjs` and `docs/ui-viewport-check.mjs` (the designer runs them before delivery, the PM, engineer and QA re-run the same files) instead of handing commands back to the lead.
 2. **Nested delegation is off by default** (`task.maxRecursionDepth=1`), matching "only the lead dispatches" without any configuration.
 3. **Subagents do not receive `AGENTS.md`.** The docs are explicit: they get `RULES.md` and `CLAUDE.md`, not `AGENTS.md`. If a project rule must bind the members too, put it in `RULES.md` — that one is passed down.
 
@@ -415,10 +415,20 @@ Before handing over the prototype, the PM runs a **consistency self-check**: sou
 
 Two more hand-offs follow the prototype:
 
-1. **Designer** turns the low-fidelity prototype into a high-fidelity HTML design at `docs/ui-design.html` (default scope: P0 screens + key states + one design-spec page, target ≤ 1,500 lines): full color palette, type scale, spacing, radii and shadows, component states, responsive layouts, accessibility, a single zero-dependency file whose tabs work without JS. Before delivery the designer saves the shared check script as `docs/ui-design-check.mjs`, runs it and writes `docs/ui-design-check.txt` (heading jumps, dangling references, WCAG AA contrast, no-JS tabs, zero external requests)
+1. **Designer** turns the low-fidelity prototype into a high-fidelity HTML design at `docs/ui-design.html` (default scope: P0 screens + key states + one design-spec page, target ≤ 1,500 lines): full color palette, type scale, spacing, radii and shadows, component states, responsive layouts, accessibility, a single zero-dependency file whose tabs work without JS. Before delivery the designer saves two shared check scripts and runs them: `docs/ui-design-check.mjs` → `docs/ui-design-check.txt` (heading jumps, dangling references, WCAG AA contrast, no-JS tabs, zero external requests) and `docs/ui-viewport-check.mjs` → `docs/ui-viewport-check.txt` (horizontal overflow at 320 / 360 / 390 / 768 / 1024 / 1440, header CTA visibility, per-screen headings; drives local Chrome / Edge over CDP, zero npm dependencies)
 2. **PM** reviews it against the PRD and prototype and writes `docs/ui-design-review.md`: `REVIEW: PASS` makes it final; `REVIEW: CHANGES` lists only verifiable blockers (P2 suggestions go in a separate "not blocking this round" table and do not count against rounds), with at most 2 repair rounds. Re-reviews append an incremental verdict to the same file and re-run the same check script. Blockers rooted in the PRD or prototype are tagged `[upstream]`: the lead first has the PM fix the upstream docs and produce one merged change list, then sends the designer to fix everything in one pass. **A design that has not passed review is not final and cannot move on to architecture or code**
 
 The architect maps screens to components and tasks from the final design, the engineer restores visuals and interactions from it, and QA uses it as the acceptance baseline for P0 screens; when the design or prototype conflicts with the PRD, the PRD wins. A UI requirement without the prototype counts as an incomplete PRD, and one without a passed final design is stopped by the design-review gate — the lead sends it back to the owner. Pure front-end apps with two or more screens or routes (login, list, stats) still take the full SOP and get both hand-offs; only single-screen quick-mode work skips the PRD and this rule.
+
+### Testing and context: keep QA from becoming the slowest leg
+
+A session review found QA's two rounds took 91 minutes, 89% of it waiting on the model — each step slows down as the context grows (300k+ steps routinely take 20–60 seconds), while QA rewrote checks the project already covered, deleted its scripts afterwards, and rebuilt everything in round 2 on top of round 1's entire history. The rules now shorten that chain:
+
+- **Engineer runs first**: before delivery, run the project's `check` / `test` scripts and `docs/ui-viewport-check.mjs`, and record commands and results in `docs/impl-notes.md`; responsive overflow no longer waits for QA's first browser measurement
+- **QA reuses before writing**: run the project's own checks once and record them; write independent verification only for uncovered risks (viewport geometry, HTTP boundaries, config mutations, key interactions). Custom scripts live in `docs/qa/`, at most 3 scripts / 15KB per round, and round 2 only diffs them instead of rebuilding the harness
+- **Round 2 runs in a fresh session**: the lead hands over a ≤ 50-line summary (changed files, bug IDs to regress, `docs/qa/` script paths, acceptance items) instead of continuing the round-1 session
+- **Hard budgets**: QA round 1 ≤ 60 steps / ≤ 20 min / ≤ 40 Bash calls, round 2 ≤ 30 steps / ≤ 12 min; when the budget runs out, wrap up with "remaining risks"; at most 6 screenshots per round, viewport-only on changed or suspect screens
+- **Report and doc caps**: `docs/test-report.md` ≤ 200 lines and round 2 only appends ≤ 40 lines of regression notes; PRD ≤ 300 lines, `docs/system_design.md` ≤ 800 lines; lead handoff packs ≤ 120 lines with paths plus section ranges instead of full-text dumps
 
 ### Installed but not taking effect?
 
@@ -472,7 +482,8 @@ bin/
   install.sh       bash renderer
   install.ps1      PowerShell renderer
 tests/
-  ui-design-check/ regression tests for the shared design check (node tests/ui-design-check/run.mjs)
+  ui-design-check/    regression tests for the shared static design check (node tests/ui-design-check/run.mjs)
+  ui-viewport-check/  regression tests for the viewport geometry check (node tests/ui-viewport-check/run.mjs; needs local Chrome / Edge)
 ```
 
 Render rule: **lead = frontmatter + orchestration + roles/lead**, **member = frontmatter + roles/x + collab**. Placeholders like `{{lead.name}}` are substituted at render time.

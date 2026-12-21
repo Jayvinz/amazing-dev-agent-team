@@ -307,7 +307,7 @@ omp --append-system-prompt ~/.omp/agent/amazing-dev-lead.md
 
 三处和 Codex 不一样：
 
-1. **成员有 `bash`**。工程师和 QA 用它构建、跑测试；设计师和产品经理用它跑共享的设计自检脚本 `docs/ui-design-check.mjs`（交付自检与复审复跑同一份），不用把命令交回给主理人代执行。
+1. **成员有 `bash`**。工程师和 QA 用它构建、跑测试；设计师和产品经理用它跑共享的设计自检脚本 `docs/ui-design-check.mjs` 与 `docs/ui-viewport-check.mjs`（交付自检、复审、check 复跑同一份），不用把命令交回给主理人代执行。
 2. **嵌套派生默认关闭**（`task.maxRecursionDepth=1`），「只有主理人能派活」这条不需要额外配置就成立。
 3. **子代理收不到 `AGENTS.md`**。官方文档写得很直白：子代理拿到 `RULES.md` 和 `CLAUDE.md`，不拿 `AGENTS.md`。项目约定要约束成员，就写进 `RULES.md`。
 
@@ -441,10 +441,20 @@ opencode run --agent 乔峰（Lead） "写个贪吃蛇"      # 不是 --agent am
 
 原型之后还有两棒：
 
-1. **设计师**把低保真原型做成高保真 HTML 设计稿 `docs/ui-design.html`（默认范围是 P0 屏 + 关键状态 + 一页设计规范，目标 ≤ 1,500 行）：完整配色、字体层级、间距、圆角阴影、组件状态、响应式、可访问性，单文件零依赖、不靠 JS 切屏。交付前落盘共享自检脚本 `docs/ui-design-check.mjs` 并运行，把输出写到 `docs/ui-design-check.txt`（标题层级、内部引用、对比度 AA、无 JS 切屏、零外部请求一次过）
+1. **设计师**把低保真原型做成高保真 HTML 设计稿 `docs/ui-design.html`（默认范围是 P0 屏 + 关键状态 + 一页设计规范，目标 ≤ 1,500 行）：完整配色、字体层级、间距、圆角阴影、组件状态、响应式、可访问性，单文件零依赖、不靠 JS 切屏。交付前落盘两份共享自检脚本并运行：`docs/ui-design-check.mjs` → `docs/ui-design-check.txt`（标题层级、内部引用、对比度 AA、无 JS 切屏、零外部请求），`docs/ui-viewport-check.mjs` → `docs/ui-viewport-check.txt`（320 / 360 / 390 / 768 / 1024 / 1440 六档横向溢出、页头 CTA 可见性、逐屏标题；借本机 Chrome / Edge CDP，零 npm 依赖）
 2. **产品经理**以 PRD 与原型为基准审核，产出 `docs/ui-design-review.md`：`REVIEW: PASS` 才算终稿；`REVIEW: CHANGES` 只列可验收的阻塞项（P2 建议单列「不阻塞本轮」、不计轮次），返修最多 2 轮。复审只在原 review 末尾追加增量结论、复跑同一份自检脚本。根因在 PRD / 原型自身的阻塞项标 `[上游]`，主理人先让产品经理改齐上游并出合并改动清单，再一次性派设计师返修。**没过审的设计稿不是终稿，不能进入架构和编码**
 
 架构师按终稿设计稿划分页面与组件任务，工程师按终稿还原视觉与交互，QA 把终稿当作 P0 界面的验收基线；设计稿 / 原型与 PRD 冲突时以 PRD 为准。缺原型的 GUI 需求视为 PRD 未完成，缺终稿或审核未通过则卡在设计审核门禁，主理人会打回对应成员。带多个界面或路由的纯前端应用（如登录 + 列表 + 统计）也走标准 SOP，同样有这两棒；只有单屏小页面、小游戏这类快速模式需求不产出 PRD 与设计稿，也不适用这条。
+
+### 测试与上下文：别让 QA 成为最慢的一棒
+
+一次会话复盘发现，QA 两轮占掉 91 分钟、其中 89% 在等模型——单步上下文越大越慢（300k 以上单步常到 20–60 秒），而 QA 自己重写了项目已覆盖的检查、脚本用完即删、第 2 轮又带着第 1 轮全部历史重建。现在的规则把这条链压短：
+
+- **工程师先跑**：交付前跑项目 `check` / `test` 与 `docs/ui-viewport-check.mjs`，命令与结果写进 `docs/impl-notes.md`；响应式溢出这类布局问题不再等 QA 第一次用浏览器量
+- **QA 先复用再独立**：先跑一次项目自带检查并记录；只对未覆盖的风险（视口几何、HTTP 边界、配置突变、关键交互）写独立验证，自定义脚本放 `docs/qa/`，每轮 ≤ 3 个 / ≤ 15KB，第 2 轮只做 diff 更新、不重建整套 harness
+- **第 2 轮回归新开会话**：主理人只给 ≤ 50 行交接摘要（改动文件、需回归的 Bug 编号、`docs/qa/` 脚本路径、验收条目），不续聊第 1 轮会话
+- **预算写死**：QA 第 1 轮 ≤ 60 步 / ≤ 20 分钟 / Bash ≤ 40 次，第 2 轮 ≤ 30 步 / ≤ 12 分钟；预算将尽就收尾写「剩余风险」；截图每轮 ≤ 6 张、只截改动屏 / 疑点屏
+- **报告与文档有上限**：`docs/test-report.md` ≤ 200 行、第 2 轮只在末尾追加 ≤ 40 行回归记录；PRD ≤ 300 行、`docs/system_design.md` ≤ 800 行；主理人交接包 ≤ 120 行，大文档给路径 + 章节 / 行范围，不贴全文
 
 ### 装完不生效？
 
@@ -504,7 +514,8 @@ bin/
   install.sh       bash 渲染器
   install.ps1      PowerShell 渲染器
 tests/
-  ui-design-check/ 设计稿共享检查脚本的回归测试（node tests/ui-design-check/run.mjs）
+  ui-design-check/    设计稿共享静态检查脚本的回归测试（node tests/ui-design-check/run.mjs）
+  ui-viewport-check/  视口几何检查脚本的回归测试（node tests/ui-viewport-check/run.mjs；需要本机 Chrome / Edge）
 ```
 
 渲染规则：**主理人 = frontmatter + orchestration + roles/lead**，**成员 = frontmatter + roles/x + collab**。人名占位符 `{{lead.name}}` 这类在渲染时替换。

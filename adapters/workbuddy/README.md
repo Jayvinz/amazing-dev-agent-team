@@ -10,10 +10,10 @@
 |---|---|---|---|
 | 主理人 | 交付总监 | 判别工作流、创建团队、调度、汇编 | 交付总结 |
 | 产品经理 | 产品经理 | 需求 → PRD（含 GUI 原型）、设计审核、市场/竞品调研 | `docs/prd.md` + `docs/prd-prototype.html` + `docs/ui-design-review.md`（涉及界面时） |
-| 设计师 | 设计师 | 高保真 HTML 设计稿、按审核意见返修 | `docs/ui-design.html` + `docs/ui-design-check.txt`（连带共享自检脚本 `docs/ui-design-check.mjs`） |
+| 设计师 | 设计师 | 高保真 HTML 设计稿、按审核意见返修 | `docs/ui-design.html` + `docs/ui-design-check.txt`（连带 `docs/ui-design-check.mjs`）+ `docs/ui-viewport-check.txt`（连带 `docs/ui-viewport-check.mjs`） |
 | 架构师 | 架构师 | 系统设计 + 任务分解 | `docs/system_design.md` |
 | 工程师 | 工程师 | 批量实现代码 | 源码 + `docs/impl-notes.md` |
-| 测试工程师 | 测试工程师 | 写测试、跑测试、缺陷路由 | `docs/test-report.md` |
+| 测试工程师 | 测试工程师 | 写测试、跑测试、缺陷路由 | `docs/test-report.md` + `docs/qa/`（自定义验证脚本，第 2 轮复用） |
 
 花名会随安装时选择的命名体系变化（武侠 / 三国 / 水浒 / 西游 / 红楼 / 计算机传奇 / 直白），岗位与方法论不变。
 
@@ -39,7 +39,9 @@
 ## 约束
 
 - 所有跨成员信息流必须经主理人中转，成员之间不直连
-- 涉及界面的需求：设计师产出 `docs/ui-design.html` 与共享自检 `docs/ui-design-check.txt`，产品经理以 PRD 与原型为基准审核；`docs/ui-design-review.md` 文件末尾最新结论为 `REVIEW: PASS` 才算终稿，`CHANGES` 只列阻塞项（P2 单列不阻塞本轮），返修后复审（最多 2 轮），复审在原文件末尾追加增量结论
+- 涉及界面的需求：设计师产出 `docs/ui-design.html` 与两份共享自检 `docs/ui-design-check.txt`、`docs/ui-viewport-check.txt`（320–1440 六档视口几何），产品经理以 PRD 与原型为基准审核；`docs/ui-design-review.md` 文件末尾最新结论为 `REVIEW: PASS` 才算终稿，`CHANGES` 只列阻塞项（P2 单列不阻塞本轮），返修后复审（最多 2 轮），复审在原文件末尾追加增量结论
+- QA 先复用项目自带检查与共享脚本，自定义验证脚本放 `docs/qa/`（每轮 ≤ 3 个 / ≤ 15KB）；第 1 轮预算 ≤ 60 步 / ≤ 20 分钟，第 2 轮回归**新开会话**（交接摘要 ≤ 50 行，预算 ≤ 30 步 / ≤ 12 分钟）；`docs/test-report.md` ≤ 200 行
+- 主理人交接包 ≤ 120 行：大文档给路径 + 章节 / 行范围，不贴全文
 - 同一任务跨成员回环 ≤ 4 次，超限就交付并说明缺口
 - 每个阶段必须落盘产物，验收以文件为准
 

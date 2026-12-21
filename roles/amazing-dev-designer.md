@@ -47,18 +47,23 @@
 ## 工作流程
 
 1. 读 PRD 与原型，列出界面清单、状态与需求编号（只列 P0 屏 + 关键状态）
-2. 首次交付时把下面「共享自检脚本」**原样**落盘为 `docs/ui-design-check.mjs`；同一项目已有就复用，不改写、不重写；返修也不动脚本
+2. 首次交付时把下面两份共享脚本**原样**落盘为 `docs/ui-design-check.mjs` 与 `docs/ui-viewport-check.mjs`；同一项目已有就复用，不改写、不重写；返修也不动脚本
 3. 写 `docs/ui-design.html`
-4. 自检：运行 `node docs/ui-design-check.mjs docs/ui-design.html > docs/ui-design-check.txt`，FAIL 清零后再交付（确属误报的在回报里逐条说明）；再用浏览器看 360px 与桌面宽度下的改动屏 / 疑点屏，确认不横向溢出、不破版——只截这些屏，不做「10 页签 × 6 视口」全量截图
-5. 回报：文件路径 + 设计要点（视觉方向、关键取舍）+ 覆盖的界面清单 + `docs/ui-design-check.txt` 的结论行（`RESULT: ...`）+ 待审核点
+4. 自检：运行两份脚本并把输出落盘：
+   - `node docs/ui-design-check.mjs docs/ui-design.html > docs/ui-design-check.txt`（静态项）
+   - `node docs/ui-viewport-check.mjs docs/ui-design.html > docs/ui-viewport-check.txt`（视口几何：320–1440 六档溢出、页头 CTA、逐屏标题）
+
+   两份都 FAIL 清零后再交付（确属误报的在回报里逐条说明）；脚本覆盖不到的视觉效果只用浏览器看改动屏 / 疑点屏，每轮截图 ≤ 6 张，不做「10 页签 × 6 视口」全量截图
+5. 回报：文件路径 + 设计要点（视觉方向、关键取舍）+ 覆盖的界面清单 + 两份自检的结论行（`RESULT: ...`）+ 待审核点
 
 ## 共享自检（交付前必跑）
 
-设计师与产品经理共用同一份脚本：PM 首审 / 复审复跑同一份输出，不各写一次性脚本重算。
+设计师、产品经理、工程师与 QA 共用这两份脚本：PM 首审 / 复审、工程师 check、QA 回归都复跑同一份输出，不各写一次性脚本重算。
 
-- 落盘位置 `docs/ui-design-check.mjs`，输出写 `docs/ui-design-check.txt`（留在 `docs/`，不进 `src/`）
-- 脚本覆盖：零外部请求、无 JS 切屏、标题跳级、重复 id 与内部引用悬空、WCAG AA 对比度（读 `#contrast-pairs`）、响应式基本盘、体量
-- 360px / 桌面溢出与视觉仍由浏览器实渲染确认，只查改动屏与疑点屏
+- 落盘位置：`docs/ui-design-check.mjs`（静态检查）+ `docs/ui-viewport-check.mjs`（视口几何），输出分别写 `docs/ui-design-check.txt`、`docs/ui-viewport-check.txt`（留在 `docs/`，不进 `src/`）
+- `ui-design-check.mjs` 覆盖：零外部请求、无 JS 切屏、标题跳级、重复 id 与内部引用悬空、WCAG AA 对比度（读 `#contrast-pairs`）、响应式基本盘、体量
+- `ui-viewport-check.mjs` 覆盖：320 / 360 / 390 / 768 / 1024 / 1440 六档宽度下的横向溢出（列出溢出元素）、页头 CTA 可见性与裁切、可见标题；radio 页签与锚点屏自动逐屏切换检查。需要 Node 22+ 与本机 Chrome / Edge（找不到时设 `CHROME_PATH` 或传 `--browser=<路径>`）
+- 视觉细节（间距、对齐、层级）仍由浏览器实渲染确认，只查改动屏与疑点屏，每轮截图 ≤ 6 张
 - 脚本只读不改设计稿；有误报就报告 PM，不要自己改脚本或绕开它
 
 ```js
@@ -263,11 +268,367 @@ console.log("RESULT: " + (fails.length ? "FAIL" : "PASS") + " — FAIL " + fails
 process.exit(fails.length ? 1 : 0);
 ```
 
+## 视口几何自检（交付前必跑）
+
+静态脚本查不出「窄屏下横向溢出」这类布局问题，所以交付前还要用浏览器量一遍视口几何。脚本同样由设计师首次交付时原样落盘为 `docs/ui-viewport-check.mjs`，输出写 `docs/ui-viewport-check.txt`：
+
+- 检查 320 / 360 / 390 / 768 / 1024 / 1440 六档宽度下 `scrollWidth <= innerWidth`，FAIL 时列出具体溢出元素（选择器 + 文本 + 坐标）
+- 页头 CTA 可见性与是否被裁切（桌面宽度 ≥ 768 必须有可见 CTA）
+- 可见 h1（默认视图）与可见标题（页签屏）
+- 自动逐屏：`radio + :checked` 页签与锚点 `:target` 屏逐个切换后测量，隐藏屏里的溢出也会被抓到；`--no-screens` 可关闭
+- 需要 Node 22+ 与本机 Chrome / Edge；找不到浏览器时设 `CHROME_PATH` 或传 `--browser=<路径>`；`--sizes=360,1024` 可只查部分宽度。两者都没有就在回报里写明原因，由主理人改用浏览器人工核验，不静默跳过
+- 工程师 check 与 QA 回归跑同一份脚本，不另写浏览器检查
+
+```js
+#!/usr/bin/env node
+// ui-viewport-check.mjs — 设计师 / 产品经理 / 工程师 / QA 共用的视口几何自检。
+// 用法: node docs/ui-viewport-check.mjs <docs/ui-design.html | http://127.0.0.1:PORT/> [--sizes=320,360,390,768,1024,1440] [--browser=<chrome路径>] [--no-screens]
+// 退出码 0 = 无 FAIL；1 = 有 FAIL；2 = 参数 / 浏览器错误。零 npm 依赖，需要 Node 22+ 与本机 Chrome 或 Edge。
+import { existsSync, readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const argv = process.argv.slice(2);
+const flag = (name) => {
+  const hit = argv.find((a) => a === "--" + name || a.startsWith("--" + name + "="));
+  return hit === undefined ? undefined : hit.includes("=") ? hit.slice(hit.indexOf("=") + 1) : "";
+};
+const target = argv.find((a) => !a.startsWith("--"));
+if (!target) {
+  console.error("用法: node docs/ui-viewport-check.mjs <html路径或URL> [--sizes=320,360,390,768,1024,1440] [--browser=<chrome路径>] [--no-screens]");
+  process.exit(2);
+}
+if (typeof WebSocket !== "function") {
+  console.error("FAIL 需要 Node 22+（内置 WebSocket）。当前版本: " + process.version);
+  process.exit(2);
+}
+const isUrl = /^https?:\/\//i.test(target);
+if (!isUrl && !existsSync(resolve(target))) {
+  console.error("FAIL 读不到文件: " + target);
+  process.exit(2);
+}
+const url = isUrl ? target : pathToFileURL(resolve(target)).href;
+const sizes = (flag("sizes") || "320,360,390,768,1024,1440")
+  .split(",")
+  .map((x) => Number(x.trim()))
+  .filter((n) => Number.isFinite(n) && n >= 200 && n <= 4000);
+if (!sizes.length) {
+  console.error("FAIL --sizes 没有有效宽度");
+  process.exit(2);
+}
+const checkScreens = flag("no-screens") === undefined;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleepSync = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+
+const findBrowser = () => {
+  const explicit = flag("browser") || process.env.CHROME_PATH || "";
+  if (explicit) return existsSync(explicit) ? explicit : null;
+  const cands = [];
+  if (process.platform === "win32") {
+    const roots = [process.env["PROGRAMFILES"], process.env["PROGRAMFILES(X86)"], process.env["LOCALAPPDATA"]].filter(Boolean);
+    for (const r of roots) {
+      cands.push(join(r, "Google", "Chrome", "Application", "chrome.exe"));
+      cands.push(join(r, "Microsoft", "Edge", "Application", "msedge.exe"));
+    }
+  } else if (process.platform === "darwin") {
+    cands.push("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome");
+    cands.push("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge");
+    cands.push("/Applications/Chromium.app/Contents/MacOS/Chromium");
+  } else {
+    for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge"]) {
+      const r = spawnSync("which", [name], { encoding: "utf8" });
+      if (r.status === 0 && r.stdout.trim()) cands.push(r.stdout.trim());
+    }
+  }
+  return cands.find((p) => existsSync(p)) || null;
+};
+
+const browserPath = findBrowser();
+if (!browserPath) {
+  console.error("FAIL 找不到 Chrome / Edge。请安装浏览器或设置环境变量 CHROME_PATH（或 --browser=<路径>）。");
+  process.exit(2);
+}
+
+const profileDir = mkdtempSync(join(tmpdir(), "viewport-check-"));
+const child = spawn(
+  browserPath,
+  [
+    "--headless=new",
+    "--remote-debugging-port=0",
+    "--user-data-dir=" + profileDir,
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-gpu",
+    "--disable-extensions",
+    "--hide-scrollbars",
+    "about:blank",
+  ],
+  { stdio: "ignore" }
+);
+let exited = false;
+child.on("exit", () => {
+  exited = true;
+});
+
+const cleanup = () => {
+  try {
+    if (process.platform === "win32" && child.pid) spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+    else child.kill("SIGKILL");
+  } catch {}
+  for (let i = 0; i < 5; i++) {
+    try {
+      rmSync(profileDir, { recursive: true, force: true });
+      break;
+    } catch {
+      sleepSync(80);
+    }
+  }
+};
+
+const fail = (msg) => {
+  console.error("FAIL " + msg);
+  cleanup();
+  process.exit(2);
+};
+
+// 1. 等 Chrome 把调试端口写进 DevToolsActivePort
+let portInfo = null;
+for (let i = 0; i < 120; i++) {
+  const portFile = join(profileDir, "DevToolsActivePort");
+  if (existsSync(portFile)) {
+    const lines = readFileSync(portFile, "utf8").trim().split(/\r?\n/);
+    if (lines.length >= 2 && lines[0]) {
+      portInfo = { port: Number(lines[0]), path: lines[1] };
+      break;
+    }
+  }
+  if (exited) fail("浏览器启动后立刻退出: " + browserPath);
+  await sleep(100);
+}
+if (!portInfo) fail("等待浏览器调试端口超时: " + browserPath);
+
+// 2. 最小 CDP 客户端（浏览器级 WebSocket + flatten session）
+const ws = new WebSocket("ws://127.0.0.1:" + portInfo.port + portInfo.path);
+await new Promise((res, rej) => {
+  ws.addEventListener("open", res, { once: true });
+  ws.addEventListener("error", () => rej(new Error("无法连接浏览器调试端口")), { once: true });
+}).catch((e) => fail(e.message));
+
+let seq = 0;
+const pending = new Map();
+ws.addEventListener("message", (ev) => {
+  let msg;
+  try {
+    msg = JSON.parse(ev.data);
+  } catch {
+    return;
+  }
+  if (msg.id && pending.has(msg.id)) {
+    const p = pending.get(msg.id);
+    pending.delete(msg.id);
+    if (msg.error) p.reject(new Error(msg.error.message || JSON.stringify(msg.error)));
+    else p.resolve(msg.result || {});
+  }
+});
+const send = (method, params = {}, sessionId) =>
+  new Promise((resolve, reject) => {
+    const id = ++seq;
+    pending.set(id, { resolve, reject });
+    ws.send(JSON.stringify(sessionId ? { id, method, params, sessionId } : { id, method, params }));
+  });
+
+let sessionId;
+let evaluate;
+try {
+  const { targetId } = await send("Target.createTarget", { url: "about:blank" });
+  ({ sessionId } = await send("Target.attachToTarget", { targetId, flatten: true }));
+  await send("Page.enable", {}, sessionId);
+  await send("Runtime.enable", {}, sessionId);
+  evaluate = async (expression) => {
+    const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId);
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text || "evaluate 失败");
+    return r.result ? r.result.value : undefined;
+  };
+} catch (e) {
+  fail("CDP 初始化失败: " + e.message);
+}
+
+// 3. 页面内测量函数（在浏览器上下文里执行）
+const measureFn = `
+function measure() {
+  const iw = window.innerWidth;
+  const doc = document.documentElement;
+  const body = document.body;
+  const scrollWidth = Math.max(doc ? doc.scrollWidth : 0, body ? body.scrollWidth : 0);
+  const sel = (el) => {
+    let s = el.tagName.toLowerCase();
+    if (el.id) s += "#" + el.id;
+    else if (typeof el.className === "string" && el.className.trim()) s += "." + el.className.trim().split(/\\s+/).slice(0, 2).join(".");
+    return s;
+  };
+  const text = (el) => (el.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 20);
+  const visible = (el) => {
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse" || Number(cs.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const clippedByAncestor = (el) => {
+    for (let p = el.parentElement; p && p !== body && p !== doc; p = p.parentElement) {
+      const cs = getComputedStyle(p);
+      if (/(hidden|auto|scroll|clip)/.test(cs.overflowX)) return true;
+    }
+    return false;
+  };
+  const overflow = [];
+  if (scrollWidth > iw + 1) {
+    const nodes = document.querySelectorAll("body *");
+    for (let i = 0; i < nodes.length && i < 6000; i++) {
+      const el = nodes[i];
+      if (!visible(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.right > iw + 1 || r.left < -1) {
+        if (clippedByAncestor(el)) continue;
+        overflow.push({ sel: sel(el), text: text(el), right: Math.round(r.right), left: Math.round(r.left) });
+      }
+    }
+    overflow.sort((a, b) => Math.max(b.right - iw, -b.left) - Math.max(a.right - iw, -a.left));
+  }
+  const ctaSeen = new Map();
+  for (const el of document.querySelectorAll('header a, header button, [role="banner"] a, [role="banner"] button, [role="banner"] [role="button"]')) {
+    if (!ctaSeen.has(el)) ctaSeen.set(el, { text: text(el), visible: visible(el), right: 0, left: 0 });
+    const rec = ctaSeen.get(el);
+    const r = el.getBoundingClientRect();
+    rec.right = Math.round(r.right);
+    rec.left = Math.round(r.left);
+  }
+  const ctas = [...ctaSeen.values()];
+  const h1Visible = [...document.querySelectorAll("h1")].filter(visible).length;
+  const headingVisible = [...document.querySelectorAll("h1, h2, h3")].filter(visible).length;
+  return { iw, scrollWidth, overflow: overflow.slice(0, 3), ctas, h1Visible, headingVisible };
+}
+`;
+
+const screensFn = `
+function discoverScreens() {
+  const out = [];
+  const radios = [...document.querySelectorAll('input[type="radio"]')];
+  if (radios.length > 0 && radios.length <= 30) {
+    for (const r of radios) {
+      if (!r.id) continue;
+      const label = document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(r.id) : r.id) + '"]');
+      if (!label) continue;
+      out.push({ type: "radio", id: r.id, name: (label.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 20) || r.id });
+    }
+  }
+  const seen = new Set(out.map((s) => s.id));
+  for (const a of document.querySelectorAll('a[href^="#"]')) {
+    const id = decodeURIComponent(a.getAttribute("href").slice(1));
+    if (!id || seen.has(id) || out.length >= 40) continue;
+    if (!document.getElementById(id)) continue;
+    seen.add(id);
+    out.push({ type: "hash", id, name: (a.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 20) || id });
+  }
+  return out;
+}
+`;
+
+const fails = [];
+const infos = [];
+
+const waitReady = async () => {
+  for (let i = 0; i < 100; i++) {
+    try {
+      const state = await evaluate("document.readyState");
+      if (state === "complete") return true;
+    } catch {}
+    await sleep(80);
+  }
+  return false;
+};
+
+const checkAt = async (width, screenLabel) => {
+  const m = await evaluate("(() => {" + measureFn + " return measure(); })()");
+  const tag = width + "px" + (screenLabel ? " 屏「" + screenLabel + "」" : "");
+  if (m.scrollWidth > m.iw + 1) {
+    const who = m.overflow.length
+      ? "；溢出元素: " + m.overflow.map((o) => o.sel + (o.text ? ' "' + o.text + '"' : "") + " right=" + o.right + (o.left < 0 ? " left=" + o.left : "")).join(" / ")
+      : "";
+    fails.push(tag + " 横向溢出: scrollWidth " + m.scrollWidth + " > innerWidth " + m.iw + who);
+  }
+  if (!screenLabel && !m.h1Visible) fails.push(tag + " 缺少可见 h1");
+  if (screenLabel && !m.headingVisible) fails.push(tag + " 缺少可见标题（h1–h3）");
+  if (m.ctas.length) {
+    const shown = m.ctas.filter((c) => c.visible);
+    if (width >= 768 && !shown.length) fails.push(tag + " 页头 CTA 不可见（桌面宽度）");
+    for (const c of shown) {
+      if (c.left < -1 || c.right > m.iw + 1) {
+        fails.push(tag + " 页头 CTA 被裁切: 「" + (c.text || "?") + "」 left=" + c.left + " right=" + c.right + " / innerWidth=" + m.iw);
+      }
+    }
+  }
+};
+
+try {
+  await send("Emulation.setDeviceMetricsOverride", { width: sizes[0], height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
+  const nav = await send("Page.navigate", { url }, sessionId);
+  if (nav.errorText) fail("页面打不开: " + target + "（" + nav.errorText + "）");
+  if (!(await waitReady())) fail("页面加载超时: " + target);
+  await sleep(150);
+
+  const screens = checkScreens ? await evaluate("(() => {" + screensFn + " return discoverScreens(); })()") : [];
+  const initialHash = await evaluate("location.hash");
+  const initialRadios = await evaluate("(() => [...document.querySelectorAll('input[type=radio]')].map(r => r.checked))()");
+
+  for (const width of sizes) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false }, sessionId);
+    await evaluate("window.scrollTo(0, 0)");
+    await sleep(60);
+    const before = fails.length;
+    await checkAt(width, "");
+    if (screens.length) {
+      for (let i = 0; i < screens.length; i++) {
+        const s = screens[i];
+        if (s.type === "radio") {
+          const already = await evaluate("(() => { const r = document.getElementById(" + JSON.stringify(s.id) + "); return !!(r && r.checked); })()");
+          if (already) continue;
+          await evaluate(
+            "(() => { const r = document.getElementById(" + JSON.stringify(s.id) + "); if (r) { r.checked = true; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); } })()"
+          );
+        } else {
+          if (initialHash === "#" + s.id) continue;
+          await evaluate("location.hash = " + JSON.stringify(s.id));
+        }
+        await sleep(40);
+        await checkAt(width, s.name);
+      }
+      await evaluate("(() => { const vals = " + JSON.stringify(initialRadios) + "; const rs = [...document.querySelectorAll('input[type=radio]')]; rs.forEach((r, i) => { if (r.checked !== vals[i]) { r.checked = vals[i]; r.dispatchEvent(new Event('change', { bubbles: true })); } }); if (location.hash !== " + JSON.stringify(initialHash) + ") { location.hash = " + JSON.stringify(initialHash) + "; } })()");
+      await sleep(40);
+    }
+    if (fails.length === before) infos.push(width + "px 通过" + (screens.length ? "（含 " + screens.length + " 个页签屏）" : ""));
+  }
+} catch (e) {
+  fail("检查过程出错: " + e.message);
+}
+
+console.log("ui-viewport-check  " + target + "  [" + sizes.join(",") + "]");
+for (const x of fails) console.log("[FAIL] " + x);
+for (const x of infos) console.log("[INFO] " + x);
+console.log("RESULT: " + (fails.length ? "FAIL" : "PASS") + " — FAIL " + fails.length + " / 视口 " + sizes.length + " 档" + (checkScreens ? " × 页签屏逐屏" : ""));
+try {
+  ws.close();
+} catch {}
+cleanup();
+process.exit(fails.length ? 1 : 0);
+```
+
 ## 审核与返修
 
 产品经理以 `docs/prd.md` 与 `docs/prd-prototype.html` 为基准审核你的设计稿，审核记录在 `docs/ui-design-review.md`：
 
-- `REVIEW: CHANGES`：只修**阻塞项**（`B-x`）；P2 建议（「不阻塞本轮」）可改可不改。更新 `docs/ui-design.html` 后重跑脚本刷新 `docs/ui-design-check.txt`，只对改动屏补截图；回报逐条对应 `B-x`：已修 / 有异议 + 依据；不要只改一半，也不要推翻已通过的部分。
+- `REVIEW: CHANGES`：只修**阻塞项**（`B-x`）；P2 建议（「不阻塞本轮」）可改可不改。更新 `docs/ui-design.html` 后重跑两份脚本刷新 `docs/ui-design-check.txt` 与 `docs/ui-viewport-check.txt`，只对改动屏补截图（≤ 6 张）；回报逐条对应 `B-x`：已修 / 有异议 + 依据；不要只改一半，也不要推翻已通过的部分。
 - `REVIEW: PASS`：设计稿才是终稿，才能进入架构与编码。
 - 认为某条意见与 PRD / 原型冲突：写出依据交主理人裁决，不要自行忽略。
 - 返修最多 2 轮（只计阻塞项）；第 2 轮仍不通过时，把未解决项写清楚交主理人处理。

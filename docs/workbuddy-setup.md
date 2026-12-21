@@ -128,9 +128,18 @@ grep '\[CustomExpertRepo\].*done' ~/.workbuddy/logs/daemon.log | tail -1
 
 - **标准 SOP**（多模块 / 跨端 / 前后端联动）：主理人先判工作流，再问你运行模式与完成档位（`L1 能跑` / `L2 可交付` / `L3 可上线`），然后依次派产品经理（涉及界面时再派设计师出高保真设计稿、产品经理审核到 `REVIEW: PASS`）、架构师、工程师、QA。
 - **快速模式**（单页、小工具）：不强制问模式，直接派工程师 + QA。
-- 每个成员干完都会落盘：`docs/prd.md`、`docs/system_design.md`、`docs/impl-notes.md`、`docs/test-report.md`（涉及界面的需求另有 `docs/prd-prototype.html`、`docs/ui-design.html`、`docs/ui-design-check.txt`（连带共享脚本 `docs/ui-design-check.mjs`）与 `docs/ui-design-review.md`），编排状态在 `docs/team/<项目>/tasks.md`。
+- 每个成员干完都会落盘：`docs/prd.md`、`docs/system_design.md`、`docs/impl-notes.md`、`docs/test-report.md`（QA 的自定义验证脚本在 `docs/qa/`，第 2 轮复用），涉及界面的需求另有 `docs/prd-prototype.html`、`docs/ui-design.html`、`docs/ui-design-check.txt`（连带 `docs/ui-design-check.mjs`）、`docs/ui-viewport-check.txt`（连带 `docs/ui-viewport-check.mjs`）与 `docs/ui-design-review.md`，编排状态在 `docs/team/<项目>/tasks.md`。
 
 **验收看文件，不看它说了什么。** 说「已完成」但 `docs/` 是空的，就是没完成。
+
+### 省上下文的几个开关
+
+上下文越长，每一步模型往返越慢（实测 300k 以上单步常到 20–60 秒）。会话起步的固定开销里，MCP / 工具清单 / 技能占了大头，跑纯前端或静态站时：
+
+- 在连接器与技能面板里关掉与当前任务无关的连接器和技能，新会话起步能少几万 tokens
+- 把大范围读取交给子代理（子代理起步只有约 3 万 tokens），主会话只收摘要
+- 机械验证步骤（批量截图、跑检查）可以换更快的模型或更低的推理档
+- 角色侧已内置约束：主理人交接包 ≤ 120 行、QA 第 2 轮新开会话、验证脚本落 `docs/qa/` 复用、报告 ≤ 200 行
 
 ### 十分钟最小验证
 

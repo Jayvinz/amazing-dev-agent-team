@@ -9,10 +9,12 @@ import { spawnSync } from "node:child_process";
 const here = dirname(fileURLToPath(import.meta.url));
 const roleFile = join(here, "..", "..", "roles", "amazing-dev-designer.md");
 const md = readFileSync(roleFile, "utf8");
-const start = md.indexOf("```js\n");
-const end = md.indexOf("\n```", start);
+const marker = "// ui-design-check.mjs —";
+const at = md.indexOf(marker);
+const start = at < 0 ? -1 : md.lastIndexOf("```js\n", at);
+const end = at < 0 ? -1 : md.indexOf("\n```", at);
 if (start < 0 || end < 0) {
-  console.error("FAIL: 找不到 roles/amazing-dev-designer.md 里的 ```js 检查脚本块");
+  console.error("FAIL: 找不到 roles/amazing-dev-designer.md 里的 ui-design-check 脚本块");
   process.exit(1);
 }
 const work = mkdtempSync(join(tmpdir(), "ui-design-check-"));

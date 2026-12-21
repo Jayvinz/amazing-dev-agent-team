@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font-family:system-ui,sans-serif}
+main{padding:16px}
+.stage>section{display:none}
+.stage>section:target{display:block}
+.stage>section:first-child{display:block}
+.stage>section:target~section:first-child{display:none}
+nav a{display:inline-block;padding:8px}
+@media (max-width:600px){main{padding:12px}}
+</style></head>
+<body>
+<nav><a href="#a">A 屏</a><a href="#b">B 屏</a></nav>
+<main class="stage">
+<section id="a"><h1>A 屏</h1><p>ok</p></section>
+<section id="b"><h1>B 屏</h1><div style="width:520px">窄屏溢出</div></section>
+</main>
+</body></html>

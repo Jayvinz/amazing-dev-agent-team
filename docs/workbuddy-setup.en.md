@@ -128,9 +128,18 @@ Three habits decide whether the first run goes well:
 
 - **Standard SOP** (multi-module / cross-platform / front-end plus back-end): the lead classifies the workflow, asks for the run mode and completion level (`L1 runs` / `L2 deliverable` / `L3 shippable`), then dispatches PM (for UI work: the designer produces the high-fidelity design, PM reviews it to `REVIEW: PASS`), architect, engineer and QA in order.
 - **Quick mode** (single page, small tool): no mandatory mode question; engineer plus QA directly.
-- Every member writes to disk: `docs/prd.md`, `docs/system_design.md`, `docs/impl-notes.md`, `docs/test-report.md` (UI work also gets `docs/prd-prototype.html`, `docs/ui-design.html`, `docs/ui-design-check.txt` backed by the shared `docs/ui-design-check.mjs`, and `docs/ui-design-review.md`), with orchestration state in `docs/team/<project>/tasks.md`.
+- Every member writes to disk: `docs/prd.md`, `docs/system_design.md`, `docs/impl-notes.md`, `docs/test-report.md` (QA's custom verification scripts live in `docs/qa/` and are reused on round 2); UI work also gets `docs/prd-prototype.html`, `docs/ui-design.html`, `docs/ui-design-check.txt` backed by the shared `docs/ui-design-check.mjs`, `docs/ui-viewport-check.txt` backed by the shared `docs/ui-viewport-check.mjs`, and `docs/ui-design-review.md`; orchestration state lives in `docs/team/<project>/tasks.md`.
 
 **Judge by the files, not by what it says.** "Done" with an empty `docs/` is not done.
+
+### Knobs that save context
+
+The longer the context, the slower every model round-trip gets (300k+ steps routinely take 20–60 seconds). Most of a session's fixed startup cost is MCP servers, tool definitions and skills, so for plain front-end or static-site work:
+
+- Switch off connectors and skills unrelated to the task; a fresh session starts tens of thousands of tokens lighter
+- Delegate broad reading to subagents (they start at roughly 30k tokens) and keep only summaries in the main session
+- Mechanical verification (batch screenshots, running checks) can use a faster model or lower reasoning effort
+- The roles already carry the limits: handoff packs ≤ 120 lines, QA round 2 in a fresh session, verification scripts kept in `docs/qa/` and reused, report ≤ 200 lines
 
 ### A ten-minute smoke test
 

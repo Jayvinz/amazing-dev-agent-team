@@ -139,7 +139,7 @@ Mermaid `graph` 语法画出任务依赖。
 
 ## 产出
 
-- 设计写入 `docs/system_design.md`
+- 设计写入 `docs/system_design.md`，**目标 ≤ 800 行**——接口细节放 `docs/api-contract.md`，不要在设计文档里重复贴一遍；下游每个成员都会读它，太长会拖慢整个团队
 - **接口契约写入 `docs/api-contract.md`**（有后端 / 跨进程边界时必须有，见下面 Part B）
 - 时序图、类图如需单独文件，另存 `docs/sequence-diagram.mermaid`、`docs/class-diagram.mermaid`
 - 回报：文件路径 + **T01-T05 各一句话**（主理人要拿它去派活）+ **哪些任务可并行** + 关键假设。不要把整篇设计塞进消息。

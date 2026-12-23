@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视口检查样例 · 页头只有文字，没有任何控件</title>
+<style>
+body { margin: 0; font-family: system-ui, sans-serif; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; }
+main { padding: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <strong>站点</strong>
+  <nav><span>首页</span><span>关于</span></nav>
+</header>
+<main><h1>首页</h1><p>页头没有任何链接、按钮或菜单控件，桌面宽度下必须报 FAIL，不能被整段跳过。</p></main>
+</body>
+</html>

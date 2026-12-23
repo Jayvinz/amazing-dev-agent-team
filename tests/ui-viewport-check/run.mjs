@@ -91,6 +91,17 @@ const noCta = run("no-cta.html", ["--sizes=768"]);
 expect("no-cta.html 768 退出码 1", noCta.code === 1, noCta.out + noCta.err);
 expect("no-cta 报页头没有可见的 CTA 或菜单控件", noCta.out.includes("页头没有可见的 CTA 或菜单控件"), noCta.out);
 
+const bareHeader = run("no-header-controls.html", ["--sizes=768,1024,1440"]);
+expect("no-header-controls.html 退出码 1", bareHeader.code === 1, bareHeader.out + bareHeader.err);
+expect("无控件页头 1024 报 CTA 不可见", bareHeader.out.includes("1024px 页头 CTA 不可见"), bareHeader.out);
+expect("无控件页头 1440 报 CTA 不可见", bareHeader.out.includes("1440px 页头 CTA 不可见"), bareHeader.out);
+expect("无控件页头 768 报无 CTA 或菜单控件", bareHeader.out.includes("768px 页头没有可见的 CTA 或菜单控件"), bareHeader.out);
+
+const badAnchor = run("bad-anchor.html", ["--sizes=360,1024"]);
+expect("bad-anchor.html 不因非法百分号编码崩溃（退出码 0）", badAnchor.code === 0, badAnchor.out + badAnchor.err);
+expect("bad-anchor.html RESULT: PASS", badAnchor.out.includes("RESULT: PASS"), badAnchor.out);
+expect("bad-anchor 仍发现合法锚点屏", badAnchor.out.includes("含 1 个页签屏"), badAnchor.out);
+
 const manyRadios = join(work, "many-radios.html");
 writeFileSync(
   manyRadios,

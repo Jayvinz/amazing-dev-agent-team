@@ -161,10 +161,34 @@ const parseColor = (input) => {
   }
   m = s.match(/^rgba?\(([^)]+)\)$/);
   if (m) {
-    const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
-    if (p.length >= 3 && p.slice(0, 3).every((n) => Number.isFinite(n))) {
-      return { r: p[0], g: p[1], b: p[2], a: p.length >= 4 ? (p[3] <= 1 ? p[3] : p[3] / 255) : 1 };
+    const toks = m[1].split(/[\s,/]+/).filter(Boolean);
+    if (toks.length < 3 || toks.length > 4) return null;
+    // CSS allows percentages for the channels (0%–100% = 0–255) and for alpha
+    // (50% = 0.5). Number("50%") is NaN, which used to slip through the
+    // `NaN < 4.5 === false` gate and mark unreadable colours as passing.
+    const channel = (t) => {
+      if (t.endsWith("%")) {
+        const n = Number(t.slice(0, -1));
+        return Number.isFinite(n) ? (n * 255) / 100 : NaN;
+      }
+      return Number(t);
+    };
+    const rgb = toks.slice(0, 3).map(channel);
+    if (!rgb.every((n) => Number.isFinite(n) && n >= 0 && n <= 255)) return null;
+    let a = 1;
+    if (toks.length === 4) {
+      const t = toks[3];
+      if (t.endsWith("%")) {
+        const n = Number(t.slice(0, -1));
+        if (!Number.isFinite(n)) return null;
+        a = n / 100;
+      } else {
+        const n = Number(t);
+        if (!Number.isFinite(n)) return null;
+        a = n <= 1 ? n : n / 255;
+      }
     }
+    return { r: rgb[0], g: rgb[1], b: rgb[2], a };
   }
   return null;
 };
@@ -531,7 +555,8 @@ function measure() {
   }
   const h1Visible = [...document.querySelectorAll("h1")].filter(visible).length;
   const headingVisible = [...document.querySelectorAll("h1, h2, h3")].filter(visible).length;
-  return { iw, scrollWidth, overflow: overflow.slice(0, 3), ctas, headerControlsVisible, h1Visible, headingVisible };
+  const hasHeader = !!document.querySelector('header, [role="banner"]');
+  return { iw, scrollWidth, overflow: overflow.slice(0, 3), ctas, hasHeader, headerControlsVisible, h1Visible, headingVisible };
 }
 `;
 
@@ -551,7 +576,8 @@ function discoverScreens() {
   }
   const seen = new Set(out.map((s) => s.id).filter(Boolean));
   for (const a of document.querySelectorAll('a[href^="#"]')) {
-    const id = decodeURIComponent(a.getAttribute("href").slice(1));
+    let id;
+    try { id = decodeURIComponent(a.getAttribute("href").slice(1)); } catch { continue; }
     if (!id || seen.has(id) || out.length >= 60) continue;
     if (!document.getElementById(id)) continue;
     seen.add(id);
@@ -588,14 +614,16 @@ const checkAt = async (width, screenLabel) => {
   }
   if (!screenLabel && !m.h1Visible) fails.push(tag + " 缺少可见 h1");
   if (screenLabel && !m.headingVisible) fails.push(tag + " 缺少可见标题（h1–h3）");
-  if (m.ctas.length) {
-    const shown = m.ctas.filter((c) => c.visible);
+  // Gate on the header existing, not on ctas.length: a header with no links or
+  // buttons at all must fail, not silently skip the whole check.
+  const shown = m.ctas.filter((c) => c.visible);
+  if (m.hasHeader) {
     if (width >= 1024 && !shown.length) fails.push(tag + " 页头 CTA 不可见（桌面宽度 ≥ 1024）");
     else if (width >= 768 && !shown.length && !m.headerControlsVisible) fails.push(tag + " 页头没有可见的 CTA 或菜单控件（" + width + "px）");
-    for (const c of shown) {
-      if (c.left < -1 || c.right > m.iw + 1) {
-        fails.push(tag + " 页头 CTA 被裁切: 「" + (c.text || "?") + "」 left=" + c.left + " right=" + c.right + " / innerWidth=" + m.iw);
-      }
+  }
+  for (const c of shown) {
+    if (c.left < -1 || c.right > m.iw + 1) {
+      fails.push(tag + " 页头 CTA 被裁切: 「" + (c.text || "?") + "」 left=" + c.left + " right=" + c.right + " / innerWidth=" + m.iw);
     }
   }
 };

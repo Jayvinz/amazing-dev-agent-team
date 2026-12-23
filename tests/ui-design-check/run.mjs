@@ -39,7 +39,7 @@ const expect = (name, cond, detail) => {
 const good = run("good.html");
 expect("good.html 退出码 0", good.code === 0, good.out + good.err);
 expect("good.html RESULT: PASS", good.out.includes("RESULT: PASS"), good.out);
-expect("good.html 4 组对比度全部核验（含半透明前景合成）", good.out.includes("对照表 4 组"), good.out);
+expect("good.html 5 组对比度全部核验（含半透明前景合成与百分比 alpha）", good.out.includes("对照表 5 组"), good.out);
 expect("good.html data-id 不误报重复 id", !good.out.includes("重复 id"), good.out);
 
 const nopairs = run("nopairs.html");
@@ -57,12 +57,15 @@ const want = [
   ["悬空 href", "href → missing"],
   ["悬空 label for", "for → nope"],
   ["半透明前景按合成后 3.98 判不达标", "对比度不足 3.98 < 4.5"],
+  ["rgba 百分比 alpha 按 0.5 合成后 3.98 判不达标", "对比度不足 3.98 < 4.5: 百分比 alpha"],
+  ["现代语法 rgb(0 0 0 / 30%) 按 2.11 判不达标", "对比度不足 2.11 < 4.5: 现代语法百分比 alpha"],
   ["large 写成字符串不放松到 3.0", "对比度不足 3.03 < 4.5"],
   ["无法解析颜色记 FAIL", "对比度: 无法解析颜色"],
   ["半透明背景记 FAIL", "对比度: 背景色半透明"],
   ["RESULT: FAIL", "RESULT: FAIL"],
 ];
 for (const [name, needle] of want) expect("bad.html " + name, bad.out.includes(needle), bad.out);
+expect("bad.html 百分比颜色不再输出 NaN", !bad.out.includes("NaN"), bad.out);
 
 rmSync(work, { recursive: true, force: true });
 if (failed) {

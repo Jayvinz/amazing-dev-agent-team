@@ -80,38 +80,13 @@ function Get-Field([string]$file, [string]$role, [string]$field) {
   return ''
 }
 
-$map = @(
-  @{ k='{{lead.name}}';        v=(Get-Field $PersonaFile 'lead' 'name') },
-  @{ k='{{lead.profession}}';  v=(Get-Field $PersonaFile 'lead' 'profession') },
-  @{ k='{{pm.name}}';          v=(Get-Field $PersonaFile 'pm' 'name') },
-  @{ k='{{pm.profession}}';    v=(Get-Field $PersonaFile 'pm' 'profession') },
-  @{ k='{{designer.name}}';    v=(Get-Field $PersonaFile 'designer' 'name') },
-  @{ k='{{designer.profession}}'; v=(Get-Field $PersonaFile 'designer' 'profession') },
-  @{ k='{{architect.name}}';   v=(Get-Field $PersonaFile 'architect' 'name') },
-  @{ k='{{architect.profession}}'; v=(Get-Field $PersonaFile 'architect' 'profession') },
-  @{ k='{{engineer.name}}';    v=(Get-Field $PersonaFile 'engineer' 'name') },
-  @{ k='{{engineer.profession}}'; v=(Get-Field $PersonaFile 'engineer' 'profession') },
-  @{ k='{{qa.name}}';          v=(Get-Field $PersonaFile 'qa' 'name') },
-  @{ k='{{qa.profession}}';    v=(Get-Field $PersonaFile 'qa' 'profession') },
-  @{ k='{{lead.catchphrase}}';     v=(Get-Field $PersonaFile 'lead' 'catchphrase') },
-  @{ k='{{pm.catchphrase}}';       v=(Get-Field $PersonaFile 'pm' 'catchphrase') },
-  @{ k='{{designer.catchphrase}}'; v=(Get-Field $PersonaFile 'designer' 'catchphrase') },
-  @{ k='{{architect.catchphrase}}'; v=(Get-Field $PersonaFile 'architect' 'catchphrase') },
-  @{ k='{{engineer.catchphrase}}'; v=(Get-Field $PersonaFile 'engineer' 'catchphrase') },
-  @{ k='{{qa.catchphrase}}';       v=(Get-Field $PersonaFile 'qa' 'catchphrase') },
-  @{ k='{{lead.name_en}}';          v=(Get-Field $PersonaFile 'lead' 'name_en') },
-  @{ k='{{lead.profession_en}}';    v=(Get-Field $PersonaFile 'lead' 'profession_en') },
-  @{ k='{{pm.name_en}}';            v=(Get-Field $PersonaFile 'pm' 'name_en') },
-  @{ k='{{pm.profession_en}}';      v=(Get-Field $PersonaFile 'pm' 'profession_en') },
-  @{ k='{{designer.name_en}}';      v=(Get-Field $PersonaFile 'designer' 'name_en') },
-  @{ k='{{designer.profession_en}}'; v=(Get-Field $PersonaFile 'designer' 'profession_en') },
-  @{ k='{{architect.name_en}}';     v=(Get-Field $PersonaFile 'architect' 'name_en') },
-  @{ k='{{architect.profession_en}}'; v=(Get-Field $PersonaFile 'architect' 'profession_en') },
-  @{ k='{{engineer.name_en}}';      v=(Get-Field $PersonaFile 'engineer' 'name_en') },
-  @{ k='{{engineer.profession_en}}'; v=(Get-Field $PersonaFile 'engineer' 'profession_en') },
-  @{ k='{{qa.name_en}}';            v=(Get-Field $PersonaFile 'qa' 'name_en') },
-  @{ k='{{qa.profession_en}}';      v=(Get-Field $PersonaFile 'qa' 'profession_en') }
-)
+$RoleKeys = @('lead','pm','designer','architect','engineer','qa')
+$map = @()
+foreach ($r in $RoleKeys) {
+  foreach ($f in 'name','profession','name_en','profession_en','catchphrase') {
+    $map += @{ k = '{{' + $r + '.' + $f + '}}'; v = (Get-Field $PersonaFile $r $f) }
+  }
+}
 
 # WorkBuddy resolves the assistant identity along two paths that disagree:
 #   conversation header (snapshot):  name = profession ?? displayName   -> one label
@@ -155,7 +130,7 @@ if (-not ($map | Where-Object { $_.k -eq '{{lead.name}}' }).v) {
   throw "persona $Persona is missing members.lead.name"
 }
 
-foreach ($role in 'lead','pm','designer','architect','engineer','qa') {
+foreach ($role in $RoleKeys) {
   $key = '{{' + $role + '.catchphrase}}'
   $val = ($map | Where-Object { $_.k -eq $key }).v
   if (-not $val) { throw "persona $Persona is missing members.$role.catchphrase" }
@@ -184,11 +159,10 @@ function Get-MetaValue([string]$file, [string]$key) {
 
 function Get-LeadDir([string]$outdir) {
   # Platforms with LEAD_ROOT (codex, omp) keep the lead one level above their
-  # agents directory. In a multi-platform preview each platform already has its
-  # own subdirectory, and the lead must stay inside it - otherwise both
-  # LEAD_ROOT platforms resolve to the same parent and the second silently
-  # overwrites the first one's rules.
-  if ($Dir -and $script:targets.Count -gt 1) { return $outdir }
+  # agents directory in the platform's normal layout. With an explicit -Dir the
+  # user owns the directory: everything stays inside it, so a preview never
+  # writes outside the target and two previews cannot overwrite each other.
+  if ($Dir) { return $outdir }
   return (Split-Path -Parent $outdir)
 }
 
@@ -219,9 +193,12 @@ function Test-PlatformAvailable([string]$p) {
   if ($Scope -eq 'project') {
     # A platform without PROJECT_REL (WorkBuddy) has no project-level target.
     # Reporting it available would make Resolve-Target throw and abort the whole
-    # "-p all -s project" run instead of simply skipping it.
+    # "-p all -s project" run instead of simply skipping it. Even with a
+    # PROJECT_REL, "all" only targets platforms whose directory already exists
+    # in the project, so it never scatters platform folders into an empty repo.
     $rel = Get-MetaValue (Join-Path $RepoRoot "adapters/$p/meta.env") 'PROJECT_REL'
-    return [bool]$rel
+    if (-not $rel) { return $false }
+    return (Test-Path -PathType Container (Join-Path (Get-Location).Path $rel))
   }
   switch ($p) {
     'codebuddy' { return (Test-Path (Join-Path $env:USERPROFILE '.codebuddy')) }
@@ -281,33 +258,65 @@ function Register-WorkBuddyMarketplace {
 
   $raw = [IO.File]::ReadAllText($mf)
   if ($raw -match '"amazing-dev-team"') { Write-Say '  marketplace: already registered'; return }
-  Copy-Item $mf "$mf.bak.$(Get-Date -Format yyyyMMddHHmmss)"
 
-  # An empty plugins array must not get a trailing comma after the new entry.
-  $isEmpty = $true
-  try {
-    $parsed = $raw | ConvertFrom-Json
-    if ($parsed.plugins -and @($parsed.plugins).Count -gt 0) { $isEmpty = $false }
-  } catch { $isEmpty = $false }
-  $lastLine = if ($isEmpty) { '    }' } else { '    },' }
-
-  $entry = @(
+  $entryJson = '{"name": "amazing-dev-team", "source": "./plugins/amazing-dev-team", "description": "' + $desc + '"}'
+  $entryLines = @(
     '    {',
     '      "name": "amazing-dev-team",',
     '      "source": "./plugins/amazing-dev-team",',
     "      `"description`": `"$desc`"",
-    $lastLine
+    '    }'
   )
-  $out = New-Object System.Text.StringBuilder
-  $done = $false
-  foreach ($line in ($raw -split "`r?`n")) {
-    [void]$out.AppendLine($line)
-    if (-not $done -and $line -match '"plugins"\s*:\s*\[') {
-      foreach ($e in $entry) { [void]$out.AppendLine($e) }
-      $done = $true
+
+  # A single-line array such as `"plugins": []` must be spliced between its
+  # brackets; appending a block after the line would put the entry outside the
+  # array and leave invalid JSON behind.
+  $inline = [regex]::Match($raw, '"plugins"\s*:\s*\[([^\]\r\n]*)\]')
+  if ($inline.Success) {
+    $inner = $inline.Groups[1].Value.Trim()
+    if ($inner -eq '') { $newInner = $entryJson }
+    elseif ($inner.EndsWith(',')) { $newInner = $inner + ' ' + $entryJson }
+    else { $newInner = $inner + ', ' + $entryJson }
+    $g = $inline.Groups[1]
+    $result = $raw.Substring(0, $g.Index) + $newInner + $raw.Substring($g.Index + $g.Length)
+  } else {
+    # Multi-line array: append an entry before the closing bracket, with a
+    # trailing comma only when the array already holds something.
+    $isEmpty = $true
+    try {
+      $parsed = $raw | ConvertFrom-Json
+      if ($parsed.plugins -and @($parsed.plugins).Count -gt 0) { $isEmpty = $false }
+    } catch { $isEmpty = $false }
+    $nl = if ($raw -match "`r`n") { "`r`n" } else { "`n" }
+    $out = New-Object System.Collections.Generic.List[string]
+    $done = $false
+    foreach ($line in ($raw -split "`r?`n")) {
+      if (-not $done -and $line -match '"plugins"\s*:\s*\[') {
+        $out.Add($line)
+        for ($i = 0; $i -lt $entryLines.Count; $i++) {
+          $e = $entryLines[$i]
+          if ($i -eq ($entryLines.Count - 1) -and -not $isEmpty) { $e = $e + ',' }
+          $out.Add($e)
+        }
+        $done = $true
+      } else {
+        $out.Add($line)
+      }
     }
+    if (-not $done) {
+      Write-Say '  warning: could not find the plugins array in marketplace.json - register the package manually'
+      return
+    }
+    $result = ($out -join $nl).TrimEnd() + $nl
   }
-  [IO.File]::WriteAllText($mf, $out.ToString(), (New-Object Text.UTF8Encoding($false)))
+
+  try { $null = $result | ConvertFrom-Json }
+  catch {
+    Write-Say '  warning: marketplace.json would become invalid JSON - left unchanged'
+    return
+  }
+  Copy-Item $mf "$mf.bak.$(Get-Date -Format yyyyMMddHHmmss)"
+  [IO.File]::WriteAllText($mf, $result, (New-Object Text.UTF8Encoding($false)))
   Write-Say '  marketplace: registered amazing-dev-team (backup kept beside the index)'
 }
 
@@ -317,20 +326,84 @@ function Unregister-WorkBuddyMarketplace {
   $mf = Join-Path $env:USERPROFILE '.workbuddy\plugins\marketplaces\my-experts\.codebuddy-plugin\marketplace.json'
   if (-not (Test-Path $mf)) { return }
   $raw = [IO.File]::ReadAllText($mf)
+  if ($raw -notmatch '"amazing-dev-team"') { return }
   $nl = if ($raw -match "`r`n") { "`r`n" } else { "`n" }
   $lines = $raw -split "`r?`n"
   $idx = -1
   for ($i = 0; $i -lt $lines.Count; $i++) {
-    if ($lines[$i] -match '"name":\s*"amazing-dev-team"') { $idx = $i; break }
+    if ($lines[$i] -match '"name"\s*:\s*"amazing-dev-team"') { $idx = $i; break }
   }
-  if ($idx -lt 0) { return }
+
+  # Locate the object by its braces instead of assuming a fixed line count: an
+  # index written as one object per line (or compacted) must survive intact.
+  # Also drop the comma left behind when the removed entry was the last one.
+  $result = $null
+  if ($idx -ge 0) {
+    $candidate = $null
+    # Inline plugins array on one line (e.g. after a register, or a minified
+    # index): cut just the object out of the line.
+    if ($lines[$idx] -match '"plugins"\s*:\s*\[' -and $lines[$idx] -match '\]') {
+      $line = $lines[$idx]
+      $newLine = [regex]::Replace($line, ',\s*\{[^{}]*"name"\s*:\s*"amazing-dev-team"[^{}]*\}', '')
+      if ($newLine -eq $line) {
+        $newLine = [regex]::Replace($line, '\{[^{}]*"name"\s*:\s*"amazing-dev-team"[^{}]*\}\s*,?\s*', '')
+      }
+      $lines[$idx] = $newLine
+      $candidate = (($lines -join $nl).TrimEnd() + $nl)
+    } else {
+      if ($lines[$idx] -match '\{' -and $lines[$idx] -match '\}') {
+        $start = $idx; $end = $idx
+      } else {
+        $start = $idx
+        while ($start -gt 0 -and $lines[$start] -notmatch '\{') { $start-- }
+        $end = $idx
+        while ($end -lt ($lines.Count - 1) -and $lines[$end] -notmatch '\}') { $end++ }
+      }
+      $keep = New-Object System.Collections.Generic.List[string]
+      for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($i -ge $start -and $i -le $end) { continue }
+        $keep.Add($lines[$i])
+      }
+      for ($i = 1; $i -lt $keep.Count; $i++) {
+        if ($keep[$i] -match '^\s*\]\s*,?\s*$') {
+          $j = $i - 1
+          while ($j -ge 0 -and $keep[$j] -match '^\s*$') { $j-- }
+          if ($j -ge 0 -and $keep[$j] -match ',\s*$') {
+            $keep[$j] = [regex]::Replace($keep[$j], ',\s*$', '')
+          }
+          break
+        }
+      }
+      $candidate = ($keep -join $nl).TrimEnd() + $nl
+    }
+    if ($candidate -and $candidate -notmatch ',\s*[}\]]') {
+      try {
+        $null = $candidate | ConvertFrom-Json
+        if ($candidate -notmatch '"amazing-dev-team"') { $result = $candidate }
+      } catch { $result = $null }
+    }
+  }
+
+  if ($null -eq $result) {
+    # Unusual layout (e.g. the whole index on one line): JSON-aware rewrite.
+    $parsed = $null
+    try { $parsed = $raw | ConvertFrom-Json } catch { $parsed = $null }
+    if ($null -eq $parsed -or $null -eq $parsed.plugins) {
+      Write-Say '  warning: could not safely remove amazing-dev-team from marketplace.json - remove it manually'
+      return
+    }
+    $before = @($parsed.plugins).Count
+    $kept = @($parsed.plugins | Where-Object { -not $_ -or $_.name -ne 'amazing-dev-team' })
+    if ($kept.Count -eq $before) {
+      Write-Say '  warning: could not safely remove amazing-dev-team from marketplace.json - remove it manually'
+      return
+    }
+    $parsed.plugins = $kept
+    $result = ($parsed | ConvertTo-Json -Depth 20) + $nl
+  }
+
   Copy-Item $mf "$mf.bak.$(Get-Date -Format yyyyMMddHHmmss)"
-  $keep = New-Object System.Collections.Generic.List[string]
-  for ($i = 0; $i -lt $lines.Count; $i++) {
-    if ($i -ge ($idx - 1) -and $i -le ($idx + 3)) { continue }
-    $keep.Add($lines[$i])
-  }
-  [IO.File]::WriteAllText($mf, (($keep -join $nl).TrimEnd() + $nl), (New-Object Text.UTF8Encoding($false)))
+  [IO.File]::WriteAllText($mf, $result, (New-Object Text.UTF8Encoding($false)))
   Write-Say '  marketplace: removed amazing-dev-team (backup kept beside the index)'
 }
 

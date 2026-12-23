@@ -484,6 +484,7 @@ bin/
 tests/
   ui-design-check/    regression tests for the shared static design check (node tests/ui-design-check/run.mjs)
   ui-viewport-check/  regression tests for the viewport geometry check (node tests/ui-viewport-check/run.mjs; needs local Chrome / Edge)
+  install/            installer smoke tests for install.sh and install.ps1 (node tests/install/run.mjs)
 ```
 
 Render rule: **lead = frontmatter + orchestration + roles/lead**, **member = frontmatter + roles/x + collab**. Placeholders like `{{lead.name}}` are substituted at render time.

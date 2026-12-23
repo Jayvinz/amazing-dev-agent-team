@@ -25,7 +25,9 @@ say() { printf '%s\n' "$*"; }
 staged=""
 cleanup_staged() {
   [ -n "$staged" ] && [ -d "$staged" ] || return 0
-  rm -f "$staged"/*.md 2>/dev/null || true
+  # The staged files are whatever the adapter emits (.md or .toml), all flat
+  # and created by this script, so clear the whole directory before rmdir.
+  rm -f "$staged"/* 2>/dev/null || true
   rmdir "$staged" 2>/dev/null || true
 }
 trap cleanup_staged EXIT
@@ -56,12 +58,16 @@ Examples:
 EOF
 }
 
+need_value() {
+  [ "$#" -ge 2 ] && [ -n "$2" ] || die "missing value for $1"
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
-    -p|--platform) PLATFORM="${2:-}"; shift 2 ;;
-    -P|--persona)  PERSONA="${2:-}";  shift 2 ;;
-    -s|--scope)    SCOPE="${2:-}";    shift 2 ;;
-    -d|--dir)      CUSTOM_DIR="${2:-}"; shift 2 ;;
+    -p|--platform) need_value "$@"; PLATFORM="$2"; shift 2 ;;
+    -P|--persona)  need_value "$@"; PERSONA="$2";  shift 2 ;;
+    -s|--scope)    need_value "$@"; SCOPE="$2";    shift 2 ;;
+    -d|--dir)      need_value "$@"; CUSTOM_DIR="$2"; shift 2 ;;
     -n|--dry-run)  DRY_RUN=1; shift ;;
     -u|--uninstall) UNINSTALL=1; shift ;;
     -l|--list)     LIST=1; shift ;;
@@ -90,84 +96,69 @@ fi
 PERSONA_FILE="$REPO_ROOT/personas/$PERSONA.yml"
 [ -f "$PERSONA_FILE" ] || die "unknown persona: $PERSONA (see --list)"
 
-# Extract a field for a role from the persona file.
-field() {
-  awk -v R="$1" -v F="$2" '
-    /^  [a-z]+:[ \t]*$/ { cur=substr($0,3); sub(/:.*/,"",cur); next }
-    /^    [a-z_]+:/ {
-      if (cur != R) next
-      line=$0; sub(/^    /,"",line)
-      k=line; sub(/:.*/,"",k)
-      if (k != F) next
-      v=line; sub(/^[^:]*:[ \t]*/,"",v)
-      gsub(/^"|"$/,"",v)
-      print v; exit
-    }
-  ' "$PERSONA_FILE"
-}
+ROLE_KEYS="lead pm designer architect engineer qa"
 
-LEAD_NAME="$(field lead name)";           LEAD_PROF="$(field lead profession)"
-LEAD_NAME_EN="$(field lead name_en)";     LEAD_PROF_EN="$(field lead profession_en)"
-PM_NAME="$(field pm name)";               PM_PROF="$(field pm profession)"
-PM_NAME_EN="$(field pm name_en)";         PM_PROF_EN="$(field pm profession_en)"
-DESIGNER_NAME="$(field designer name)";   DESIGNER_PROF="$(field designer profession)"
-DESIGNER_NAME_EN="$(field designer name_en)"; DESIGNER_PROF_EN="$(field designer profession_en)"
-ARCH_NAME="$(field architect name)";      ARCH_PROF="$(field architect profession)"
-ARCH_NAME_EN="$(field architect name_en)"; ARCH_PROF_EN="$(field architect profession_en)"
-ENG_NAME="$(field engineer name)";        ENG_PROF="$(field engineer profession)"
-ENG_NAME_EN="$(field engineer name_en)";  ENG_PROF_EN="$(field engineer profession_en)"
-QA_NAME="$(field qa name)";               QA_PROF="$(field qa profession)"
-QA_NAME_EN="$(field qa name_en)";         QA_PROF_EN="$(field qa profession_en)"
+# Read every persona field in one awk pass as key<TAB>value lines. A single
+# pass (instead of one fork per field) keeps an install fast on Windows and
+# keeps render() and the ps1 installer in lockstep.
+PLACEHOLDERS="$(awk '
+  /^  [a-z]+:[ \t]*$/ { cur=substr($0,3); sub(/:.*/,"",cur); next }
+  /^    [a-z_]+:/ {
+    line=$0; sub(/^    /,"",line)
+    k=line; sub(/:.*/,"",k)
+    if (k != "name" && k != "profession" && k != "name_en" && k != "profession_en" && k != "catchphrase") next
+    v=line; sub(/^[^:]*:[ \t]*/,"",v)
+    gsub(/^"|"$/,"",v)
+    print cur "." k "\t" v
+  }
+' "$PERSONA_FILE")"
 
-LEAD_PHRASE="$(field lead catchphrase)";  PM_PHRASE="$(field pm catchphrase)"
-DESIGNER_PHRASE="$(field designer catchphrase)"
-ARCH_PHRASE="$(field architect catchphrase)"
-ENG_PHRASE="$(field engineer catchphrase)"; QA_PHRASE="$(field qa catchphrase)"
+LEAD_NAME=""; LEAD_PROF=""; LEAD_NAME_EN=""; LEAD_PROF_EN=""
+while IFS=$'\t' read -r _k _v; do
+  case "$_k" in
+    lead.name) LEAD_NAME="$_v" ;;
+    lead.profession) LEAD_PROF="$_v" ;;
+    lead.name_en) LEAD_NAME_EN="$_v" ;;
+    lead.profession_en) LEAD_PROF_EN="$_v" ;;
+  esac
+  case "$_k" in
+    *.catchphrase)
+      # Every persona must supply a catchphrase; an empty one would break the quote block.
+      [ -n "$_v" ] || die "persona $PERSONA is missing members.${_k%.catchphrase}.catchphrase"
+      ;;
+  esac
+done <<< "$PLACEHOLDERS"
 
 [ -n "$LEAD_NAME" ] || die "persona $PERSONA is missing members.lead.name"
-
-# Every persona must supply a catchphrase; an empty one would break the quote block.
-for _pair in "lead:$LEAD_PHRASE" "pm:$PM_PHRASE" "designer:$DESIGNER_PHRASE" \
-             "architect:$ARCH_PHRASE" "engineer:$ENG_PHRASE" "qa:$QA_PHRASE"; do
-  [ -n "${_pair#*:}" ] || die "persona $PERSONA is missing members.${_pair%%:*}.catchphrase"
+for _r in $ROLE_KEYS; do
+  case "$PLACEHOLDERS" in
+    *"$_r.catchphrase"$'\t'*) ;;
+    *) die "persona $PERSONA is missing members.$_r.catchphrase" ;;
+  esac
 done
 
-# Replace {{role.field}} placeholders.
+# Replace {{role.field}} placeholders in one awk pass. lead.title / lead.title_en
+# are computed per platform by compute_lead_title and appended on each call.
+# index()-based replacement keeps every value literal (no regex escapes).
 render() {
-  local s="$1"
-  s="${s//\{\{lead.name\}\}/$LEAD_NAME}"
-  s="${s//\{\{lead.profession\}\}/$LEAD_PROF}"
-  s="${s//\{\{lead.title\}\}/$LEAD_TITLE}"
-  s="${s//\{\{lead.title_en\}\}/$LEAD_TITLE_EN}"
-  s="${s//\{\{pm.name\}\}/$PM_NAME}"
-  s="${s//\{\{pm.profession\}\}/$PM_PROF}"
-  s="${s//\{\{designer.name\}\}/$DESIGNER_NAME}"
-  s="${s//\{\{designer.profession\}\}/$DESIGNER_PROF}"
-  s="${s//\{\{architect.name\}\}/$ARCH_NAME}"
-  s="${s//\{\{architect.profession\}\}/$ARCH_PROF}"
-  s="${s//\{\{engineer.name\}\}/$ENG_NAME}"
-  s="${s//\{\{engineer.profession\}\}/$ENG_PROF}"
-  s="${s//\{\{qa.name\}\}/$QA_NAME}"
-  s="${s//\{\{qa.profession\}\}/$QA_PROF}"
-  s="${s//\{\{lead.name_en\}\}/$LEAD_NAME_EN}"
-  s="${s//\{\{lead.profession_en\}\}/$LEAD_PROF_EN}"
-  s="${s//\{\{pm.name_en\}\}/$PM_NAME_EN}"
-  s="${s//\{\{pm.profession_en\}\}/$PM_PROF_EN}"
-  s="${s//\{\{designer.name_en\}\}/$DESIGNER_NAME_EN}"
-  s="${s//\{\{designer.profession_en\}\}/$DESIGNER_PROF_EN}"
-  s="${s//\{\{architect.name_en\}\}/$ARCH_NAME_EN}"
-  s="${s//\{\{architect.profession_en\}\}/$ARCH_PROF_EN}"
-  s="${s//\{\{engineer.name_en\}\}/$ENG_NAME_EN}"
-  s="${s//\{\{engineer.profession_en\}\}/$ENG_PROF_EN}"
-  s="${s//\{\{qa.name_en\}\}/$QA_NAME_EN}"
-  s="${s//\{\{qa.profession_en\}\}/$QA_PROF_EN}"
-  s="${s//\{\{lead.catchphrase\}\}/$LEAD_PHRASE}"
-  s="${s//\{\{pm.catchphrase\}\}/$PM_PHRASE}"
-  s="${s//\{\{designer.catchphrase\}\}/$DESIGNER_PHRASE}"
-  s="${s//\{\{architect.catchphrase\}\}/$ARCH_PHRASE}"
-  s="${s//\{\{engineer.catchphrase\}\}/$ENG_PHRASE}"
-  s="${s//\{\{qa.catchphrase\}\}/$QA_PHRASE}"
-  printf '%s' "$s"
+  printf '%s' "$1" | AST_PLACEHOLDERS="$PLACEHOLDERS"$'\n'"lead.title"$'\t'"$LEAD_TITLE"$'\n'"lead.title_en"$'\t'"$LEAD_TITLE_EN" awk '
+    BEGIN {
+      n = split(ENVIRON["AST_PLACEHOLDERS"], lines, "\n")
+      for (i = 1; i <= n; i++) {
+        t = index(lines[i], "\t")
+        if (t > 0) { k[++m] = substr(lines[i], 1, t - 1); v[m] = substr(lines[i], t + 1) }
+      }
+    }
+    {
+      line = $0
+      for (i = 1; i <= m; i++) {
+        needle = "{{" k[i] "}}"
+        while ((p = index(line, needle)) > 0)
+          line = substr(line, 1, p - 1) v[i] substr(line, p + length(needle))
+      }
+      print line
+    }
+  '
 }
 
 # WorkBuddy resolves the assistant identity along two paths, and they disagree:
@@ -216,9 +207,27 @@ frontmatter_for() {
 # builtin/official experts — so a custom package dropped there is ignored.
 # If the index is missing the app reports experts=0 and the Expert Center looks
 # empty, which is why this function creates it on a clean machine.
+# Parse a JSON file with whatever interpreter is available. Returns 0 when the
+# file parses, or when no validator is installed (callers still do structural
+# checks of their own). Keeps a malformed marketplace index from ever replacing
+# the working one.
+json_valid() {
+  local f="$1"
+  if command -v node >/dev/null 2>&1; then
+    node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$f" >/dev/null 2>&1
+  elif command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import json,sys; json.load(open(sys.argv[1],encoding="utf-8"))' "$f" >/dev/null 2>&1
+  elif command -v python >/dev/null 2>&1; then
+    python -c 'import json,sys; json.load(open(sys.argv[1],encoding="utf-8"))' "$f" >/dev/null 2>&1
+  else
+    return 0
+  fi
+}
+
 register_workbuddy_marketplace() {
   local dir="$HOME/.workbuddy/plugins/marketplaces/my-experts"
   local mf="$dir/.codebuddy-plugin/marketplace.json"
+  local desc="A multi-role software delivery team: PRD, architecture, code, tests. Lead orchestrates only."
 
   if [ ! -f "$mf" ]; then
     mkdir -p "$dir/.codebuddy-plugin"
@@ -244,34 +253,72 @@ JSON
     return 0
   fi
 
-  cp "$mf" "$mf.bak.$(date +%Y%m%d%H%M%S)"
-  # An empty plugins array must not get a trailing comma after the new entry.
-  local tail_comma=","
-  if awk '/"plugins"[[:space:]]*:[[:space:]]*\[/{inarr=1; next}
-          inarr && /^[[:space:]]*\][[:space:]]*,?[[:space:]]*$/{inarr=0; next}
-          inarr && !/^[[:space:]]*$/{c++}
-          END{exit (c>0)?0:1}' "$mf"; then
-    tail_comma=","
+  local tmp="$mf.tmp" comma=""
+  if grep -Eq '"plugins"[[:space:]]*:[[:space:]]*\[[^]]*\]' "$mf"; then
+    # The plugins array sits on one line (e.g. `"plugins": []`): splice the
+    # entry between the brackets. Appending after the line would place it
+    # outside the array and drop the separating comma, breaking the whole index.
+    if ! awk -v desc="$desc" '
+      !done && match($0, /"plugins"[[:space:]]*:[[:space:]]*\[/) {
+        pre = substr($0, 1, RSTART + RLENGTH - 1)
+        rest = substr($0, RSTART + RLENGTH)
+        closepos = index(rest, "]")
+        if (closepos > 0) {
+          inner = substr(rest, 1, closepos - 1)
+          after = substr(rest, closepos)
+          gsub(/^[[:space:]]+/, "", inner)
+          gsub(/[[:space:]]+$/, "", inner)
+          entry = "{\"name\": \"amazing-dev-team\", \"source\": \"./plugins/amazing-dev-team\", \"description\": \"" desc "\"}"
+          if (inner == "") out = pre entry after
+          else if (inner ~ /,$/) out = pre " " inner " " entry after
+          else out = pre " " inner ", " entry after
+          print out
+          done = 1
+          next
+        }
+      }
+      { print }
+      END { if (!done) exit 3 }
+    ' "$mf" > "$tmp"; then
+      rm -f "$tmp"
+      say "  warning: could not find the plugins array in marketplace.json — register the package manually"
+      return 0
+    fi
   else
-    tail_comma=""
+    # Multi-line array: append an entry before the closing bracket, with a
+    # trailing comma only when the array already holds something.
+    if awk '/"plugins"[[:space:]]*:[[:space:]]*\[/{inarr=1; next}
+            inarr && /^[[:space:]]*\][[:space:]]*,?[[:space:]]*$/{inarr=0; next}
+            inarr && !/^[[:space:]]*$/{found=1}
+            END{exit found?0:1}' "$mf"; then
+      comma=","
+    fi
+    if ! awk -v comma="$comma" -v desc="$desc" '
+      BEGIN { done = 0 }
+      { print }
+      !done && /"plugins"[[:space:]]*:[[:space:]]*\[/ {
+        print "    {"
+        print "      \"name\": \"amazing-dev-team\","
+        print "      \"source\": \"./plugins/amazing-dev-team\","
+        print "      \"description\": \"" desc "\""
+        print "    }" comma
+        done = 1
+      }
+      END { if (!done) exit 3 }
+    ' "$mf" > "$tmp"; then
+      rm -f "$tmp"
+      say "  warning: could not find the plugins array in marketplace.json — register the package manually"
+      return 0
+    fi
   fi
-  awk -v comma="$tail_comma" 'BEGIN{done=0}
-    { print }
-    !done && /"plugins"[[:space:]]*:[[:space:]]*\[/ {
-      print "    {"
-      print "      \"name\": \"amazing-dev-team\","
-      print "      \"source\": \"./plugins/amazing-dev-team\","
-      print "      \"description\": \"A multi-role software delivery team: PRD, architecture, code, tests. Lead orchestrates only.\""
-      print "    }" comma
-      done=1
-    }
-    END { if (!done) exit 3 }' "$mf" > "$mf.tmp"
-  if [ "$?" != "0" ]; then
-    rm -f "$mf.tmp"
-    say "  warning: could not find the plugins array in marketplace.json — register the package manually"
+
+  if ! json_valid "$tmp"; then
+    rm -f "$tmp"
+    say "  warning: marketplace.json would become invalid JSON — left unchanged"
     return 0
   fi
-  mv "$mf.tmp" "$mf"
+  cp "$mf" "$mf.bak.$(date +%Y%m%d%H%M%S)"
+  mv "$tmp" "$mf"
   say "  marketplace: registered amazing-dev-team (backup kept beside the index)"
 }
 
@@ -280,26 +327,116 @@ JSON
 unregister_workbuddy_marketplace() {
   local mf="$HOME/.workbuddy/plugins/marketplaces/my-experts/.codebuddy-plugin/marketplace.json"
   [ -f "$mf" ] || return 0
-  local start
-  start="$(grep -n '"name": "amazing-dev-team"' "$mf" | head -1 | cut -d: -f1)"
-  [ -n "$start" ] || return 0
-  cp "$mf" "$mf.bak.$(date +%Y%m%d%H%M%S)"
-  # The block is: opening brace, name, source, description, closing brace.
-  sed -i "${start},$((start + 3))d" "$mf"
-  # then drop the now-orphaned opening brace on the line above
-  sed -i "$((start - 1))d" "$mf"
-  say "  marketplace: removed amazing-dev-team (backup kept beside the index)"
+  grep -q '"amazing-dev-team"' "$mf" || return 0
+
+  # Locate the object by its braces instead of assuming a fixed line count:
+  # an index written as one object per line (or compacted) must survive intact.
+  # Also drop the comma left behind when the removed entry was the last one.
+  local tmp="$mf.tmp"
+  awk '
+    { lines[NR] = $0
+      if (!found && $0 ~ /"name"[[:space:]]*:[[:space:]]*"amazing-dev-team"/) found = NR }
+    END {
+      if (!found) exit 4
+      # Inline plugins array on one line (e.g. `"plugins": []` after a register,
+      # or a minified index): cut just the object out of the line.
+      if (lines[found] ~ /"plugins"[[:space:]]*:[[:space:]]*\[/ && lines[found] ~ /\]/) {
+        line = lines[found]
+        new = line
+        gsub(/,[[:space:]]*\{[^{}]*"name"[[:space:]]*:[[:space:]]*"amazing-dev-team"[^{}]*\}/, "", new)
+        if (new == line)
+          gsub(/\{[^{}]*"name"[[:space:]]*:[[:space:]]*"amazing-dev-team"[^{}]*\}[[:space:]]*,?[[:space:]]*/, "", new)
+        lines[found] = new
+        for (i = 1; i <= NR; i++) print lines[i]
+        exit
+      }
+      if (lines[found] ~ /\{/ && lines[found] ~ /\}/) {
+        start = found; end = found
+      } else {
+        start = found
+        while (start > 1 && lines[start] !~ /\{/) start--
+        end = found
+        while (end < NR && lines[end] !~ /\}/) end++
+      }
+      outn = 0
+      for (i = 1; i <= NR; i++) {
+        if (i >= start && i <= end) continue
+        outn++; out[outn] = lines[i]
+      }
+      for (i = 2; i <= outn; i++) {
+        if (out[i] ~ /^[[:space:]]*\][[:space:]]*,?[[:space:]]*$/) {
+          j = i - 1
+          while (j >= 1 && out[j] ~ /^[[:space:]]*$/) j--
+          if (j >= 1 && out[j] ~ /,[[:space:]]*$/) sub(/,[[:space:]]*$/, "", out[j])
+          break
+        }
+      }
+      for (i = 1; i <= outn; i++) print out[i]
+    }
+  ' "$mf" > "$tmp" 2>/dev/null || true
+
+  if [ -f "$tmp" ] && json_valid "$tmp" && ! grep -q '"amazing-dev-team"' "$tmp"; then
+    cp "$mf" "$mf.bak.$(date +%Y%m%d%H%M%S)"
+    mv "$tmp" "$mf"
+    say "  marketplace: removed amazing-dev-team (backup kept beside the index)"
+    return 0
+  fi
+  rm -f "$tmp"
+
+  # Unusual layout (e.g. the whole index on one line): fall back to a
+  # JSON-aware rewrite when an interpreter is available.
+  local bak="$mf.bak.$(date +%Y%m%d%H%M%S)" ok=0 py=""
+  cp "$mf" "$bak"
+  if command -v node >/dev/null 2>&1; then
+    node -e '
+      const fs = require("fs");
+      const p = process.argv[1];
+      const j = JSON.parse(fs.readFileSync(p, "utf8"));
+      if (!Array.isArray(j.plugins)) process.exit(1);
+      const before = j.plugins.length;
+      j.plugins = j.plugins.filter((x) => !x || x.name !== "amazing-dev-team");
+      if (j.plugins.length === before) process.exit(1);
+      fs.writeFileSync(p, JSON.stringify(j, null, 2) + "\n");
+    ' "$mf" >/dev/null 2>&1 && ok=1
+  else
+    if command -v python3 >/dev/null 2>&1; then py="python3"
+    elif command -v python >/dev/null 2>&1; then py="python"
+    fi
+    if [ -n "$py" ]; then
+      "$py" -c '
+import json, sys
+p = sys.argv[1]
+with open(p, encoding="utf-8") as fh:
+    j = json.load(fh)
+plugins = j.get("plugins")
+if not isinstance(plugins, list):
+    sys.exit(1)
+kept = [x for x in plugins if not (isinstance(x, dict) and x.get("name") == "amazing-dev-team")]
+if len(kept) == len(plugins):
+    sys.exit(1)
+j["plugins"] = kept
+with open(p, "w", encoding="utf-8") as fh:
+    json.dump(j, fh, ensure_ascii=False, indent=2)
+    fh.write("\n")
+' "$mf" >/dev/null 2>&1 && ok=1
+    fi
+  fi
+  if [ "$ok" = "1" ]; then
+    say "  marketplace: removed amazing-dev-team (backup kept beside the index)"
+  else
+    rm -f "$bak"
+    say "  warning: could not safely remove amazing-dev-team from marketplace.json — remove it manually"
+  fi
 }
 
 # Where the lead's prompt file lives. Platforms with LEAD_ROOT (codex, omp) read
-# it one level above their agents directory, so that is where we write it. A
-# multi-platform preview with -d already gives each platform its own
-# subdirectory, and the lead has to stay inside it: both LEAD_ROOT platforms
-# resolve to the same parent otherwise, and the second one silently overwrites
-# the first one's rules.
+# it one level above their agents directory in the platform's normal layout, so
+# that is where we write it. With an explicit -d the user owns the directory:
+# everything stays inside it, so a preview never writes outside the target and
+# two previews cannot overwrite each other's lead file.
 lead_path_dir() {
   local outdir="$1"
-  if [ -n "$CUSTOM_DIR" ] && [ "$(printf '%s' "$targets" | wc -w | tr -d ' ')" -gt 1 ]; then
+  if [ -n "$CUSTOM_DIR" ]; then
     printf '%s' "$outdir"
   else
     printf '%s' "$(dirname "$outdir")"

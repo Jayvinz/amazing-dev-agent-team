@@ -516,6 +516,7 @@ bin/
 tests/
   ui-design-check/    设计稿共享静态检查脚本的回归测试（node tests/ui-design-check/run.mjs）
   ui-viewport-check/  视口几何检查脚本的回归测试（node tests/ui-viewport-check/run.mjs；需要本机 Chrome / Edge）
+  install/            安装器（install.sh / install.ps1）端到端冒烟测试（node tests/install/run.mjs）
 ```
 
 渲染规则：**主理人 = frontmatter + orchestration + roles/lead**，**成员 = frontmatter + roles/x + collab**。人名占位符 `{{lead.name}}` 这类在渲染时替换。
